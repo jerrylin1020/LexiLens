@@ -18,17 +18,31 @@ LexiLens is a native macOS vocabulary and reading assistant for fast English loo
 - Swift 5.9 or later
 - Google Chrome for the browser extension workflow
 
-## Run The App
+## Build And Run
 
 ```bash
-./script/build_and_run.sh --verify
+make run
 ```
 
-The script builds the SwiftPM executable, wraps it as `dist/LexiLens.app`, signs it locally, registers the `lexilens://` URL scheme, and launches the app.
+Useful local commands:
+
+```bash
+make build           # Build a debug app bundle at dist/LexiLens.app
+make build-release   # Build a release app bundle at dist/LexiLens.app
+make run             # Build debug and launch dist/LexiLens.app
+make verify          # Build, run smoke test, launch, and confirm process exists
+make install-local   # Build release and install to /Applications/LexiLens.app
+make reinstall       # Build release, install to /Applications, and launch it
+make clean           # Remove .build/ and dist/
+```
+
+The build script wraps the SwiftPM executable as a native `.app` bundle, copies the app icon and SwiftPM resources, signs the bundle locally, and registers the `lexilens://` URL scheme.
+
+For day-to-day development, use `make run`. For testing Dock icons, macOS permissions, and browser automation prompts, use `make reinstall` so macOS sees a stable app path under `/Applications`.
 
 ## Chrome Extension
 
-1. Run the macOS app once.
+1. Run the macOS app once with `make run` or install it with `make reinstall`.
 2. Open Chrome and go to `chrome://extensions`.
 3. Enable Developer mode.
 4. Click **Load unpacked**.
