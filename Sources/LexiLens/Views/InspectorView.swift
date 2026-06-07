@@ -1,0 +1,185 @@
+import SwiftUI
+
+struct InspectorView: View {
+    @Binding var selectedTab: String
+    @ObservedObject var store: LexiLensStore
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                SegmentedControl(selectedTab: $selectedTab, language: store.language)
+
+                if selectedTab == "Session" {
+                    CurrentLookupPanel(entry: store.selectedLookup, language: store.language)
+                    InspectorLookupDeck(
+                        title: L10n.text(.recentLookups, store.language),
+                        entries: store.historyEntries,
+                        store: store
+                    )
+                    InspectorDeck(title: L10n.text(.sourcesTitle, store.language), items: SampleData.sources)
+                } else {
+                    InspectorLookupDeck(
+                        title: L10n.text(.savedDeck, store.language),
+                        entries: store.savedEntries,
+                        store: store,
+                        emptyTitle: L10n.text(.noSavedWords, store.language),
+                        emptySubtitle: L10n.text(.saveLookupHint, store.language)
+                    )
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 18)
+        }
+        .frame(width: 258)
+        .background(Color(red: 0.973, green: 0.976, blue: 0.973))
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(LexiLensTheme.line)
+                .frame(width: 1)
+        }
+    }
+}
+
+struct CurrentLookupPanel: View {
+    let entry: LookupEntry
+    let language: AppLanguage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L10n.text(.currentLookup, language))
+                .font(.system(size: 13, weight: .bold))
+                .textCase(.uppercase)
+                .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
+
+            VStack(alignment: .leading, spacing: 7) {
+                Text(entry.query)
+                    .font(.system(size: 16, weight: .bold))
+                Text(entry.translation)
+                    .font(.system(size: 13, weight: .semibold))
+                Text(entry.phonetic)
+                    .font(.system(size: 12))
+                    .foregroundStyle(LexiLensTheme.muted)
+                Text(entry.sourceLabel)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(LexiLensTheme.teal)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(LexiLensTheme.tealSoft)
+                    .clipShape(Capsule())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(11)
+            .lexCard()
+        }
+    }
+}
+
+struct SegmentedControl: View {
+    @Binding var selectedTab: String
+    let language: AppLanguage
+    private let tabs = ["Session", "Deck"]
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(tabs, id: \.self) { tab in
+                Button {
+                    selectedTab = tab
+                } label: {
+                    Text(tab == "Session" ? L10n.text(.sessionTab, language) : L10n.text(.deckTab, language))
+                        .font(.system(size: 12))
+                        .foregroundStyle(selectedTab == tab ? LexiLensTheme.ink : LexiLensTheme.muted)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                        .background(selectedTab == tab ? Color.white : Color.clear)
+                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .shadow(color: selectedTab == tab ? .black.opacity(0.08) : .clear, radius: 2, y: 1)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3)
+        .background(Color(red: 0.929, green: 0.941, blue: 0.933))
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+    }
+}
+
+struct InspectorDeck: View {
+    let title: String
+    let items: [DeckItem]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.system(size: 13, weight: .bold))
+                .textCase(.uppercase)
+                .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
+
+            ForEach(items) { item in
+                DeckItemView(item: item)
+            }
+        }
+    }
+}
+
+struct InspectorLookupDeck: View {
+    let title: String
+    let entries: [LookupEntry]
+    @ObservedObject var store: LexiLensStore
+    var emptyTitle = "No items"
+    var emptySubtitle = "Nothing to show yet."
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.system(size: 13, weight: .bold))
+                .textCase(.uppercase)
+                .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
+
+            if entries.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(emptyTitle)
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(emptySubtitle)
+                        .font(.system(size: 12))
+                        .foregroundStyle(LexiLensTheme.muted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(11)
+                .lexCard()
+            } else {
+                ForEach(entries) { entry in
+                    Button {
+                        store.selectLookup(entry.id)
+                    } label: {
+                        DeckItemView(
+                            item: DeckItem(title: entry.query, subtitle: entry.translation)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(store.selectedLookupID == entry.id ? LexiLensTheme.teal : Color.clear, lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+struct DeckItemView: View {
+    let item: DeckItem
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(item.title)
+                .font(.system(size: 13, weight: .semibold))
+            Text(item.subtitle)
+                .font(.system(size: 12))
+                .lineSpacing(3)
+                .foregroundStyle(LexiLensTheme.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(11)
+        .lexCard()
+    }
+}

@@ -1,0 +1,636 @@
+import Foundation
+
+enum LookupPhase: Equatable {
+    case result(LookupEntry)
+    case loading(String)
+    case notFound(String)
+
+    var entry: LookupEntry? {
+        if case let .result(entry) = self {
+            return entry
+        }
+        return nil
+    }
+}
+
+enum DictionaryWorkPhase: Equatable {
+    case idle
+    case importing(String)
+    case resetting
+
+    var isWorking: Bool {
+        self != .idle
+    }
+
+    var message: String {
+        switch self {
+        case .idle:
+            ""
+        case let .importing(fileName):
+            "Importing \(fileName)..."
+        case .resetting:
+            "Resetting local dictionary..."
+        }
+    }
+}
+
+struct ImportedDictionary: Identifiable, Codable, Equatable {
+    let id: String
+    let name: String
+    let format: String
+    let entryCount: Int
+    let importedAt: Date
+}
+
+enum WebSelectionTriggerMode: String, CaseIterable, Identifiable, Codable {
+    case automatic
+    case controlKey
+
+    var id: String { rawValue }
+
+    var traditionalChineseTitle: String {
+        switch self {
+        case .automatic: "選取後自動顯示"
+        case .controlKey: "按住 Ctrl 才顯示"
+        }
+    }
+
+    var englishTitle: String {
+        switch self {
+        case .automatic: "Show after selection"
+        case .controlKey: "Require Ctrl key"
+        }
+    }
+}
+
+enum LexiLensPreferences {
+    static let webSelectionTriggerModeKey = "LexiLensWebSelectionTriggerMode"
+}
+
+@MainActor
+final class LexiLensStore: ObservableObject {
+    @Published var selectedLookupID: String {
+        didSet { persist() }
+    }
+
+    @Published var historyLookupIDs: [String] {
+        didSet { persist() }
+    }
+
+    @Published var savedLookupIDs: Set<String> {
+        didSet { persist() }
+    }
+
+    @Published var useLocalDictionaryFirst: Bool {
+        didSet { persist() }
+    }
+
+    @Published var explainSelectedContext: Bool {
+        didSet { persist() }
+    }
+
+    @Published var saveReadingHistory: Bool {
+        didSet { persist() }
+    }
+
+    @Published var shareDiagnostics: Bool {
+        didSet { persist() }
+    }
+
+    @Published var language: AppLanguage {
+        didSet { persist() }
+    }
+
+    @Published var quickLookupShortcut: AppShortcut {
+        didSet { persist() }
+    }
+
+    @Published var saveWordShortcut: AppShortcut {
+        didSet { persist() }
+    }
+
+    @Published var resetDictionaryShortcut: AppShortcut {
+        didSet { persist() }
+    }
+
+    @Published var menuBarLookupShortcut: AppShortcut {
+        didSet { persist() }
+    }
+
+    @Published var selectedTextLookupShortcut: AppShortcut {
+        didSet { persist() }
+    }
+
+    @Published var webSelectionTriggerMode: WebSelectionTriggerMode {
+        didSet {
+            persist()
+            defaults.set(webSelectionTriggerMode.rawValue, forKey: LexiLensPreferences.webSelectionTriggerModeKey)
+        }
+    }
+
+    @Published private(set) var importedDictionaries: [ImportedDictionary] {
+        didSet { persist() }
+    }
+
+    @Published private(set) var lookupPhase: LookupPhase
+    @Published private(set) var submittedQuery: String
+    @Published private(set) var importStatus: String?
+    @Published private(set) var lookupSuggestions: [LookupEntry] = []
+    @Published private(set) var highlightedSuggestionID: String?
+    @Published private(set) var dictionaryWorkPhase: DictionaryWorkPhase = .idle
+    @Published var menuBarQuery: String = ""
+    @Published var menuBarMessage: String?
+
+    private let defaults: UserDefaults
+    private var lookupService: LookupService
+    private let key = "LexiLensStore.v1"
+    private var lookupTask: Task<Void, Never>?
+    private var suggestionTask: Task<Void, Never>?
+    private var dictionaryWorkTask: Task<Void, Never>?
+    private var entriesByID: [String: LookupEntry]
+
+    var selectedLookup: LookupEntry {
+        lookupPhase.entry ?? entriesByID[selectedLookupID] ?? SampleData.lookupEntries[0]
+    }
+
+    var historyEntries: [LookupEntry] {
+        historyLookupIDs.compactMap { entriesByID[$0] }
+    }
+
+    var savedEntries: [LookupEntry] {
+        savedLookupIDs.compactMap { entriesByID[$0] }.sorted { $0.query < $1.query }
+    }
+
+    init(defaults: UserDefaults = .standard, lookupService: LookupService = IndexedLookupService()) {
+        self.defaults = defaults
+        self.lookupService = lookupService
+        self.entriesByID = Dictionary(uniqueKeysWithValues: SampleData.lookupEntries.map { ($0.id, $0) })
+
+        if
+            let data = defaults.data(forKey: key),
+            let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data)
+        {
+            selectedLookupID = snapshot.selectedLookupID
+            historyLookupIDs = snapshot.historyLookupIDs
+            savedLookupIDs = Set(snapshot.savedLookupIDs)
+            useLocalDictionaryFirst = snapshot.useLocalDictionaryFirst
+            explainSelectedContext = snapshot.explainSelectedContext
+            saveReadingHistory = snapshot.saveReadingHistory
+            shareDiagnostics = snapshot.shareDiagnostics
+            language = snapshot.language
+            quickLookupShortcut = snapshot.quickLookupShortcut
+            saveWordShortcut = snapshot.saveWordShortcut
+            resetDictionaryShortcut = snapshot.resetDictionaryShortcut
+            menuBarLookupShortcut = snapshot.menuBarLookupShortcut
+            selectedTextLookupShortcut = snapshot.selectedTextLookupShortcut
+            webSelectionTriggerMode = snapshot.webSelectionTriggerMode
+            importedDictionaries = snapshot.importedDictionaries
+            let initialEntry = Self.entry(for: snapshot.selectedLookupID) ?? SampleData.lookupEntries[0]
+            lookupPhase = .result(initialEntry)
+            submittedQuery = initialEntry.query
+            importStatus = nil
+        } else {
+            selectedLookupID = SampleData.lookupEntries[0].id
+            historyLookupIDs = SampleData.lookupEntries.map(\.id)
+            savedLookupIDs = [SampleData.lookupEntries[0].id]
+            useLocalDictionaryFirst = true
+            explainSelectedContext = true
+            saveReadingHistory = true
+            shareDiagnostics = false
+            language = .english
+            quickLookupShortcut = .commandL
+            saveWordShortcut = .commandShiftS
+            resetDictionaryShortcut = .commandR
+            menuBarLookupShortcut = .commandOptionSpace
+            selectedTextLookupShortcut = .controlOptionSpace
+            webSelectionTriggerMode = defaults.string(forKey: LexiLensPreferences.webSelectionTriggerModeKey)
+                .flatMap(WebSelectionTriggerMode.init(rawValue:)) ?? .automatic
+            importedDictionaries = []
+            lookupPhase = .result(SampleData.lookupEntries[0])
+            submittedQuery = SampleData.lookupEntries[0].query
+            importStatus = nil
+        }
+
+        defaults.set(webSelectionTriggerMode.rawValue, forKey: LexiLensPreferences.webSelectionTriggerModeKey)
+
+        if historyLookupIDs.isEmpty {
+            historyLookupIDs = [selectedLookupID]
+        }
+
+        rehydratePersistedLookups()
+    }
+
+    func selectLookup(_ id: String, recordHistory: Bool = true) {
+        guard let selected = entriesByID[id] else { return }
+        selectedLookupID = id
+        submittedQuery = selected.query
+        lookupPhase = .result(selected)
+
+        guard recordHistory, saveReadingHistory else { return }
+        historyLookupIDs.removeAll { $0 == id }
+        historyLookupIDs.insert(id, at: 0)
+        historyLookupIDs = Array(historyLookupIDs.prefix(12))
+    }
+
+    func performLookup(_ text: String) {
+        let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !normalized.isEmpty else { return }
+
+        lookupTask?.cancel()
+        submittedQuery = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        lookupPhase = .loading(submittedQuery)
+
+        lookupTask = Task {
+            let result = await lookupService.lookup(text)
+            guard !Task.isCancelled else { return }
+
+            switch result {
+            case let .found(entry):
+                cache(entry)
+                selectLookup(entry.id)
+            case let .notFound(query):
+                lookupPhase = .notFound(query)
+            }
+        }
+    }
+
+    func saveLookupText(_ text: String) async -> Bool {
+        let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return false }
+
+        switch await lookupService.lookup(normalized) {
+        case let .found(entry):
+            cache(entry)
+            savedLookupIDs.insert(entry.id)
+            selectLookup(entry.id)
+            return true
+        case .notFound:
+            return false
+        }
+    }
+
+    func handleDeepLink(_ url: URL) {
+        guard
+            url.scheme?.lowercased() == "lexilens",
+            url.host?.lowercased() == "lookup",
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else {
+            return
+        }
+
+        let text = components.queryItems?
+            .first(where: { $0.name == "text" })?
+            .value?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard let text, !text.isEmpty else { return }
+        menuBarQuery = text
+        menuBarMessage = nil
+        performLookup(text)
+    }
+
+    func updateSuggestions(for text: String) {
+        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        suggestionTask?.cancel()
+
+        guard query.count >= 1 else {
+            lookupSuggestions = []
+            return
+        }
+
+        if query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).lowercased()
+            == selectedLookup.query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).lowercased()
+        {
+            lookupSuggestions = []
+            return
+        }
+
+        suggestionTask = Task {
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+
+            let suggestions = await lookupService.suggestions(matching: query, limit: 8)
+            guard !Task.isCancelled else { return }
+
+            suggestions.forEach(cache)
+            lookupSuggestions = suggestions
+            highlightedSuggestionID = suggestions.first?.id
+        }
+    }
+
+    func selectSuggestion(_ entry: LookupEntry) {
+        cache(entry)
+        lookupSuggestions = []
+        highlightedSuggestionID = nil
+        selectLookup(entry.id)
+    }
+
+    func moveSuggestionSelection(delta: Int) {
+        guard !lookupSuggestions.isEmpty else { return }
+        let currentIndex = highlightedSuggestionID.flatMap { id in
+            lookupSuggestions.firstIndex { $0.id == id }
+        } ?? -1
+        let nextIndex = min(max(currentIndex + delta, 0), lookupSuggestions.count - 1)
+        highlightedSuggestionID = lookupSuggestions[nextIndex].id
+    }
+
+    @discardableResult
+    func selectHighlightedSuggestion() -> Bool {
+        guard
+            let highlightedSuggestionID,
+            let suggestion = lookupSuggestions.first(where: { $0.id == highlightedSuggestionID })
+        else {
+            return false
+        }
+        selectSuggestion(suggestion)
+        return true
+    }
+
+    func toggleSelectedLookupSaved() {
+        toggleSaved(selectedLookupID)
+    }
+
+    func toggleSaved(_ id: String) {
+        guard entriesByID[id] != nil else { return }
+        if savedLookupIDs.contains(id) {
+            savedLookupIDs.remove(id)
+        } else {
+            savedLookupIDs.insert(id)
+        }
+    }
+
+    func removeSaved(_ id: String) {
+        savedLookupIDs.remove(id)
+    }
+
+    func removeSavedText(_ text: String) async -> Bool {
+        let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return false }
+
+        switch await lookupService.lookup(normalized) {
+        case let .found(entry):
+            cache(entry)
+            savedLookupIDs.remove(entry.id)
+            return true
+        case .notFound:
+            return false
+        }
+    }
+
+    func clearHistory() {
+        historyLookupIDs = [selectedLookupID]
+    }
+
+    func setImportStatus(_ message: String) {
+        importStatus = message
+    }
+
+    func importDictionary(from url: URL) {
+        let didAccess = url.startAccessingSecurityScopedResource()
+        let fileName = url.lastPathComponent
+        importStatus = nil
+        dictionaryWorkPhase = .importing(fileName)
+        dictionaryWorkTask?.cancel()
+
+        dictionaryWorkTask = Task {
+            defer {
+                if didAccess {
+                    url.stopAccessingSecurityScopedResource()
+                }
+            }
+
+            do {
+                let entries = try await Task.detached(priority: .userInitiated) {
+                    try DictionaryImporter().entries(from: url)
+                }.value
+
+                guard !entries.isEmpty else {
+                    importStatus = "Import failed: no supported entries found in \(fileName)."
+                    dictionaryWorkPhase = .idle
+                    return
+                }
+
+                let index = try await Task.detached(priority: .userInitiated) {
+                    let index = try SQLiteDictionaryIndex()
+                    try index.importEntries(entries)
+                    return index
+                }.value
+
+                lookupService = IndexedLookupService(index: index, delay: .milliseconds(80))
+                rememberImportedDictionary(fileName: fileName, entries: entries)
+                importStatus = "Imported \(entries.count) entries from \(fileName)."
+                dictionaryWorkPhase = .idle
+            } catch {
+                importStatus = "Import failed: \(error.localizedDescription)"
+                dictionaryWorkPhase = .idle
+            }
+        }
+    }
+
+    func resetLocalDictionary() {
+        importStatus = nil
+        dictionaryWorkPhase = .resetting
+        dictionaryWorkTask?.cancel()
+
+        dictionaryWorkTask = Task {
+            do {
+                let index = try await Task.detached(priority: .userInitiated) {
+                    let index = try SQLiteDictionaryIndex()
+                    try index.resetToSeedEntries()
+                    return index
+                }.value
+
+                entriesByID = Dictionary(uniqueKeysWithValues: SampleData.lookupEntries.map { ($0.id, $0) })
+                importedDictionaries = []
+                lookupService = IndexedLookupService(index: index, delay: .milliseconds(80))
+                savedLookupIDs = savedLookupIDs.filter(Self.isKnownLookup)
+                historyLookupIDs = historyLookupIDs.filter(Self.isKnownLookup)
+                if !Self.isKnownLookup(selectedLookupID) {
+                    selectLookup(SampleData.lookupEntries[0].id, recordHistory: false)
+                }
+                if historyLookupIDs.isEmpty {
+                    historyLookupIDs = [selectedLookupID]
+                }
+                importStatus = "Local dictionary reset to built-in seed entries."
+                dictionaryWorkPhase = .idle
+            } catch {
+                importStatus = "Reset failed: \(error.localizedDescription)"
+                dictionaryWorkPhase = .idle
+            }
+        }
+    }
+
+    private static func entry(for id: String) -> LookupEntry? {
+        SampleData.lookupEntries.first { $0.id == id }
+    }
+
+    private func cache(_ entry: LookupEntry) {
+        entriesByID[entry.id] = entry
+    }
+
+    private func rehydratePersistedLookups() {
+        let ids = Array(Set(savedLookupIDs).union(historyLookupIDs).union([selectedLookupID]))
+            .filter { entriesByID[$0] == nil }
+        guard !ids.isEmpty else { return }
+
+        Task {
+            let entries = await Task.detached(priority: .userInitiated) {
+                (try? SQLiteDictionaryIndex().entries(withIDs: ids)) ?? []
+            }.value
+
+            guard !entries.isEmpty else { return }
+            entries.forEach(cache)
+
+            if entriesByID[selectedLookupID] == nil, let firstSavedID = savedLookupIDs.first(where: { entriesByID[$0] != nil }) {
+                selectLookup(firstSavedID, recordHistory: false)
+            } else if let selected = entriesByID[selectedLookupID] {
+                submittedQuery = selected.query
+                lookupPhase = .result(selected)
+            }
+        }
+    }
+
+    private func persist() {
+        let snapshot = Snapshot(
+            selectedLookupID: selectedLookupID,
+            historyLookupIDs: historyLookupIDs,
+            savedLookupIDs: Array(savedLookupIDs),
+            useLocalDictionaryFirst: useLocalDictionaryFirst,
+            explainSelectedContext: explainSelectedContext,
+            saveReadingHistory: saveReadingHistory,
+            shareDiagnostics: shareDiagnostics,
+            language: language,
+            quickLookupShortcut: quickLookupShortcut,
+            saveWordShortcut: saveWordShortcut,
+            resetDictionaryShortcut: resetDictionaryShortcut,
+            menuBarLookupShortcut: menuBarLookupShortcut,
+            selectedTextLookupShortcut: selectedTextLookupShortcut,
+            webSelectionTriggerMode: webSelectionTriggerMode,
+            importedDictionaries: importedDictionaries
+        )
+        if let data = try? JSONEncoder().encode(snapshot) {
+            defaults.set(data, forKey: key)
+        }
+    }
+
+    private static func isKnownLookup(_ id: String) -> Bool {
+        SampleData.lookupEntries.contains { $0.id == id }
+    }
+
+    private func rememberImportedDictionary(fileName: String, entries: [LookupEntry]) {
+        let format = Self.dictionaryFormat(for: fileName, entries: entries)
+        let dictionary = ImportedDictionary(
+            id: "\(fileName)-\(format)",
+            name: fileName,
+            format: format,
+            entryCount: entries.count,
+            importedAt: Date()
+        )
+        importedDictionaries.removeAll { $0.id == dictionary.id }
+        importedDictionaries.insert(dictionary, at: 0)
+        importedDictionaries = Array(importedDictionaries.prefix(8))
+    }
+
+    private static func dictionaryFormat(for fileName: String, entries: [LookupEntry]) -> String {
+        let pathExtension = (fileName as NSString).pathExtension.lowercased()
+        if pathExtension == "csv" {
+            return entries.first?.sourceLabel.isEmpty == false ? entries.first?.sourceLabel ?? "CSV" : "CSV"
+        }
+        if pathExtension == "u8" || pathExtension == "txt" {
+            return "CC-CEDICT"
+        }
+        if pathExtension == "json" {
+            return "LexiLens JSON"
+        }
+        return "Dictionary"
+    }
+}
+
+private struct Snapshot: Codable {
+    let selectedLookupID: String
+    let historyLookupIDs: [String]
+    let savedLookupIDs: [String]
+    let useLocalDictionaryFirst: Bool
+    let explainSelectedContext: Bool
+    let saveReadingHistory: Bool
+    let shareDiagnostics: Bool
+    let language: AppLanguage
+    let quickLookupShortcut: AppShortcut
+    let saveWordShortcut: AppShortcut
+    let resetDictionaryShortcut: AppShortcut
+    let menuBarLookupShortcut: AppShortcut
+    let selectedTextLookupShortcut: AppShortcut
+    let webSelectionTriggerMode: WebSelectionTriggerMode
+    let importedDictionaries: [ImportedDictionary]
+
+    private enum CodingKeys: String, CodingKey {
+        case selectedLookupID
+        case historyLookupIDs
+        case savedLookupIDs
+        case useLocalDictionaryFirst
+        case explainSelectedContext
+        case saveReadingHistory
+        case shareDiagnostics
+        case language
+        case quickLookupShortcut
+        case saveWordShortcut
+        case resetDictionaryShortcut
+        case menuBarLookupShortcut
+        case selectedTextLookupShortcut
+        case webSelectionTriggerMode
+        case importedDictionaries
+    }
+
+    init(
+        selectedLookupID: String,
+        historyLookupIDs: [String],
+        savedLookupIDs: [String],
+        useLocalDictionaryFirst: Bool,
+        explainSelectedContext: Bool,
+        saveReadingHistory: Bool,
+        shareDiagnostics: Bool,
+        language: AppLanguage,
+        quickLookupShortcut: AppShortcut,
+        saveWordShortcut: AppShortcut,
+        resetDictionaryShortcut: AppShortcut,
+        menuBarLookupShortcut: AppShortcut,
+        selectedTextLookupShortcut: AppShortcut,
+        webSelectionTriggerMode: WebSelectionTriggerMode,
+        importedDictionaries: [ImportedDictionary]
+    ) {
+        self.selectedLookupID = selectedLookupID
+        self.historyLookupIDs = historyLookupIDs
+        self.savedLookupIDs = savedLookupIDs
+        self.useLocalDictionaryFirst = useLocalDictionaryFirst
+        self.explainSelectedContext = explainSelectedContext
+        self.saveReadingHistory = saveReadingHistory
+        self.shareDiagnostics = shareDiagnostics
+        self.language = language
+        self.quickLookupShortcut = quickLookupShortcut
+        self.saveWordShortcut = saveWordShortcut
+        self.resetDictionaryShortcut = resetDictionaryShortcut
+        self.menuBarLookupShortcut = menuBarLookupShortcut
+        self.selectedTextLookupShortcut = selectedTextLookupShortcut
+        self.webSelectionTriggerMode = webSelectionTriggerMode
+        self.importedDictionaries = importedDictionaries
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        selectedLookupID = try container.decode(String.self, forKey: .selectedLookupID)
+        historyLookupIDs = try container.decode([String].self, forKey: .historyLookupIDs)
+        savedLookupIDs = try container.decode([String].self, forKey: .savedLookupIDs)
+        useLocalDictionaryFirst = try container.decode(Bool.self, forKey: .useLocalDictionaryFirst)
+        explainSelectedContext = try container.decode(Bool.self, forKey: .explainSelectedContext)
+        saveReadingHistory = try container.decode(Bool.self, forKey: .saveReadingHistory)
+        shareDiagnostics = try container.decode(Bool.self, forKey: .shareDiagnostics)
+        language = try container.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .english
+        quickLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .quickLookupShortcut) ?? .commandL
+        saveWordShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .saveWordShortcut) ?? .commandShiftS
+        resetDictionaryShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .resetDictionaryShortcut) ?? .commandR
+        menuBarLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .menuBarLookupShortcut) ?? .commandOptionSpace
+        selectedTextLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .selectedTextLookupShortcut) ?? .controlOptionSpace
+        webSelectionTriggerMode = try container.decodeIfPresent(WebSelectionTriggerMode.self, forKey: .webSelectionTriggerMode) ?? .automatic
+        importedDictionaries = try container.decodeIfPresent([ImportedDictionary].self, forKey: .importedDictionaries) ?? []
+    }
+}

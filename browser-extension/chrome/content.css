@@ -1,0 +1,197 @@
+#lexilens-web-lookup-bubble {
+  position: absolute;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: 320px;
+  padding: 14px;
+  border: 1px solid rgba(7, 128, 122, 0.24);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #17211f;
+  box-shadow: 0 18px 46px rgba(24, 40, 38, 0.22), 0 2px 8px rgba(24, 40, 38, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.3;
+}
+
+#lexilens-web-lookup-bubble * {
+  box-sizing: border-box;
+}
+
+#lexilens-web-lookup-bubble .lexilens-bubble-title {
+  margin-bottom: 6px;
+  color: #087f79;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+#lexilens-web-lookup-bubble .lexilens-bubble-word {
+  overflow: hidden;
+  margin-bottom: 8px;
+  color: #111918;
+  font-size: 22px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#lexilens-web-lookup-bubble .lexilens-bubble-body {
+  min-height: 62px;
+  margin-bottom: 12px;
+}
+
+#lexilens-web-lookup-bubble .lexilens-loading,
+#lexilens-web-lookup-bubble .lexilens-empty {
+  color: #2c3836;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#lexilens-web-lookup-bubble .lexilens-translation {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #17211f;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  white-space: pre-line;
+}
+
+#lexilens-web-lookup-bubble .lexilens-meta {
+  overflow: hidden;
+  margin-top: 5px;
+  color: #62706d;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#lexilens-web-lookup-bubble .lexilens-definition {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 6px;
+  color: #42504d;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
+}
+
+#lexilens-web-lookup-bubble .lexilens-source {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ddf3ef;
+  color: #087f79;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#lexilens-web-lookup-bubble .lexilens-muted {
+  margin-top: 6px;
+  color: #62706d;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+#lexilens-web-lookup-bubble .lexilens-suggestions {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+#lexilens-web-lookup-bubble .lexilens-suggestions-label {
+  color: #62706d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#lexilens-web-lookup-bubble .lexilens-suggestion {
+  display: grid;
+  grid-template-columns: minmax(72px, auto) 1fr;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 1px solid rgba(7, 128, 122, 0.16);
+  background: #f6fbf9;
+  text-align: left;
+}
+
+#lexilens-web-lookup-bubble .lexilens-suggestion-query {
+  overflow: hidden;
+  color: #17211f;
+  font-size: 13px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#lexilens-web-lookup-bubble .lexilens-suggestion-translation {
+  overflow: hidden;
+  color: #62706d;
+  font-size: 12px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#lexilens-web-lookup-bubble .lexilens-bubble-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+#lexilens-web-lookup-bubble button {
+  height: 32px;
+  min-width: 68px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+#lexilens-web-lookup-bubble button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+
+#lexilens-web-lookup-bubble .lexilens-primary {
+  background: #07807a;
+  color: #ffffff;
+}
+
+#lexilens-web-lookup-bubble .lexilens-save {
+  background: #e2f2ef;
+  color: #087f79;
+}
+
+#lexilens-web-lookup-bubble .lexilens-save.is-saved {
+  background: #087f79;
+  color: #ffffff;
+}
+
+#lexilens-web-lookup-bubble .lexilens-secondary {
+  background: #e8eeeb;
+  color: #24312f;
+}
+
+#lexilens-web-lookup-bubble .lexilens-action-status {
+  min-height: 16px;
+  margin-top: 7px;
+  color: #62706d;
+  font-size: 12px;
+  font-weight: 700;
+}

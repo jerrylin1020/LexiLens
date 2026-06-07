@@ -1,0 +1,455 @@
+(() => {
+  const bubbleId = "lexilens-web-lookup-bubble";
+  let cachedTriggerMode = "automatic";
+  let lastConfigReadAt = 0;
+  let pendingSelection = null;
+
+  function normalizeText(text) {
+    return text.replace(/\s+/g, " ").trim();
+  }
+
+  function selectedText() {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+      return "";
+    }
+    return normalizeText(selection.toString());
+  }
+
+  function wordAtPoint(x, y) {
+    const range = document.caretRangeFromPoint
+      ? document.caretRangeFromPoint(x, y)
+      : null;
+
+    if (!range || !range.startContainer || range.startContainer.nodeType !== Node.TEXT_NODE) {
+      return "";
+    }
+
+    const text = range.startContainer.textContent || "";
+    let start = range.startOffset;
+    let end = range.startOffset;
+    while (start > 0 && /[\p{L}\p{N}'-]/u.test(text[start - 1])) {
+      start -= 1;
+    }
+    while (end < text.length && /[\p{L}\p{N}'-]/u.test(text[end])) {
+      end += 1;
+    }
+
+    return normalizeText(text.slice(start, end));
+  }
+
+  function selectionAnchorRect() {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return null;
+    }
+
+    const rect = selection.getRangeAt(0).getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      return null;
+    }
+    return rect;
+  }
+
+  function removeBubble() {
+    document.getElementById(bubbleId)?.remove();
+  }
+
+  async function webSelectionTriggerMode() {
+    const now = Date.now();
+    if (now - lastConfigReadAt < 1500) {
+      return cachedTriggerMode;
+    }
+
+    try {
+      const response = await fetch("http://127.0.0.1:17625/config", {
+        method: "GET",
+        cache: "no-store"
+      });
+      const config = await response.json();
+      cachedTriggerMode = config.webSelectionTriggerMode === "controlKey" ? "controlKey" : "automatic";
+      lastConfigReadAt = now;
+    } catch {
+      cachedTriggerMode = "automatic";
+      lastConfigReadAt = now;
+    }
+
+    return cachedTriggerMode;
+  }
+
+  async function shouldShowForSelection(event) {
+    const mode = await webSelectionTriggerMode();
+    return mode === "automatic" || event.ctrlKey;
+  }
+
+  function rememberPendingSelection(text, rect) {
+    pendingSelection = {
+      text,
+      rect: {
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height
+      }
+    };
+  }
+
+  function positionBubble(bubble, rect) {
+    const margin = 12;
+    const gap = 14;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight;
+    const bubbleRect = bubble.getBoundingClientRect();
+    const bubbleWidth = bubbleRect.width || 320;
+    const bubbleHeight = bubbleRect.height || 220;
+
+    const fitsBelow = rect.bottom + gap + bubbleHeight <= viewportHeight - margin;
+    const fitsAbove = rect.top - gap - bubbleHeight >= margin;
+
+    let top;
+    if (fitsBelow || !fitsAbove) {
+      top = window.scrollY + rect.bottom + gap;
+      bubble.dataset.placement = "bottom";
+    } else {
+      top = window.scrollY + rect.top - gap - bubbleHeight;
+      bubble.dataset.placement = "top";
+    }
+
+    let left = window.scrollX + rect.left + (rect.width / 2) - (bubbleWidth / 2);
+    const minLeft = window.scrollX + margin;
+    const maxLeft = window.scrollX + viewportWidth - bubbleWidth - margin;
+    left = Math.min(Math.max(left, minLeft), Math.max(minLeft, maxLeft));
+
+    bubble.style.top = `${Math.max(window.scrollY + margin, top)}px`;
+    bubble.style.left = `${left}px`;
+  }
+
+  async function openInLexiLens(text) {
+    const query = normalizeText(text);
+    if (!query) {
+      return;
+    }
+    try {
+      const response = await fetch(`http://127.0.0.1:17625/open?text=${encodeURIComponent(query)}`, {
+        method: "GET",
+        cache: "no-store"
+      });
+      if (response.ok) {
+        return;
+      }
+    } catch {
+      // Fall back to custom scheme below.
+    }
+
+    const url = `lexilens://lookup?source=chrome-extension&text=${encodeURIComponent(query)}&nonce=${Date.now()}`;
+
+    const frame = document.createElement("iframe");
+    frame.style.display = "none";
+    frame.src = url;
+    document.documentElement.appendChild(frame);
+    window.setTimeout(() => frame.remove(), 1500);
+
+  }
+
+  function setBubbleQuery(bubble, query) {
+    bubble.dataset.query = query;
+    bubble.querySelector(".lexilens-bubble-word").textContent = query;
+    updateBubbleSavedState(bubble, false);
+    bubble.querySelector(".lexilens-action-status").textContent = "";
+  }
+
+  function updateBubbleSavedState(bubble, saved) {
+    const nextSaved = Boolean(saved);
+    const saveButton = bubble.querySelector(".lexilens-save");
+    bubble.dataset.saved = nextSaved ? "true" : "false";
+    saveButton.textContent = nextSaved ? "已儲存" : "儲存";
+    saveButton.classList.toggle("is-saved", nextSaved);
+    saveButton.disabled = false;
+  }
+
+  async function saveInLexiLens(bubble) {
+    const text = bubble.dataset.query || "";
+    const saveButton = bubble.querySelector(".lexilens-save");
+    const status = bubble.querySelector(".lexilens-action-status");
+    if (!text) {
+      return;
+    }
+
+    const isSaved = bubble.dataset.saved === "true";
+    saveButton.disabled = true;
+    status.textContent = isSaved ? "取消儲存中..." : "儲存中...";
+
+    try {
+      const endpoint = isSaved ? "unsave" : "save";
+      const response = await fetch(`http://127.0.0.1:17625/${endpoint}?text=${encodeURIComponent(text)}`, {
+        method: "GET",
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        saveButton.disabled = false;
+        status.textContent = isSaved ? "取消儲存失敗" : "儲存失敗";
+        return;
+      }
+
+      updateBubbleSavedState(bubble, result.saved);
+      status.textContent = "";
+    } catch {
+      saveButton.disabled = false;
+      status.textContent = "請先開啟 LexiLens";
+    }
+  }
+
+  async function fetchSuggestions(text) {
+    try {
+      const response = await fetch(`http://127.0.0.1:17625/suggestions?text=${encodeURIComponent(text)}`, {
+        method: "GET",
+        cache: "no-store"
+      });
+      if (!response.ok) {
+        return [];
+      }
+      const result = await response.json();
+      return Array.isArray(result.suggestions) ? result.suggestions.slice(0, 5) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function syncWithLexiLens(text) {
+    const query = normalizeText(text);
+    if (!query) {
+      return;
+    }
+
+    fetch(`http://127.0.0.1:17625/sync?text=${encodeURIComponent(query)}`, {
+      method: "GET",
+      cache: "no-store"
+    }).catch(() => {});
+  }
+
+  function renderSuggestions(body, suggestions, bubble) {
+    if (!suggestions.length) {
+      body.insertAdjacentHTML("beforeend", `<div class="lexilens-muted">沒有找到相近候選字。</div>`);
+      return;
+    }
+
+    const list = document.createElement("div");
+    list.className = "lexilens-suggestions";
+    const label = document.createElement("div");
+    label.className = "lexilens-suggestions-label";
+    label.textContent = "你是不是要查";
+    list.appendChild(label);
+
+    suggestions.forEach((suggestion) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "lexilens-suggestion";
+      item.innerHTML = `
+        <span class="lexilens-suggestion-query"></span>
+        <span class="lexilens-suggestion-translation"></span>
+      `;
+      item.querySelector(".lexilens-suggestion-query").textContent = suggestion.query || "";
+      item.querySelector(".lexilens-suggestion-translation").textContent = suggestion.translation || suggestion.sourceLabel || "";
+      item.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const nextQuery = normalizeText(suggestion.query || "");
+        if (!nextQuery) {
+          return;
+        }
+        setBubbleQuery(bubble, nextQuery);
+        lookupInline(nextQuery, bubble);
+      });
+      list.appendChild(item);
+    });
+
+    body.appendChild(list);
+  }
+
+  async function lookupInline(text, bubble) {
+    const body = bubble.querySelector(".lexilens-bubble-body");
+    const detailButton = bubble.querySelector(".lexilens-primary");
+    const saveButton = bubble.querySelector(".lexilens-save");
+    detailButton.disabled = true;
+    saveButton.disabled = true;
+    body.innerHTML = `<div class="lexilens-loading">查詢中...</div>`;
+    syncWithLexiLens(text);
+
+    try {
+      const response = await fetch(`http://127.0.0.1:17625/lookup?text=${encodeURIComponent(text)}`, {
+        method: "GET",
+        cache: "no-store"
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.found) {
+        body.innerHTML = `
+          <div class="lexilens-empty">找不到本機字典結果</div>
+          <div class="lexilens-muted">可點候選字重新查詢，或開啟 LexiLens 查看詳細資訊。</div>
+        `;
+        renderSuggestions(body, await fetchSuggestions(text), bubble);
+        detailButton.disabled = false;
+        saveButton.disabled = false;
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="lexilens-translation"></div>
+        <div class="lexilens-meta"></div>
+        <div class="lexilens-definition"></div>
+        <div class="lexilens-source"></div>
+      `;
+      bubble.querySelector(".lexilens-translation").textContent = result.translation || result.definition || result.query;
+      bubble.querySelector(".lexilens-meta").textContent = [result.partOfSpeech, result.phonetic].filter(Boolean).join(" · ");
+      bubble.querySelector(".lexilens-definition").textContent = result.definition || "";
+      bubble.querySelector(".lexilens-source").textContent = result.sourceLabel || "LexiLens";
+      updateBubbleSavedState(bubble, result.saved);
+      detailButton.disabled = false;
+    } catch {
+      body.innerHTML = `
+        <div class="lexilens-empty">LexiLens App 尚未連線</div>
+        <div class="lexilens-muted">請先開啟 LexiLens，再重新選字查詢。</div>
+      `;
+      detailButton.disabled = false;
+      saveButton.disabled = false;
+    }
+  }
+
+  function showBubble(text, rect) {
+    const query = normalizeText(text);
+    if (!query || query.length > 80) {
+      removeBubble();
+      return;
+    }
+
+    removeBubble();
+    pendingSelection = null;
+
+    const bubble = document.createElement("div");
+    bubble.id = bubbleId;
+    bubble.setAttribute("role", "dialog");
+    bubble.innerHTML = `
+      <div class="lexilens-bubble-title">LexiLens</div>
+      <div class="lexilens-bubble-word"></div>
+      <div class="lexilens-bubble-body">
+        <div class="lexilens-loading">查詢中...</div>
+      </div>
+      <div class="lexilens-bubble-actions">
+        <button type="button" class="lexilens-save">儲存</button>
+        <button type="button" class="lexilens-primary">詳細資訊</button>
+        <button type="button" class="lexilens-secondary">關閉</button>
+      </div>
+      <div class="lexilens-action-status" aria-live="polite"></div>
+    `;
+
+    setBubbleQuery(bubble, query);
+    bubble.querySelector(".lexilens-save").addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      saveInLexiLens(bubble);
+    });
+    bubble.querySelector(".lexilens-primary").addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openInLexiLens(bubble.dataset.query || query);
+    });
+    bubble.querySelector(".lexilens-secondary").addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      pendingSelection = null;
+      removeBubble();
+    });
+
+    bubble.style.visibility = "hidden";
+    bubble.style.top = "0px";
+    bubble.style.left = "0px";
+    document.documentElement.appendChild(bubble);
+    positionBubble(bubble, rect);
+    bubble.style.visibility = "visible";
+    lookupInline(query, bubble);
+  }
+
+  document.addEventListener("mouseup", (event) => {
+    window.setTimeout(async () => {
+      const text = selectedText();
+      if (!text) {
+        return;
+      }
+      const rect = selectionAnchorRect();
+      if (!rect) {
+        return;
+      }
+
+      const mode = await webSelectionTriggerMode();
+      if (mode === "controlKey" && !event.ctrlKey) {
+        rememberPendingSelection(text, rect);
+        removeBubble();
+        return;
+      }
+
+      showBubble(text, rect);
+    }, 0);
+  }, true);
+
+  document.addEventListener("dblclick", (event) => {
+    window.setTimeout(async () => {
+      if (!(await shouldShowForSelection(event))) {
+        removeBubble();
+        return;
+      }
+
+      const text = selectedText() || wordAtPoint(event.clientX, event.clientY);
+      if (!text) {
+        return;
+      }
+      showBubble(text, {
+        top: event.clientY,
+        left: event.clientX,
+        width: 1,
+        height: 1
+      });
+    });
+  }, true);
+
+  function showPendingSelectionIfReady() {
+    if (!pendingSelection) {
+      return;
+    }
+
+    const text = selectedText() || pendingSelection.text;
+    const rect = selectionAnchorRect() || pendingSelection.rect;
+    if (text && rect) {
+      showBubble(text, rect);
+    }
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      pendingSelection = null;
+      removeBubble();
+    }
+
+    if (event.key === "Control" || event.ctrlKey) {
+      showPendingSelectionIfReady();
+    }
+  }, true);
+
+  document.addEventListener("keyup", (event) => {
+    if (event.key === "Control" || event.ctrlKey) {
+      showPendingSelectionIfReady();
+    }
+  }, true);
+
+  document.addEventListener("mousedown", (event) => {
+    const bubble = document.getElementById(bubbleId);
+    if (bubble && !bubble.contains(event.target)) {
+      removeBubble();
+    }
+    if (!bubble || !bubble.contains(event.target)) {
+      pendingSelection = null;
+    }
+  }, true);
+})();

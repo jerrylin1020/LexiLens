@@ -1,0 +1,92 @@
+import Foundation
+
+protocol LookupService: Sendable {
+    func lookup(_ query: String) async -> LookupResult
+    func suggestions(matching query: String, limit: Int) async -> [LookupEntry]
+}
+
+enum LookupResult: Equatable {
+    case found(LookupEntry)
+    case notFound(String)
+}
+
+struct MockLookupService: LookupService {
+    private let delay: Duration
+
+    init(delay: Duration = .milliseconds(280)) {
+        self.delay = delay
+    }
+
+    func lookup(_ query: String) async -> LookupResult {
+        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !normalized.isEmpty else {
+            return .notFound(query)
+        }
+
+        try? await Task.sleep(for: delay)
+
+        if let exact = SampleData.lookupEntries.first(where: { $0.query.lowercased() == normalized }) {
+            return .found(exact)
+        }
+
+        if let partial = SampleData.lookupEntries.first(where: {
+            $0.query.lowercased().contains(normalized) || normalized.contains($0.query.lowercased())
+        }) {
+            return .found(partial)
+        }
+
+        return .notFound(query)
+    }
+
+    func suggestions(matching query: String, limit: Int = 8) async -> [LookupEntry] {
+        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !normalized.isEmpty else { return [] }
+
+        try? await Task.sleep(for: .milliseconds(80))
+        return SampleData.lookupEntries
+            .filter { $0.query.lowercased().hasPrefix(normalized) }
+            .prefix(limit)
+            .map { $0 }
+    }
+}
+
+struct IndexedLookupService: LookupService {
+    private let index: DictionaryIndex
+    private let delay: Duration
+
+    init(index: DictionaryIndex = Self.defaultIndex(), delay: Duration = .milliseconds(180)) {
+        self.index = index
+        self.delay = delay
+    }
+
+    func lookup(_ query: String) async -> LookupResult {
+        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else {
+            return .notFound(query)
+        }
+
+        try? await Task.sleep(for: delay)
+
+        if let entry = index.entry(matching: normalized) {
+            return .found(entry)
+        }
+
+        return .notFound(query)
+    }
+
+    func suggestions(matching query: String, limit: Int = 8) async -> [LookupEntry] {
+        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return [] }
+
+        try? await Task.sleep(for: .milliseconds(60))
+        return index.suggestions(matching: normalized, limit: limit)
+    }
+
+    private static func defaultIndex() -> DictionaryIndex {
+        do {
+            return try SQLiteDictionaryIndex()
+        } catch {
+            return InMemoryDictionaryIndex.seeded()
+        }
+    }
+}

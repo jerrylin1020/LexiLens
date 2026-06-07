@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LexiLens UI Mockup</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef1f2;
+      --window: #fbfbfa;
+      --panel: #ffffff;
+      --panel-soft: #f4f6f5;
+      --ink: #17201d;
+      --muted: #68736f;
+      --line: #d9dfdc;
+      --teal: #0b7a75;
+      --teal-soft: #e3f3f1;
+      --amber: #c47b1d;
+      --amber-soft: #fff2dd;
+      --shadow: 0 24px 70px rgba(24, 36, 34, .18);
+      --small: 12px;
+      --ui: 13px;
+      --body: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .9), transparent 24%),
+        linear-gradient(135deg, #f6f7f6 0%, var(--bg) 55%, #e3e8e6 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    .stage {
+      width: min(1360px, calc(100vw - 48px));
+      min-height: calc(100vh - 48px);
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: minmax(720px, 1.15fr) minmax(360px, .85fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    .window,
+    .browser {
+      overflow: hidden;
+      border: 1px solid rgba(18, 28, 25, .12);
+      background: var(--window);
+      box-shadow: var(--shadow);
+    }
+
+    .window {
+      height: 760px;
+      border-radius: 18px;
+      display: grid;
+      grid-template-rows: 48px 1fr;
+    }
+
+    .titlebar {
+      display: grid;
+      grid-template-columns: 86px 1fr auto;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background: rgba(248, 249, 248, .88);
+      backdrop-filter: blur(18px);
+      padding: 0 16px;
+    }
+
+    .lights { display: flex; gap: 8px; }
+    .light { width: 12px; height: 12px; border-radius: 50%; }
+    .red { background: #ff6159; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #28c840; }
+
+    .search {
+      justify-self: center;
+      width: min(420px, 100%);
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 12px;
+      font-size: var(--ui);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn,
+    .seg button,
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      border-radius: 8px;
+      height: 30px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 190px 1fr 258px;
+      min-height: 0;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: #f7f8f7;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 720;
+      margin: 0 4px 2px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 4px;
+      font-size: var(--ui);
+    }
+
+    .nav div {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 10px;
+      border-radius: 8px;
+      color: #3f4a46;
+    }
+
+    .nav .active {
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 650;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+      margin-top: auto;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: var(--ui);
+      margin-bottom: 6px;
+    }
+
+    .mini-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: var(--small);
+      line-height: 1.45;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 22px 24px;
+      overflow: auto;
+    }
+
+    .query-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.05;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .phonetic {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: var(--body);
+    }
+
+    .pill-btn {
+      padding: 0 12px;
+      font-size: var(--ui);
+      font-weight: 620;
+      color: var(--teal);
+      border-color: #b9deda;
+      background: var(--teal-soft);
+    }
+
+    .definition {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .definition h2,
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #53615c;
+      font-weight: 760;
+    }
+
+    .translation {
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 730;
+      margin-bottom: 10px;
+    }
+
+    .meaning {
+      font-size: var(--body);
+      line-height: 1.65;
+      color: #2b3532;
+      margin: 0;
+    }
+
+    .context {
+      border-left: 3px solid var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: var(--small);
+      color: #47514d;
+    }
+
+    .examples {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .example {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      background: var(--panel-soft);
+      border-radius: 8px;
+      font-size: var(--ui);
+      line-height: 1.45;
+    }
+
+    .example span { color: var(--muted); }
+
+    .inspector {
+      border-left: 1px solid var(--line);
+      background: #f8f9f8;
+      padding: 18px 14px;
+      overflow: auto;
+    }
+
+    .deck {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .deck-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .deck-item strong {
+      font-size: var(--ui);
+    }
+
+    .deck-item span {
+      color: var(--muted);
+      font-size: var(--small);
+      line-height: 1.4;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #edf0ee;
+      padding: 3px;
+      border-radius: 9px;
+      margin-bottom: 12px;
+      gap: 3px;
+    }
+
+    .seg button {
+      height: 28px;
+      border: 0;
+      font-size: var(--small);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .seg .selected {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,.08);
+    }
+
+    .browser {
+      position: relative;
+      height: 650px;
+      border-radius: 18px;
+      background: #fff;
+      align-self: center;
+    }
+
+    .browser-top {
+      height: 46px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 80px 1fr 42px;
+      align-items: center;
+      padding: 0 14px;
+      background: #f8f9f8;
+    }
+
+    .url {
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: var(--small);
+    }
+
+    .article {
+      padding: 42px 52px;
+      max-width: 620px;
+    }
+
+    .article h2 {
+      margin: 0 0 18px;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .article p {
+      margin: 0 0 17px;
+      color: #2e3835;
+      font-size: 17px;
+      line-height: 1.72;
+    }
+
+    mark {
+      background: #cceeea;
+      color: #153d3a;
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+
+    .popover {
+      position: absolute;
+      right: 26px;
+      top: 174px;
+      width: 310px;
+      border: 1px solid rgba(11, 122, 117, .22);
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(22px);
+      border-radius: 12px;
+      box-shadow: 0 18px 48px rgba(24, 36, 34, .22);
+      padding: 14px;
+    }
+
+    .pop-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+    }
+
+    .pop-head strong {
+      font-size: 19px;
+      line-height: 1.15;
+    }
+
+    .tag {
+      font-size: 11px;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 4px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pop-zh {
+      font-size: 17px;
+      font-weight: 720;
+      margin-bottom: 8px;
+    }
+
+    .pop-text {
+      font-size: var(--ui);
+      color: #3d4945;
+      line-height: 1.55;
+      margin: 0 0 12px;
+    }
+
+    .pop-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pop-actions button {
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: var(--small);
+      padding: 0 10px;
+    }
+
+    .pop-actions .primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+      font-weight: 650;
+    }
+
+    @media (max-width: 1080px) {
+      .stage {
+        grid-template-columns: 1fr;
+        width: min(820px, calc(100vw - 28px));
+      }
+
+      .window { height: auto; min-height: 720px; }
+      .content { grid-template-columns: 168px 1fr; }
+      .inspector { display: none; }
+      .browser { height: 610px; }
+    }
+
+    @media (max-width: 720px) {
+      .stage { margin: 14px auto; width: calc(100vw - 20px); }
+      .content { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .titlebar { grid-template-columns: 72px 1fr; }
+      .toolbar { display: none; }
+      .main { padding: 18px; }
+      h1 { font-size: 29px; }
+      .browser { height: auto; min-height: 640px; }
+      .article { padding: 28px 22px; }
+      .popover {
+        position: static;
+        width: auto;
+        margin: 0 18px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="window" aria-label="LexiLens macOS app window">
+      <div class="titlebar">
+        <div class="lights" aria-hidden="true">
+          <span class="light red"></span>
+          <span class="light yellow"></span>
+          <span class="light green"></span>
+        </div>
+        <div class="search">⌕ Search word, phrase, or pasted paragraph</div>
+        <div class="toolbar">
+          <button class="icon-btn" aria-label="Play pronunciation">▶</button>
+          <button class="icon-btn" aria-label="Share">↗</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <aside class="sidebar">
+          <div>
+            <p class="brand">LexiLens</p>
+            <nav class="nav" aria-label="Main navigation">
+              <div class="active">⌕ Quick Lookup</div>
+              <div>◷ Reading History</div>
+              <div>★ Saved Words</div>
+              <div>▣ Sources</div>
+              <div>⚙ Settings</div>
+            </nav>
+          </div>
+          <div class="mini-card">
+            <strong>Browser helper active</strong>
+            <p>Selection popovers are enabled for Safari and Chrome reading sessions.</p>
+          </div>
+        </aside>
+
+        <section class="main">
+          <div class="query-row">
+            <div>
+              <h1>compound interest</h1>
+              <div class="phonetic">/ˌkɑːm.paʊnd ˈɪn.trəst/ · noun phrase</div>
+            </div>
+            <button class="pill-btn">Save word</button>
+          </div>
+
+          <article class="definition">
+            <h2>Quick Translation</h2>
+            <div class="translation">複利；利滾利</div>
+            <p class="meaning">Interest calculated on both the original amount of money and the interest already earned.</p>
+            <div class="chips">
+              <span class="chip">WordNet</span>
+              <span class="chip">English to Traditional Chinese</span>
+              <span class="chip">Finance context</span>
+            </div>
+          </article>
+
+          <article class="definition context">
+            <h2>Meaning In This Article</h2>
+            <p class="meaning">這裡指的是投資報酬會反覆加入本金，使下一期的收益基礎變大。文章不是在講銀行利息，而是在強調長期持有資產時，成長會逐步加速。</p>
+          </article>
+
+          <article class="definition">
+            <h2>Examples</h2>
+            <div class="examples">
+              <div class="example">
+                <strong>Compound interest rewards investors who stay invested for decades.</strong>
+                <span>複利會回報那些長期留在市場中的投資者。</span>
+              </div>
+              <div class="example">
+                <strong>Small returns can become meaningful when compound interest has enough time.</strong>
+                <span>只要時間夠長，小幅報酬也能透過複利變得可觀。</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <aside class="inspector">
+          <div class="seg" role="tablist" aria-label="Inspector tabs">
+            <button class="selected">Session</button>
+            <button>Deck</button>
+          </div>
+          <div class="deck">
+            <div class="section-title">Recent Lookups</div>
+            <div class="deck-item"><strong>moat</strong><span>護城河；企業長期競爭優勢</span></div>
+            <div class="deck-item"><strong>runway</strong><span>資金可支撐營運的時間</span></div>
+            <div class="deck-item"><strong>dilution</strong><span>股權被稀釋，持股比例下降</span></div>
+          </div>
+          <div class="deck">
+            <div class="section-title">Sources</div>
+            <div class="deck-item"><strong>Local dictionary</strong><span>SQLite + FTS, instant lookup</span></div>
+            <div class="deck-item"><strong>AI context</strong><span>Explains meaning inside the selected webpage</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="browser" aria-label="Browser selection popover preview">
+      <div class="browser-top">
+        <div class="lights" aria-hidden="true">
+          <span class="light red"></span>
+          <span class="light yellow"></span>
+          <span class="light green"></span>
+        </div>
+        <div class="url">https://example.com/long-term-investing</div>
+        <div></div>
+      </div>
+      <article class="article">
+        <h2>The quiet advantage of long-term investing</h2>
+        <p>Investors often underestimate how much patience changes the outcome. A modest return can become powerful when it is allowed to build over many years.</p>
+        <p>The key force is <mark>compound interest</mark>, where each period's gains become part of the base that earns the next round of returns.</p>
+        <p>This effect is easy to miss in the first few years, but it becomes more visible as time passes and reinvested gains begin to carry more of the work.</p>
+      </article>
+
+      <aside class="popover" aria-label="Translation popover">
+        <div class="pop-head">
+          <strong>compound interest</strong>
+          <span class="tag">AI Context</span>
+        </div>
+        <div class="pop-zh">複利；利滾利</div>
+        <p class="pop-text">在這段文章裡，它指投資收益重新投入後，下一期會以更大的本金繼續產生報酬。</p>
+        <div class="pop-actions">
+          <button class="primary">Save</button>
+          <button>Speak</button>
+          <button>Open</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

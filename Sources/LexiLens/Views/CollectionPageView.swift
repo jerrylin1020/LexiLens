@@ -1,0 +1,671 @@
+import SwiftUI
+import AppKit
+import UniformTypeIdentifiers
+
+struct CollectionPageView: View {
+    let title: String
+    let subtitle: String
+    let items: [DeckItem]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title)
+                    .font(.system(size: 34, weight: .bold))
+                Text(subtitle)
+                    .font(.system(size: 15))
+                    .foregroundStyle(LexiLensTheme.muted)
+            }
+            .padding(.bottom, 4)
+
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
+                ForEach(items) { item in
+                    DeckItemView(item: item)
+                }
+            }
+        }
+    }
+}
+
+struct LookupCollectionPageView: View {
+    let title: String
+    let subtitle: String
+    let entries: [LookupEntry]
+    @ObservedObject var store: LexiLensStore
+    var trailingAction: (title: String, action: () -> Void)?
+    var entryAction: LookupSummaryCard.Action = .none
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(title)
+                        .font(.system(size: 34, weight: .bold))
+                    Text(subtitle)
+                        .font(.system(size: 15))
+                        .foregroundStyle(LexiLensTheme.muted)
+                }
+                Spacer()
+                if let trailingAction {
+                    Button(trailingAction.title, action: trailingAction.action)
+                        .font(.system(size: 13, weight: .semibold))
+                        .buttonStyle(.bordered)
+                }
+            }
+            .padding(.bottom, 4)
+
+            if entries.isEmpty {
+                EmptyCollectionState(title: L10n.text(.noSavedWords, store.language), subtitle: L10n.text(.saveLookupHint, store.language))
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 12)], spacing: 12) {
+                    ForEach(entries) { entry in
+                        Button {
+                            store.selectLookup(entry.id)
+                        } label: {
+                            LookupSummaryCard(
+                                entry: entry,
+                                isSelected: store.selectedLookupID == entry.id,
+                                action: entryAction,
+                                actionHandler: {
+                                    switch entryAction {
+                                    case .none:
+                                        break
+                                    case .removeSaved:
+                                        store.removeSaved(entry.id)
+                                    }
+                                }
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct LookupSummaryCard: View {
+    enum Action {
+        case none
+        case removeSaved
+    }
+
+    let entry: LookupEntry
+    let isSelected: Bool
+    var action: Action = .none
+    var actionHandler: () -> Void = {}
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(entry.query)
+                    .font(.system(size: 15, weight: .bold))
+                    .lineLimit(1)
+                Spacer()
+                Text(entry.sourceLabel)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(LexiLensTheme.teal)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(LexiLensTheme.tealSoft)
+                    .clipShape(Capsule())
+                if action == .removeSaved {
+                    Button {
+                        actionHandler()
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 12, weight: .bold))
+                            .frame(width: 26, height: 26)
+                            .foregroundStyle(LexiLensTheme.muted)
+                            .background(LexiLensTheme.panelSoft)
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Remove from saved words")
+                }
+            }
+
+            Text(entry.translation)
+                .font(.system(size: 14, weight: .semibold))
+                .lineLimit(2)
+
+            Text(entry.contextMeaning)
+                .font(.system(size: 12))
+                .lineSpacing(3)
+                .foregroundStyle(LexiLensTheme.muted)
+                .lineLimit(3)
+        }
+        .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
+        .padding(14)
+        .background(isSelected ? LexiLensTheme.tealSoft : LexiLensTheme.panel)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(isSelected ? Color(red: 0.725, green: 0.871, blue: 0.855) : LexiLensTheme.line)
+        )
+    }
+}
+
+struct EmptyCollectionState: View {
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "tray")
+                .font(.system(size: 26, weight: .medium))
+                .foregroundStyle(LexiLensTheme.muted)
+            Text(title)
+                .font(.system(size: 15, weight: .semibold))
+            Text(subtitle)
+                .font(.system(size: 13))
+                .foregroundStyle(LexiLensTheme.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 44)
+        .lexCard()
+    }
+}
+
+struct StaticSettingsPageView: View {
+    @ObservedObject var store: LexiLensStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L10n.text(.settingsTitle, store.language))
+                    .font(.system(size: 34, weight: .bold))
+                Text(L10n.text(.settingsSubtitle, store.language))
+                    .font(.system(size: 15))
+                    .foregroundStyle(LexiLensTheme.muted)
+            }
+
+            DefinitionCard(title: L10n.text(.interfaceLanguage, store.language)) {
+                LanguageSegmentedControl(language: $store.language)
+            }
+
+            DefinitionCard(title: L10n.text(.lookup, store.language)) {
+                VStack(spacing: 12) {
+                    ToggleRow(title: L10n.text(.useLocalDictionaryFirst, store.language), subtitle: L10n.text(.useLocalDictionaryFirstSubtitle, store.language), isOn: $store.useLocalDictionaryFirst)
+                    ToggleRow(title: L10n.text(.explainSelectedContext, store.language), subtitle: L10n.text(.explainSelectedContextSubtitle, store.language), isOn: $store.explainSelectedContext)
+                }
+            }
+
+            DefinitionCard(title: store.language == .traditionalChinese ? "快捷鍵" : "Keyboard Shortcuts") {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(store.language == .traditionalChinese ? "點右側快捷鍵即可選擇組合；「開啟 Menu Bar 查詢」是全系統 hotkey。" : "Choose a shortcut from the right. Show Menu Bar Lookup is a global hotkey.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(LexiLensTheme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ShortcutPickerRow(
+                        title: store.language == .traditionalChinese ? "快速查詢" : "Quick Lookup",
+                        selection: $store.quickLookupShortcut
+                    )
+                    ShortcutPickerRow(
+                        title: store.language == .traditionalChinese ? "儲存目前單字" : "Save Current Word",
+                        selection: $store.saveWordShortcut
+                    )
+                    ShortcutPickerRow(
+                        title: store.language == .traditionalChinese ? "重設本機字典" : "Reset Local Dictionary",
+                        selection: $store.resetDictionaryShortcut
+                    )
+                    ShortcutPickerRow(
+                        title: store.language == .traditionalChinese ? "開啟 Menu Bar 查詢" : "Show Menu Bar Lookup",
+                        selection: $store.menuBarLookupShortcut
+                    )
+                    ShortcutPickerRow(
+                        title: store.language == .traditionalChinese ? "查詢選取文字" : "Lookup Selected Text",
+                        selection: $store.selectedTextLookupShortcut
+                    )
+                }
+            }
+
+            DefinitionCard(title: store.language == .traditionalChinese ? "瀏覽器與工具列" : "Browser & Menu Bar") {
+                VStack(alignment: .leading, spacing: 10) {
+                    IntegrationStatusRow(
+                        systemImage: "menubar.rectangle",
+                        title: store.language == .traditionalChinese ? "Menu Bar 快速查詢" : "Menu Bar Quick Lookup",
+                        subtitle: store.language == .traditionalChinese ? "已啟用，可從 macOS 選單列輸入單字查詢。" : "Enabled. Lookup words from the macOS menu bar.",
+                        status: store.language == .traditionalChinese ? "已可用" : "Ready",
+                        isReady: true
+                    )
+                    IntegrationStatusRow(
+                        systemImage: "safari",
+                        title: store.language == .traditionalChinese ? "Safari / Chrome 選取文字查詢" : "Safari / Chrome Selected Text Lookup",
+                        subtitle: store.language == .traditionalChinese ? "選取網頁文字後按 hotkey，即可用 Menu Bar 顯示查詢結果。" : "Select webpage text and press the hotkey to show the result in the Menu Bar popover.",
+                        status: store.language == .traditionalChinese ? "已可用" : "Ready",
+                        isReady: true
+                    )
+                    IntegrationStatusRow(
+                        systemImage: "safari",
+                        title: store.language == .traditionalChinese ? "網頁點擊浮窗翻譯" : "In-page Click Translation",
+                        subtitle: store.language == .traditionalChinese ? "Chrome extension 可在網頁選字後顯示本機字典浮窗。" : "Chrome extension can show local dictionary popovers after webpage selection.",
+                        status: store.language == .traditionalChinese ? "已可用" : "Ready",
+                        isReady: true
+                    )
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(store.language == .traditionalChinese ? "網頁浮窗觸發方式" : "Web Popover Trigger")
+                            .font(.system(size: 12, weight: .heavy))
+                            .foregroundStyle(LexiLensTheme.ink.opacity(0.78))
+                        WebSelectionTriggerControl(mode: $store.webSelectionTriggerMode, language: store.language)
+                    }
+                    .padding(.top, 4)
+                }
+            }
+
+            DefinitionCard(title: L10n.text(.dictionaryImport, store.language)) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(L10n.text(.importDictionarySubtitle, store.language))
+                        .font(.system(size: 12))
+                        .foregroundStyle(LexiLensTheme.muted)
+                    HStack(spacing: 10) {
+                        Button {
+                            openDictionaryImportPanel()
+                        } label: {
+                            Label(L10n.text(.importDictionary, store.language), systemImage: "square.and.arrow.down")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(store.dictionaryWorkPhase.isWorking)
+
+                        Button(role: .destructive) {
+                            store.resetLocalDictionary()
+                        } label: {
+                            Label(L10n.text(.resetDictionary, store.language), systemImage: "trash")
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(store.dictionaryWorkPhase.isWorking)
+
+                    }
+
+                    if store.dictionaryWorkPhase.isWorking {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ProgressView()
+                                .progressViewStyle(.linear)
+                                .frame(maxWidth: 360)
+                            Text(store.dictionaryWorkPhase.message)
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(LexiLensTheme.teal)
+                        }
+                    }
+
+                    if let importStatus = store.importStatus {
+                        Text(importStatus)
+                            .font(.system(size: 12))
+                            .foregroundStyle(importStatus.hasPrefix("Import failed") ? Color.red.opacity(0.85) : LexiLensTheme.muted)
+                            .lineLimit(6)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    ImportedDictionariesList(dictionaries: store.importedDictionaries, language: store.language)
+                }
+            }
+
+            DefinitionCard(title: L10n.text(.privacy, store.language)) {
+                VStack(spacing: 12) {
+                    ToggleRow(title: L10n.text(.saveReadingHistory, store.language), subtitle: L10n.text(.saveReadingHistorySubtitle, store.language), isOn: $store.saveReadingHistory)
+                    ToggleRow(title: L10n.text(.shareDiagnostics, store.language), subtitle: L10n.text(.shareDiagnosticsSubtitle, store.language), isOn: $store.shareDiagnostics)
+                }
+            }
+        }
+    }
+
+    private func openDictionaryImportPanel() {
+        let panel = NSOpenPanel()
+        panel.title = L10n.text(.importDictionary, store.language)
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowedContentTypes = [.json, .commaSeparatedText, .plainText, .text, UTType(filenameExtension: "u8") ?? .plainText]
+
+        if panel.runModal() == .OK, let url = panel.url {
+            store.importDictionary(from: url)
+        }
+    }
+}
+
+private struct WebSelectionTriggerControl: View {
+    @Binding var mode: WebSelectionTriggerMode
+    let language: AppLanguage
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(WebSelectionTriggerMode.allCases) { option in
+                Button {
+                    mode = option
+                } label: {
+                    Text(language == .traditionalChinese ? option.traditionalChineseTitle : option.englishTitle)
+                        .font(.system(size: 13, weight: .bold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .foregroundStyle(mode == option ? .white : LexiLensTheme.ink.opacity(0.78))
+                        .background(mode == option ? LexiLensTheme.teal : .clear)
+                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(LexiLensTheme.panelSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .stroke(LexiLensTheme.line, lineWidth: 1)
+        )
+    }
+}
+
+private struct ShortcutPickerRow: View {
+    let title: String
+    @Binding var selection: AppShortcut
+    @State private var isRecording = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(LexiLensTheme.ink)
+            Spacer()
+            Button {
+                isRecording = true
+            } label: {
+                Text(isRecording ? "Recording..." : selection.label)
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundStyle(isRecording ? Color.white : LexiLensTheme.ink)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .frame(width: 134)
+            .frame(height: 32)
+            .background(isRecording ? LexiLensTheme.teal : Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(isRecording ? LexiLensTheme.teal : Color(red: 0.72, green: 0.77, blue: 0.75), lineWidth: 1)
+            )
+            .background(
+                ShortcutRecorderRepresentable(isRecording: $isRecording) { shortcut in
+                    selection = shortcut
+                    isRecording = false
+                }
+            )
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct ShortcutRecorderRepresentable: NSViewRepresentable {
+    @Binding var isRecording: Bool
+    let onCapture: (AppShortcut) -> Void
+
+    func makeNSView(context: Context) -> RecorderView {
+        let view = RecorderView()
+        view.onCapture = onCapture
+        return view
+    }
+
+    func updateNSView(_ nsView: RecorderView, context: Context) {
+        nsView.onCapture = onCapture
+        if isRecording {
+            DispatchQueue.main.async {
+                nsView.window?.makeFirstResponder(nsView)
+            }
+        }
+    }
+
+    final class RecorderView: NSView {
+        var onCapture: ((AppShortcut) -> Void)?
+
+        override var acceptsFirstResponder: Bool { true }
+
+        override func keyDown(with event: NSEvent) {
+            let usefulModifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
+            guard !usefulModifiers.isEmpty else {
+                NSSound.beep()
+                return
+            }
+
+            onCapture?(
+                AppShortcut(
+                    keyCode: UInt32(event.keyCode),
+                    modifiers: usefulModifiers,
+                    characters: event.charactersIgnoringModifiers ?? ""
+                )
+            )
+        }
+    }
+}
+
+private struct IntegrationStatusRow: View {
+    let systemImage: String
+    let title: String
+    let subtitle: String
+    let status: String
+    let isReady: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(isReady ? LexiLensTheme.teal : LexiLensTheme.muted)
+                .frame(width: 26, height: 26)
+                .background(isReady ? LexiLensTheme.tealSoft : LexiLensTheme.panelSoft)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.ink)
+                    Text(status)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(isReady ? LexiLensTheme.teal : LexiLensTheme.muted)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(isReady ? LexiLensTheme.tealSoft : LexiLensTheme.panelSoft)
+                        .clipShape(Capsule())
+                }
+                Text(subtitle)
+                    .font(.system(size: 11))
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .lineLimit(3)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+private struct ImportedDictionariesList: View {
+    let dictionaries: [ImportedDictionary]
+    let language: AppLanguage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(language == .traditionalChinese ? "已匯入字典" : "Imported dictionaries")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(LexiLensTheme.muted)
+                .textCase(.uppercase)
+
+            if dictionaries.isEmpty {
+                HStack(spacing: 8) {
+                    Image(systemName: "books.vertical")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(LexiLensTheme.muted)
+                    Text(language == .traditionalChinese ? "尚未匯入字典" : "No imported dictionaries yet")
+                        .font(.system(size: 12))
+                        .foregroundStyle(LexiLensTheme.muted)
+                }
+                .padding(.top, 2)
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(dictionaries) { dictionary in
+                        HStack(spacing: 10) {
+                            Image(systemName: "books.vertical.fill")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(LexiLensTheme.teal)
+                                .frame(width: 24, height: 24)
+                                .background(LexiLensTheme.tealSoft)
+                                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(dictionary.name)
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(LexiLensTheme.ink)
+                                    .lineLimit(1)
+                                Text(language == .traditionalChinese ? "\(dictionary.format) · \(dictionary.entryCount.formatted()) 筆詞條" : "\(dictionary.format) · \(dictionary.entryCount.formatted()) entries")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(LexiLensTheme.muted)
+                            }
+
+                            Spacer(minLength: 0)
+                        }
+                        .padding(8)
+                        .background(LexiLensTheme.panelSoft)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(LexiLensTheme.line)
+                        )
+                    }
+                }
+            }
+        }
+        .padding(.top, 4)
+    }
+}
+
+struct SourcesPageView: View {
+    @ObservedObject var store: LexiLensStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L10n.text(.sourcesTitle, store.language))
+                    .font(.system(size: 34, weight: .bold))
+                Text(L10n.text(.sourcesSubtitle, store.language))
+                    .font(.system(size: 15))
+                    .foregroundStyle(LexiLensTheme.muted)
+            }
+
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
+                SourceStatusCard(
+                    title: L10n.text(.localDictionary, store.language),
+                    subtitle: L10n.text(.localDictionarySubtitle, store.language),
+                    status: store.useLocalDictionaryFirst ? L10n.text(.preferred, store.language) : L10n.text(.available, store.language),
+                    isEnabled: true
+                )
+                SourceStatusCard(
+                    title: L10n.text(.aiContext, store.language),
+                    subtitle: L10n.text(.aiContextSubtitle, store.language),
+                    status: store.explainSelectedContext ? L10n.text(.enabled, store.language) : L10n.text(.paused, store.language),
+                    isEnabled: store.explainSelectedContext
+                )
+                SourceStatusCard(
+                    title: L10n.text(.browserHelper, store.language),
+                    subtitle: L10n.text(.browserHelperSubtitle, store.language),
+                    status: L10n.text(.prototype, store.language),
+                    isEnabled: true
+                )
+            }
+
+            DefinitionCard(title: L10n.text(.browserSelectionPopover, store.language)) {
+                BrowserPreviewView(language: store.language)
+                    .frame(height: 520)
+            }
+        }
+    }
+}
+
+struct SettingsView: View {
+    @ObservedObject var store: LexiLensStore
+
+    var body: some View {
+        StaticSettingsPageView(store: store)
+            .padding(24)
+            .frame(width: 520, height: 420)
+            .background(LexiLensTheme.window)
+    }
+}
+
+struct ToggleRow: View {
+    let title: String
+    let subtitle: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Toggle("", isOn: $isOn)
+                .toggleStyle(.switch)
+                .labelsHidden()
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                Text(subtitle)
+                    .font(.system(size: 12))
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct LanguageSegmentedControl: View {
+    @Binding var language: AppLanguage
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(AppLanguage.allCases) { option in
+                Button {
+                    language = option
+                } label: {
+                    Text(option.displayName)
+                        .font(.system(size: 13, weight: language == option ? .semibold : .regular))
+                        .foregroundStyle(language == option ? .white : LexiLensTheme.ink)
+                        .frame(width: 118, height: 32)
+                        .background(language == option ? LexiLensTheme.teal : Color.clear)
+                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3)
+        .background(Color(red: 0.929, green: 0.941, blue: 0.933))
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .stroke(LexiLensTheme.line)
+        )
+    }
+}
+
+struct SourceStatusCard: View {
+    let title: String
+    let subtitle: String
+    let status: String
+    let isEnabled: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title)
+                    .font(.system(size: 14, weight: .bold))
+                Spacer()
+                Text(status)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(isEnabled ? LexiLensTheme.teal : LexiLensTheme.muted)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(isEnabled ? LexiLensTheme.tealSoft : LexiLensTheme.panelSoft)
+                    .clipShape(Capsule())
+            }
+            Text(subtitle)
+                .font(.system(size: 12))
+                .lineSpacing(3)
+                .foregroundStyle(LexiLensTheme.muted)
+        }
+        .frame(maxWidth: .infinity, minHeight: 86, alignment: .topLeading)
+        .padding(14)
+        .lexCard()
+    }
+}
