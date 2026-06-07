@@ -169,6 +169,9 @@ struct EmptyCollectionState: View {
 
 struct StaticSettingsPageView: View {
     @ObservedObject var store: LexiLensStore
+    private let localLookupURL = "http://127.0.0.1:17625"
+    private let chromeExtensionVersion = "0.1.9"
+    private let chromeExtensionPath = "/Users/jerrylin/Documents/GitHub/LexiLens/browser-extension/chrome"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -230,6 +233,13 @@ struct StaticSettingsPageView: View {
                         isReady: true
                     )
                     IntegrationStatusRow(
+                        systemImage: "network",
+                        title: store.language == .traditionalChinese ? "本機查詢服務" : "Local Lookup Service",
+                        subtitle: store.language == .traditionalChinese ? "Chrome extension 和 Menu Bar 會透過 \(localLookupURL) 查詢本機字典。" : "Chrome extension and Menu Bar lookup use \(localLookupURL) for local dictionary results.",
+                        status: store.language == .traditionalChinese ? "執行中" : "Running",
+                        isReady: true
+                    )
+                    IntegrationStatusRow(
                         systemImage: "safari",
                         title: store.language == .traditionalChinese ? "Safari / Chrome 選取文字查詢" : "Safari / Chrome Selected Text Lookup",
                         subtitle: store.language == .traditionalChinese ? "選取網頁文字後按 hotkey，即可用 Menu Bar 顯示查詢結果。" : "Select webpage text and press the hotkey to show the result in the Menu Bar popover.",
@@ -242,6 +252,11 @@ struct StaticSettingsPageView: View {
                         subtitle: store.language == .traditionalChinese ? "Chrome extension 可在網頁選字後顯示本機字典浮窗。" : "Chrome extension can show local dictionary popovers after webpage selection.",
                         status: store.language == .traditionalChinese ? "已可用" : "Ready",
                         isReady: true
+                    )
+                    ChromeExtensionInstallBox(
+                        version: chromeExtensionVersion,
+                        path: chromeExtensionPath,
+                        language: store.language
                     )
                     VStack(alignment: .leading, spacing: 8) {
                         Text(store.language == .traditionalChinese ? "網頁浮窗觸發方式" : "Web Popover Trigger")
@@ -320,6 +335,73 @@ struct StaticSettingsPageView: View {
         if panel.runModal() == .OK, let url = panel.url {
             store.importDictionary(from: url)
         }
+    }
+}
+
+private struct ChromeExtensionInstallBox: View {
+    let version: String
+    let path: String
+    let language: AppLanguage
+    @State private var didCopyPath = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "puzzlepiece.extension")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LexiLensTheme.teal)
+                Text(language == .traditionalChinese ? "Chrome Extension" : "Chrome Extension")
+                    .font(.system(size: 12, weight: .heavy))
+                Text("v\(version)")
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundStyle(LexiLensTheme.teal)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(LexiLensTheme.tealSoft)
+                    .clipShape(Capsule())
+                Spacer()
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(path, forType: .string)
+                    didCopyPath = true
+                } label: {
+                    Label(
+                        didCopyPath
+                            ? (language == .traditionalChinese ? "已複製" : "Copied")
+                            : (language == .traditionalChinese ? "複製路徑" : "Copy Path"),
+                        systemImage: didCopyPath ? "checkmark" : "doc.on.doc"
+                    )
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+
+            Text(language == .traditionalChinese ? "在 chrome://extensions 開啟 Developer mode，按 Load unpacked，選擇此資料夾。" : "Open chrome://extensions, enable Developer mode, click Load unpacked, and choose this folder.")
+                .font(.system(size: 11))
+                .foregroundStyle(LexiLensTheme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(path)
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundStyle(LexiLensTheme.ink.opacity(0.76))
+                .lineLimit(2)
+                .textSelection(.enabled)
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .stroke(LexiLensTheme.line)
+                )
+        }
+        .padding(10)
+        .background(LexiLensTheme.panelSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(LexiLensTheme.line)
+        )
     }
 }
 
