@@ -95,12 +95,19 @@ struct MenuBarLookupView: View {
     @ViewBuilder
     private var menuBarResult: some View {
         switch store.lookupPhase {
-        case let .result(entry):
+        case let .result(match):
+            let entry = match.entry
             VStack(alignment: .leading, spacing: 7) {
                 Text(entry.query)
                     .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(LexiLensTheme.ink)
                     .lineLimit(1)
+                if match.showsMatchedQueryNotice {
+                    Text(matchNotice(for: match))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.teal)
+                        .lineLimit(2)
+                }
                 Text(entry.translation)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(LexiLensTheme.ink)
@@ -158,6 +165,15 @@ struct MenuBarLookupView: View {
 
     private func openMainWindow() {
         openMainWindowAction()
+    }
+
+    private func matchNotice(for match: LookupMatch) -> String {
+        switch store.language {
+        case .traditionalChinese:
+            return "已改查 \(match.matchedQuery)，原查詢 \(match.requestedQuery)"
+        case .english:
+            return "Matched \(match.matchedQuery) from \(match.requestedQuery)"
+        }
     }
 }
 

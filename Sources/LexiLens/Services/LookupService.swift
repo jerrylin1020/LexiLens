@@ -6,7 +6,7 @@ protocol LookupService: Sendable {
 }
 
 enum LookupResult: Equatable {
-    case found(LookupEntry)
+    case found(LookupMatch)
     case notFound(String)
 }
 
@@ -26,13 +26,13 @@ struct MockLookupService: LookupService {
         try? await Task.sleep(for: delay)
 
         if let exact = SampleData.lookupEntries.first(where: { $0.query.lowercased() == normalized }) {
-            return .found(exact)
+            return .found(LookupMatch(requestedQuery: query, entry: exact, matchType: .exact))
         }
 
         if let partial = SampleData.lookupEntries.first(where: {
             $0.query.lowercased().contains(normalized) || normalized.contains($0.query.lowercased())
         }) {
-            return .found(partial)
+            return .found(LookupMatch(requestedQuery: query, entry: partial, matchType: .fuzzy))
         }
 
         return .notFound(query)
@@ -67,8 +67,8 @@ struct IndexedLookupService: LookupService {
 
         try? await Task.sleep(for: delay)
 
-        if let entry = index.entry(matching: normalized) {
-            return .found(entry)
+        if let match = index.match(matching: normalized) {
+            return .found(match)
         }
 
         return .notFound(query)

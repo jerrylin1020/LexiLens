@@ -20,22 +20,25 @@ final class SQLiteDictionaryIndex: DictionaryIndex {
         databaseLock.unlock()
     }
 
-    func entry(matching query: String) -> LookupEntry? {
+    func match(matching query: String) -> LookupMatch? {
         withDatabaseLock {
             let normalized = Self.normalize(query)
             guard !normalized.isEmpty else { return nil }
 
             if let exact = entryForExactMatch(normalized) {
-                return exact
+                return LookupMatch(requestedQuery: query, entry: exact, matchType: .exact)
             }
 
             for candidate in EnglishLemmaCandidates.candidates(for: normalized) {
                 if let lemmaMatch = entryForExactMatch(candidate) {
-                    return lemmaMatch
+                    return LookupMatch(requestedQuery: query, entry: lemmaMatch, matchType: .lemma)
                 }
             }
 
-            return entryForFTSMatch(query)
+            guard let fuzzy = entryForFTSMatch(query) else {
+                return nil
+            }
+            return LookupMatch(requestedQuery: query, entry: fuzzy, matchType: .fuzzy)
         }
     }
 

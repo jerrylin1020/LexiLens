@@ -1,8 +1,14 @@
 import Foundation
 
 protocol DictionaryIndex: Sendable {
-    func entry(matching query: String) -> LookupEntry?
+    func match(matching query: String) -> LookupMatch?
     func suggestions(matching query: String, limit: Int) -> [LookupEntry]
+}
+
+extension DictionaryIndex {
+    func entry(matching query: String) -> LookupEntry? {
+        match(matching: query)?.entry
+    }
 }
 
 struct InMemoryDictionaryIndex: DictionaryIndex {
@@ -16,24 +22,28 @@ struct InMemoryDictionaryIndex: DictionaryIndex {
         InMemoryDictionaryIndex(entries: SampleData.lookupEntries)
     }
 
-    func entry(matching query: String) -> LookupEntry? {
+    func match(matching query: String) -> LookupMatch? {
         let normalized = normalize(query)
         guard !normalized.isEmpty else { return nil }
 
         if let exact = entries.first(where: { normalize($0.query) == normalized }) {
-            return exact
+            return LookupMatch(requestedQuery: query, entry: exact, matchType: .exact)
         }
 
         for candidate in EnglishLemmaCandidates.candidates(for: normalized) {
             if let lemmaMatch = entries.first(where: { normalize($0.query) == candidate }) {
-                return lemmaMatch
+                return LookupMatch(requestedQuery: query, entry: lemmaMatch, matchType: .lemma)
             }
         }
 
-        return entries.first {
+        guard let partial = entries.first(where: {
             let candidate = normalize($0.query)
             return candidate.contains(normalized) || normalized.contains(candidate)
+        }) else {
+            return nil
         }
+
+        return LookupMatch(requestedQuery: query, entry: partial, matchType: .fuzzy)
     }
 
     func suggestions(matching query: String, limit: Int = 8) -> [LookupEntry] {

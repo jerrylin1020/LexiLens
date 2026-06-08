@@ -59,6 +59,18 @@
   white-space: pre-line;
 }
 
+#lexilens-web-lookup-bubble .lexilens-match-note {
+  margin-bottom: 6px;
+  color: #087f79;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+#lexilens-web-lookup-bubble .lexilens-match-note[hidden] {
+  display: none;
+}
+
 #lexilens-web-lookup-bubble .lexilens-meta {
   overflow: hidden;
   margin-top: 5px;

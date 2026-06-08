@@ -133,12 +133,12 @@ final class LocalLookupHTTPServer {
 
         do {
             let index = try SQLiteDictionaryIndex()
-            guard let entry = index.entry(matching: text) else {
+            guard let match = index.match(matching: text) else {
                 return httpResponse(status: "404 Not Found", body: LookupResponse.notFound(query: text))
             }
 
-            let saved = isSavedLookup(id: entry.id)
-            return httpResponse(status: "200 OK", body: LookupResponse(entry: entry, saved: saved))
+            let saved = isSavedLookup(id: match.entry.id)
+            return httpResponse(status: "200 OK", body: LookupResponse(match: match, saved: saved))
         } catch {
             return httpResponse(status: "500 Internal Server Error", body: ErrorResponse(error: error.localizedDescription))
         }
@@ -280,6 +280,9 @@ final class LocalLookupHTTPServer {
 private struct LookupResponse: Encodable {
     let found: Bool
     let query: String
+    let requestedQuery: String
+    let matchedQuery: String?
+    let matchType: LookupMatchType?
     let translation: String?
     let definition: String?
     let phonetic: String?
@@ -287,9 +290,13 @@ private struct LookupResponse: Encodable {
     let sourceLabel: String?
     let saved: Bool
 
-    init(entry: LookupEntry, saved: Bool) {
+    init(match: LookupMatch, saved: Bool) {
+        let entry = match.entry
         found = true
         query = entry.query
+        requestedQuery = match.requestedQuery
+        matchedQuery = match.matchedQuery
+        matchType = match.matchType
         translation = entry.translation
         definition = entry.definition
         phonetic = entry.phonetic
@@ -302,6 +309,9 @@ private struct LookupResponse: Encodable {
         LookupResponse(
             found: false,
             query: query,
+            requestedQuery: query,
+            matchedQuery: nil,
+            matchType: nil,
             translation: nil,
             definition: nil,
             phonetic: nil,
@@ -314,6 +324,9 @@ private struct LookupResponse: Encodable {
     private init(
         found: Bool,
         query: String,
+        requestedQuery: String,
+        matchedQuery: String?,
+        matchType: LookupMatchType?,
         translation: String?,
         definition: String?,
         phonetic: String?,
@@ -323,6 +336,9 @@ private struct LookupResponse: Encodable {
     ) {
         self.found = found
         self.query = query
+        self.requestedQuery = requestedQuery
+        self.matchedQuery = matchedQuery
+        self.matchType = matchType
         self.translation = translation
         self.definition = definition
         self.phonetic = phonetic

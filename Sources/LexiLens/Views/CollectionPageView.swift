@@ -171,7 +171,7 @@ struct EmptyCollectionState: View {
 struct StaticSettingsPageView: View {
     @ObservedObject var store: LexiLensStore
     private let localLookupURL = "http://127.0.0.1:17625"
-    private let chromeExtensionVersion = "0.1.11"
+    private let chromeExtensionVersion = "0.1.12"
     private let chromeExtensionPath = "/Users/jerrylin/Documents/GitHub/LexiLens/browser-extension/chrome"
 
     var body: some View {

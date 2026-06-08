@@ -1,6 +1,6 @@
 (() => {
   const bubbleId = "lexilens-web-lookup-bubble";
-  const lexilensExtensionVersion = "0.1.11";
+  const lexilensExtensionVersion = "0.1.12";
   let cachedTriggerMode = "automatic";
   let lastConfigReadAt = 0;
   let pendingSelection = null;
@@ -305,11 +305,24 @@
       }
 
       body.innerHTML = `
+        <div class="lexilens-match-note"></div>
         <div class="lexilens-translation"></div>
         <div class="lexilens-meta"></div>
         <div class="lexilens-definition"></div>
         <div class="lexilens-source"></div>
       `;
+      const requestedQuery = normalizeText(result.requestedQuery || text);
+      const matchedQuery = normalizeText(result.matchedQuery || result.query || "");
+      const matchType = result.matchType || "exact";
+      const note = bubble.querySelector(".lexilens-match-note");
+      if (matchType !== "exact" && requestedQuery && matchedQuery && requestedQuery.toLowerCase() !== matchedQuery.toLowerCase()) {
+        note.textContent = `已改查 base form：${matchedQuery}（原查詢：${requestedQuery}）`;
+        note.hidden = false;
+        bubble.dataset.query = matchedQuery;
+      } else {
+        note.hidden = true;
+        bubble.dataset.query = result.query || text;
+      }
       bubble.querySelector(".lexilens-translation").textContent = result.translation || result.definition || result.query;
       bubble.querySelector(".lexilens-meta").textContent = [result.partOfSpeech, result.phonetic].filter(Boolean).join(" · ");
       bubble.querySelector(".lexilens-definition").textContent = result.definition || "";

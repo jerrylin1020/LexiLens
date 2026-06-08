@@ -1,15 +1,19 @@
 import Foundation
 
 enum LookupPhase: Equatable {
-    case result(LookupEntry)
+    case result(LookupMatch)
     case loading(String)
     case notFound(String)
 
-    var entry: LookupEntry? {
-        if case let .result(entry) = self {
-            return entry
+    var match: LookupMatch? {
+        if case let .result(match) = self {
+            return match
         }
         return nil
+    }
+
+    var entry: LookupEntry? {
+        match?.entry
     }
 }
 
@@ -188,7 +192,7 @@ final class LexiLensStore: ObservableObject {
             webSelectionTriggerMode = snapshot.webSelectionTriggerMode
             importedDictionaries = snapshot.importedDictionaries
             let initialEntry = Self.entry(for: snapshot.selectedLookupID) ?? SampleData.lookupEntries[0]
-            lookupPhase = .result(initialEntry)
+            lookupPhase = .result(.exact(entry: initialEntry))
             submittedQuery = initialEntry.query
             importStatus = nil
         } else {
@@ -208,7 +212,7 @@ final class LexiLensStore: ObservableObject {
             webSelectionTriggerMode = defaults.string(forKey: LexiLensPreferences.webSelectionTriggerModeKey)
                 .flatMap(WebSelectionTriggerMode.init(rawValue:)) ?? .automatic
             importedDictionaries = []
-            lookupPhase = .result(SampleData.lookupEntries[0])
+            lookupPhase = .result(.exact(entry: SampleData.lookupEntries[0]))
             submittedQuery = SampleData.lookupEntries[0].query
             importStatus = nil
         }
@@ -226,7 +230,7 @@ final class LexiLensStore: ObservableObject {
         guard let selected = entriesByID[id] else { return }
         selectedLookupID = id
         submittedQuery = selected.query
-        lookupPhase = .result(selected)
+        lookupPhase = .result(.exact(entry: selected))
 
         guard recordHistory, saveReadingHistory else { return }
         historyLookupIDs.removeAll { $0 == id }
@@ -247,9 +251,9 @@ final class LexiLensStore: ObservableObject {
             guard !Task.isCancelled else { return }
 
             switch result {
-            case let .found(entry):
-                cache(entry)
-                selectLookup(entry.id)
+            case let .found(match):
+                cache(match.entry)
+                applyLookupMatch(match)
             case let .notFound(query):
                 lookupPhase = .notFound(query)
             }
@@ -266,10 +270,10 @@ final class LexiLensStore: ObservableObject {
         guard !normalized.isEmpty else { return false }
 
         switch await lookupService.lookup(normalized) {
-        case let .found(entry):
-            cache(entry)
-            savedLookupIDs.insert(entry.id)
-            selectLookup(entry.id)
+        case let .found(match):
+            cache(match.entry)
+            savedLookupIDs.insert(match.entry.id)
+            applyLookupMatch(match)
             return true
         case .notFound:
             return false
@@ -375,9 +379,9 @@ final class LexiLensStore: ObservableObject {
         guard !normalized.isEmpty else { return false }
 
         switch await lookupService.lookup(normalized) {
-        case let .found(entry):
-            cache(entry)
-            savedLookupIDs.remove(entry.id)
+        case let .found(match):
+            cache(match.entry)
+            savedLookupIDs.remove(match.entry.id)
             return true
         case .notFound:
             return false
@@ -475,6 +479,17 @@ final class LexiLensStore: ObservableObject {
         entriesByID[entry.id] = entry
     }
 
+    private func applyLookupMatch(_ match: LookupMatch, recordHistory: Bool = true) {
+        selectedLookupID = match.entry.id
+        submittedQuery = match.requestedQuery
+        lookupPhase = .result(match)
+
+        guard recordHistory, saveReadingHistory else { return }
+        historyLookupIDs.removeAll { $0 == match.entry.id }
+        historyLookupIDs.insert(match.entry.id, at: 0)
+        historyLookupIDs = Array(historyLookupIDs.prefix(12))
+    }
+
     private func rehydratePersistedLookups() {
         let ids = Array(Set(savedLookupIDs).union(historyLookupIDs).union([selectedLookupID]))
             .filter { entriesByID[$0] == nil }
@@ -492,7 +507,7 @@ final class LexiLensStore: ObservableObject {
                 selectLookup(firstSavedID, recordHistory: false)
             } else if let selected = entriesByID[selectedLookupID] {
                 submittedQuery = selected.query
-                lookupPhase = .result(selected)
+                lookupPhase = .result(.exact(entry: selected))
             }
         }
     }

@@ -46,13 +46,13 @@ struct QuickLookupContainerView: View {
 
     var body: some View {
         switch store.lookupPhase {
-        case let .result(entry):
+        case let .result(match):
             QuickLookupView(
-                entry: entry,
+                match: match,
                 store: store,
-                isSaved: store.savedLookupIDs.contains(entry.id),
+                isSaved: store.savedLookupIDs.contains(match.entry.id),
                 onToggleSaved: {
-                    store.toggleSaved(entry.id)
+                    store.toggleSaved(match.entry.id)
                 }
             )
         case let .loading(query):
@@ -76,10 +76,14 @@ struct QuickLookupContainerView: View {
 }
 
 struct QuickLookupView: View {
-    let entry: LookupEntry
+    let match: LookupMatch
     @ObservedObject var store: LexiLensStore
     let isSaved: Bool
     let onToggleSaved: () -> Void
+
+    private var entry: LookupEntry {
+        match.entry
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -88,6 +92,12 @@ struct QuickLookupView: View {
                     Text(entry.query)
                         .font(.system(size: 34, weight: .bold))
                         .lineLimit(2)
+                    if match.showsMatchedQueryNotice {
+                        Text(matchNotice)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(LexiLensTheme.teal)
+                            .lineLimit(2)
+                    }
                     Text("\(entry.phonetic) · \(entry.partOfSpeech)")
                         .font(.system(size: 15))
                         .foregroundStyle(LexiLensTheme.muted)
@@ -164,6 +174,15 @@ struct QuickLookupView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var matchNotice: String {
+        switch store.language {
+        case .traditionalChinese:
+            return "已改查 base form：\(match.matchedQuery)（原查詢：\(match.requestedQuery)）"
+        case .english:
+            return "Showing base form: \(match.matchedQuery) from \(match.requestedQuery)"
         }
     }
 }
