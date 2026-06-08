@@ -71,6 +71,10 @@ final class LocalLookupHTTPServer {
             return httpResponse(status: "200 OK", body: ConfigResponse(webSelectionTriggerMode: mode.rawValue))
         }
 
+        if rawPath.hasPrefix("/extension-ping") {
+            return extensionPingResponse()
+        }
+
         if rawPath.hasPrefix("/suggestions") {
             guard let text = queryText(from: components) else {
                 return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing text"))
@@ -151,6 +155,18 @@ final class LocalLookupHTTPServer {
 
         _ = semaphore.wait(timeout: .now() + 1)
         return saved
+    }
+
+    private func extensionPingResponse() -> Data {
+        guard let store else {
+            return httpResponse(status: "503 Service Unavailable", body: ExtensionPingResponse(ok: false))
+        }
+
+        Task { @MainActor in
+            store.markChromeExtensionPing()
+        }
+
+        return httpResponse(status: "200 OK", body: ExtensionPingResponse(ok: true))
     }
 
     private func suggestionsResponse(for text: String) -> Data {
@@ -321,6 +337,10 @@ private struct ErrorResponse: Encodable {
 
 private struct ConfigResponse: Encodable {
     let webSelectionTriggerMode: String
+}
+
+private struct ExtensionPingResponse: Encodable {
+    let ok: Bool
 }
 
 private struct HealthResponse: Encodable {

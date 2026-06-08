@@ -8,6 +8,13 @@
     return text.replace(/\s+/g, " ").trim();
   }
 
+  function pingLexiLens() {
+    fetch("http://127.0.0.1:17625/extension-ping", {
+      method: "GET",
+      cache: "no-store"
+    }).catch(() => {});
+  }
+
   function selectedText() {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
@@ -452,4 +459,12 @@
       pendingSelection = null;
     }
   }, true);
+
+  pingLexiLens();
+  window.setInterval(pingLexiLens, 15000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      pingLexiLens();
+    }
+  });
 })();

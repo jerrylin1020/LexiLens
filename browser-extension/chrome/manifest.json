@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LexiLens Web Lookup",
   "description": "Select or double-click words on a webpage and send them to LexiLens.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "permissions": ["tabs"],
   "host_permissions": ["http://127.0.0.1:17625/*"],
   "background": {

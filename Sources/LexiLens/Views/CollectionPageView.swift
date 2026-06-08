@@ -171,7 +171,7 @@ struct EmptyCollectionState: View {
 struct StaticSettingsPageView: View {
     @ObservedObject var store: LexiLensStore
     private let localLookupURL = "http://127.0.0.1:17625"
-    private let chromeExtensionVersion = "0.1.9"
+    private let chromeExtensionVersion = "0.1.10"
     private let chromeExtensionPath = "/Users/jerrylin/Documents/GitHub/LexiLens/browser-extension/chrome"
 
     var body: some View {
@@ -257,6 +257,7 @@ struct StaticSettingsPageView: View {
                     ChromeExtensionInstallBox(
                         version: chromeExtensionVersion,
                         path: chromeExtensionPath,
+                        lastPingAt: store.lastChromeExtensionPingAt,
                         language: store.language
                     )
                     VStack(alignment: .leading, spacing: 8) {
@@ -451,8 +452,40 @@ private struct PermissionStatusRow: View {
 private struct ChromeExtensionInstallBox: View {
     let version: String
     let path: String
+    let lastPingAt: Date?
     let language: AppLanguage
     @State private var didCopyPath = false
+    @State private var now = Date()
+
+    private var isConnected: Bool {
+        guard let lastPingAt else { return false }
+        return now.timeIntervalSince(lastPingAt) < 25
+    }
+
+    private var statusText: String {
+        if isConnected {
+            return language == .traditionalChinese ? "已連線" : "Connected"
+        }
+        return language == .traditionalChinese ? "尚未偵測" : "Not detected"
+    }
+
+    private var detailText: String {
+        guard let lastPingAt else {
+            return language == .traditionalChinese
+                ? "尚未收到 Chrome extension ping。請確認 extension 已重新載入，並刷新正在測試的網頁。"
+                : "No Chrome extension ping received yet. Reload the extension and refresh the page you are testing."
+        }
+
+        let seconds = max(0, Int(now.timeIntervalSince(lastPingAt)))
+        if isConnected {
+            return language == .traditionalChinese
+                ? "最近一次 extension ping：\(seconds) 秒前。"
+                : "Last extension ping: \(seconds) seconds ago."
+        }
+        return language == .traditionalChinese
+            ? "最後一次 extension ping 已超過 \(seconds) 秒；請刷新網頁或重新載入 extension。"
+            : "Last extension ping was \(seconds) seconds ago. Refresh the page or reload the extension."
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -468,6 +501,13 @@ private struct ChromeExtensionInstallBox: View {
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
                     .background(LexiLensTheme.tealSoft)
+                    .clipShape(Capsule())
+                Text(statusText)
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(isConnected ? LexiLensTheme.teal : Color(red: 0.72, green: 0.25, blue: 0.21))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(isConnected ? LexiLensTheme.tealSoft : Color(red: 1.0, green: 0.91, blue: 0.89))
                     .clipShape(Capsule())
                 Spacer()
                 Button {
@@ -491,6 +531,11 @@ private struct ChromeExtensionInstallBox: View {
                 .foregroundStyle(LexiLensTheme.muted)
                 .fixedSize(horizontal: false, vertical: true)
 
+            Text(detailText)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(isConnected ? LexiLensTheme.teal : Color(red: 0.72, green: 0.25, blue: 0.21))
+                .fixedSize(horizontal: false, vertical: true)
+
             Text(path)
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(LexiLensTheme.ink.opacity(0.76))
@@ -512,6 +557,9 @@ private struct ChromeExtensionInstallBox: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(LexiLensTheme.line)
         )
+        .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { value in
+            now = value
+        }
     }
 }
 
