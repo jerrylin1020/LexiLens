@@ -111,6 +111,17 @@ final class LocalLookupHTTPServer {
             return syncResponse(for: text)
         }
 
+        if rawPath.hasPrefix("/explain") {
+            let word = components.queryItems?.first(where: { $0.name == "word" })?.value?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let sentence = components.queryItems?.first(where: { $0.name == "sentence" })?.value?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let word, !word.isEmpty, let sentence, !sentence.isEmpty else {
+                return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing word or sentence"))
+            }
+            return explainResponse(word: word, sentence: sentence)
+        }
+
         guard rawPath.hasPrefix("/lookup") else {
             return httpResponse(status: "404 Not Found", body: ErrorResponse(error: "Unknown endpoint"))
         }
@@ -236,6 +247,48 @@ final class LocalLookupHTTPServer {
         syncMenuBarLookup(for: text)
 
         return httpResponse(status: "200 OK", body: SyncResponse(synced: true, query: text))
+    }
+
+    private func explainResponse(word: String, sentence: String) -> Data {
+        guard
+            let raw = UserDefaults.standard.string(forKey: LexiLensPreferences.selectedCLIProviderKey),
+            let kind = CLIProviderKind(rawValue: raw),
+            let path = CLIDetector().locate(kind)
+        else {
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "unavailable", explanation: nil))
+        }
+
+        let provider: CLIProvider
+        switch kind {
+        case .claudeCode: provider = ClaudeCodeProvider()
+        case .codex: provider = CodexProvider()
+        case .gemini: provider = GeminiProvider()
+        }
+
+        let service = ContextExplanationService(
+            provider: provider,
+            runner: SubprocessRunner(),
+            executablePath: path
+        )
+
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: ContextExplanationResult = .failed
+        Task {
+            result = await service.explain(word: word, sentence: sentence)
+            semaphore.signal()
+        }
+        _ = semaphore.wait(timeout: .now() + 25)
+
+        switch result {
+        case .explained(let text):
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "explained", explanation: text))
+        case .timedOut:
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "timedOut", explanation: nil))
+        case .failed:
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "failed", explanation: nil))
+        case .unavailable:
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "unavailable", explanation: nil))
+        }
     }
 
     private func syncMenuBarLookup(for text: String) {
@@ -384,6 +437,11 @@ private struct SyncResponse: Encodable {
 private struct SuggestionsResponse: Encodable {
     let query: String
     let suggestions: [SuggestionResponse]
+}
+
+private struct ExplainResponse: Encodable {
+    let status: String      // explained | timedOut | failed | unavailable
+    let explanation: String?
 }
 
 private struct SuggestionResponse: Encodable {
