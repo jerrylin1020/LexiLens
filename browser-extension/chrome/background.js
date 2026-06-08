@@ -1,3 +1,33 @@
+function pingLexiLens() {
+  fetch("http://127.0.0.1:17625/extension-ping", {
+    method: "GET",
+    cache: "no-store"
+  }).catch(() => {});
+}
+
+function scheduleHeartbeat() {
+  chrome.alarms.create("lexilens-heartbeat", { periodInMinutes: 0.25 });
+}
+
+pingLexiLens();
+scheduleHeartbeat();
+
+chrome.runtime.onInstalled.addListener(() => {
+  pingLexiLens();
+  scheduleHeartbeat();
+});
+
+chrome.runtime.onStartup.addListener(() => {
+  pingLexiLens();
+  scheduleHeartbeat();
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === "lexilens-heartbeat") {
+    pingLexiLens();
+  }
+});
+
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (!message || message.type !== "LEXILENS_LOOKUP") {
     return;
