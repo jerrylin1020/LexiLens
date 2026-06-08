@@ -69,6 +69,7 @@ enum WebSelectionTriggerMode: String, CaseIterable, Identifiable, Codable {
 
 enum LexiLensPreferences {
     static let webSelectionTriggerModeKey = "LexiLensWebSelectionTriggerMode"
+    static let selectedCLIProviderKey = "LexiLensSelectedCLIProvider"
 }
 
 @MainActor
@@ -132,6 +133,13 @@ final class LexiLensStore: ObservableObject {
         }
     }
 
+    @Published var selectedCLIProvider: CLIProviderKind? {
+        didSet {
+            persist()
+            defaults.set(selectedCLIProvider?.rawValue, forKey: LexiLensPreferences.selectedCLIProviderKey)
+        }
+    }
+
     @Published private(set) var importedDictionaries: [ImportedDictionary] {
         didSet { persist() }
     }
@@ -190,6 +198,7 @@ final class LexiLensStore: ObservableObject {
             menuBarLookupShortcut = snapshot.menuBarLookupShortcut
             selectedTextLookupShortcut = snapshot.selectedTextLookupShortcut
             webSelectionTriggerMode = snapshot.webSelectionTriggerMode
+            selectedCLIProvider = snapshot.selectedCLIProvider
             importedDictionaries = snapshot.importedDictionaries
             let initialEntry = Self.entry(for: snapshot.selectedLookupID) ?? SampleData.lookupEntries[0]
             lookupPhase = .result(.exact(entry: initialEntry))
@@ -211,6 +220,8 @@ final class LexiLensStore: ObservableObject {
             selectedTextLookupShortcut = .controlOptionSpace
             webSelectionTriggerMode = defaults.string(forKey: LexiLensPreferences.webSelectionTriggerModeKey)
                 .flatMap(WebSelectionTriggerMode.init(rawValue:)) ?? .automatic
+            selectedCLIProvider = defaults.string(forKey: LexiLensPreferences.selectedCLIProviderKey)
+                .flatMap(CLIProviderKind.init(rawValue:))
             importedDictionaries = []
             lookupPhase = .result(.exact(entry: SampleData.lookupEntries[0]))
             submittedQuery = SampleData.lookupEntries[0].query
@@ -218,6 +229,7 @@ final class LexiLensStore: ObservableObject {
         }
 
         defaults.set(webSelectionTriggerMode.rawValue, forKey: LexiLensPreferences.webSelectionTriggerModeKey)
+        defaults.set(selectedCLIProvider?.rawValue, forKey: LexiLensPreferences.selectedCLIProviderKey)
 
         if historyLookupIDs.isEmpty {
             historyLookupIDs = [selectedLookupID]
@@ -528,6 +540,7 @@ final class LexiLensStore: ObservableObject {
             menuBarLookupShortcut: menuBarLookupShortcut,
             selectedTextLookupShortcut: selectedTextLookupShortcut,
             webSelectionTriggerMode: webSelectionTriggerMode,
+            selectedCLIProvider: selectedCLIProvider,
             importedDictionaries: importedDictionaries
         )
         if let data = try? JSONEncoder().encode(snapshot) {
@@ -583,6 +596,7 @@ private struct Snapshot: Codable {
     let menuBarLookupShortcut: AppShortcut
     let selectedTextLookupShortcut: AppShortcut
     let webSelectionTriggerMode: WebSelectionTriggerMode
+    let selectedCLIProvider: CLIProviderKind?
     let importedDictionaries: [ImportedDictionary]
 
     private enum CodingKeys: String, CodingKey {
@@ -600,6 +614,7 @@ private struct Snapshot: Codable {
         case menuBarLookupShortcut
         case selectedTextLookupShortcut
         case webSelectionTriggerMode
+        case selectedCLIProvider
         case importedDictionaries
     }
 
@@ -618,6 +633,7 @@ private struct Snapshot: Codable {
         menuBarLookupShortcut: AppShortcut,
         selectedTextLookupShortcut: AppShortcut,
         webSelectionTriggerMode: WebSelectionTriggerMode,
+        selectedCLIProvider: CLIProviderKind?,
         importedDictionaries: [ImportedDictionary]
     ) {
         self.selectedLookupID = selectedLookupID
@@ -634,6 +650,7 @@ private struct Snapshot: Codable {
         self.menuBarLookupShortcut = menuBarLookupShortcut
         self.selectedTextLookupShortcut = selectedTextLookupShortcut
         self.webSelectionTriggerMode = webSelectionTriggerMode
+        self.selectedCLIProvider = selectedCLIProvider
         self.importedDictionaries = importedDictionaries
     }
 
@@ -653,6 +670,7 @@ private struct Snapshot: Codable {
         menuBarLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .menuBarLookupShortcut) ?? .commandOptionSpace
         selectedTextLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .selectedTextLookupShortcut) ?? .controlOptionSpace
         webSelectionTriggerMode = try container.decodeIfPresent(WebSelectionTriggerMode.self, forKey: .webSelectionTriggerMode) ?? .automatic
+        selectedCLIProvider = try container.decodeIfPresent(CLIProviderKind.self, forKey: .selectedCLIProvider)
         importedDictionaries = try container.decodeIfPresent([ImportedDictionary].self, forKey: .importedDictionaries) ?? []
     }
 }
