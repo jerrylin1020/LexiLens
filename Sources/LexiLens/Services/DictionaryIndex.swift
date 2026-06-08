@@ -24,6 +24,12 @@ struct InMemoryDictionaryIndex: DictionaryIndex {
             return exact
         }
 
+        for candidate in EnglishLemmaCandidates.candidates(for: normalized) {
+            if let lemmaMatch = entries.first(where: { normalize($0.query) == candidate }) {
+                return lemmaMatch
+            }
+        }
+
         return entries.first {
             let candidate = normalize($0.query)
             return candidate.contains(normalized) || normalized.contains(candidate)

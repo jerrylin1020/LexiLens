@@ -29,6 +29,12 @@ final class SQLiteDictionaryIndex: DictionaryIndex {
                 return exact
             }
 
+            for candidate in EnglishLemmaCandidates.candidates(for: normalized) {
+                if let lemmaMatch = entryForExactMatch(candidate) {
+                    return lemmaMatch
+                }
+            }
+
             return entryForFTSMatch(query)
         }
     }
