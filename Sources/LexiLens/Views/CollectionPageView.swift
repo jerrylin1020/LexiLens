@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ApplicationServices
 import UniformTypeIdentifiers
 
 struct CollectionPageView: View {
@@ -317,6 +318,7 @@ struct StaticSettingsPageView: View {
 
             DefinitionCard(title: L10n.text(.privacy, store.language)) {
                 VStack(spacing: 12) {
+                    PermissionStatusPanel(language: store.language)
                     ToggleRow(title: L10n.text(.saveReadingHistory, store.language), subtitle: L10n.text(.saveReadingHistorySubtitle, store.language), isOn: $store.saveReadingHistory)
                     ToggleRow(title: L10n.text(.shareDiagnostics, store.language), subtitle: L10n.text(.shareDiagnosticsSubtitle, store.language), isOn: $store.shareDiagnostics)
                 }
@@ -334,6 +336,114 @@ struct StaticSettingsPageView: View {
 
         if panel.runModal() == .OK, let url = panel.url {
             store.importDictionary(from: url)
+        }
+    }
+}
+
+private struct PermissionStatusPanel: View {
+    let language: AppLanguage
+    @State private var isAccessibilityTrusted = AXIsProcessTrusted()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            PermissionStatusRow(
+                systemImage: "accessibility",
+                title: language == .traditionalChinese ? "輔助使用權限" : "Accessibility Permission",
+                subtitle: language == .traditionalChinese ? "用於全系統 hotkey 讀取目前選取文字。" : "Used by global hotkeys to read the current selected text.",
+                status: isAccessibilityTrusted
+                    ? (language == .traditionalChinese ? "已允許" : "Allowed")
+                    : (language == .traditionalChinese ? "需要開啟" : "Required"),
+                isReady: isAccessibilityTrusted
+            )
+
+            PermissionStatusRow(
+                systemImage: "applescript",
+                title: language == .traditionalChinese ? "自動化權限" : "Automation Permission",
+                subtitle: language == .traditionalChinese ? "Chrome / Safari 選取文字查詢會在第一次使用時由 macOS 要求授權。" : "Chrome / Safari selected-text lookup prompts for macOS approval when first used.",
+                status: language == .traditionalChinese ? "使用時確認" : "Prompted on use",
+                isReady: true
+            )
+
+            HStack(spacing: 10) {
+                Button {
+                    openPrivacySettings()
+                } label: {
+                    Label(language == .traditionalChinese ? "開啟隱私權設定" : "Open Privacy Settings", systemImage: "gearshape")
+                }
+                .buttonStyle(.bordered)
+
+                Button {
+                    isAccessibilityTrusted = AXIsProcessTrusted()
+                } label: {
+                    Label(language == .traditionalChinese ? "重新檢查" : "Refresh", systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(.bordered)
+            }
+            .controlSize(.small)
+        }
+        .padding(10)
+        .background(LexiLensTheme.panelSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(LexiLensTheme.line)
+        )
+        .onAppear {
+            isAccessibilityTrusted = AXIsProcessTrusted()
+        }
+    }
+
+    private func openPrivacySettings() {
+        let urls = [
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation",
+            "x-apple.systempreferences:com.apple.preference.security"
+        ]
+
+        for value in urls {
+            guard let url = URL(string: value) else { continue }
+            if NSWorkspace.shared.open(url) {
+                return
+            }
+        }
+    }
+}
+
+private struct PermissionStatusRow: View {
+    let systemImage: String
+    let title: String
+    let subtitle: String
+    let status: String
+    let isReady: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(isReady ? LexiLensTheme.teal : Color(red: 0.72, green: 0.25, blue: 0.21))
+                .frame(width: 24, height: 24)
+                .background(isReady ? LexiLensTheme.tealSoft : Color(red: 1.0, green: 0.91, blue: 0.89))
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.ink)
+                    Text(status)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(isReady ? LexiLensTheme.teal : Color(red: 0.72, green: 0.25, blue: 0.21))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(isReady ? LexiLensTheme.tealSoft : Color(red: 1.0, green: 0.91, blue: 0.89))
+                        .clipShape(Capsule())
+                }
+                Text(subtitle)
+                    .font(.system(size: 11))
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
         }
     }
 }
