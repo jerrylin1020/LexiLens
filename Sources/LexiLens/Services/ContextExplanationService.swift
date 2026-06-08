@@ -75,3 +75,56 @@ actor ContextExplanationService {
         """
     }
 }
+
+struct SubprocessRunner: CLIProcessRunner {
+    func run(executablePath: String, arguments: [String], prompt: String, timeout: Duration) async throws -> String {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executablePath)
+        process.arguments = arguments
+        process.currentDirectoryURL = FileManager.default.temporaryDirectory
+        let stdoutPipe = Pipe()
+        process.standardOutput = stdoutPipe
+        process.standardError = Pipe()
+
+        do {
+            try process.run()
+        } catch {
+            throw CLIRunnerError.launchFailed
+        }
+
+        // Race blocking subprocess I/O against the timeout using a task group.
+        // The blocking read runs in a detached task off the cooperative pool so
+        // the timeout sleep can actually fire concurrently.
+        return try await withThrowingTaskGroup(of: String.self) { group in
+            // Blocking work on a background thread
+            group.addTask {
+                let data = await Task.detached(priority: .userInitiated) {
+                    stdoutPipe.fileHandleForReading.readDataToEndOfFile()
+                }.value
+                process.waitUntilExit()
+                guard process.terminationStatus == 0 else {
+                    throw CLIRunnerError.nonZeroExit(process.terminationStatus)
+                }
+                return String(data: data, encoding: .utf8) ?? ""
+            }
+
+            // Timeout sentinel
+            group.addTask {
+                try await Task.sleep(for: timeout)
+                // If we reach here, the read hasn't finished — kill the process
+                if process.isRunning { process.terminate() }
+                throw CLIRunnerError.timedOut
+            }
+
+            // Whichever finishes first wins; cancel the other
+            do {
+                let result = try await group.next()!
+                group.cancelAll()
+                return result
+            } catch {
+                group.cancelAll()
+                throw error
+            }
+        }
+    }
+}
