@@ -1,5 +1,6 @@
 (() => {
   const bubbleId = "lexilens-web-lookup-bubble";
+  const lexilensExtensionVersion = "0.1.11";
   let cachedTriggerMode = "automatic";
   let lastConfigReadAt = 0;
   let pendingSelection = null;
@@ -9,7 +10,7 @@
   }
 
   function pingLexiLens() {
-    fetch("http://127.0.0.1:17625/extension-ping", {
+    fetch(`http://127.0.0.1:17625/extension-ping?version=${encodeURIComponent(lexilensExtensionVersion)}`, {
       method: "GET",
       cache: "no-store"
     }).catch(() => {});

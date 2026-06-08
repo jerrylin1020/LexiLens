@@ -141,6 +141,7 @@ final class LexiLensStore: ObservableObject {
     @Published var menuBarQuery: String = ""
     @Published var menuBarMessage: String?
     @Published private(set) var lastChromeExtensionPingAt: Date?
+    @Published private(set) var lastChromeExtensionVersion: String?
 
     private let defaults: UserDefaults
     private var lookupService: LookupService
@@ -255,8 +256,9 @@ final class LexiLensStore: ObservableObject {
         }
     }
 
-    func markChromeExtensionPing() {
+    func markChromeExtensionPing(version: String?) {
         lastChromeExtensionPingAt = Date()
+        lastChromeExtensionVersion = version
     }
 
     func saveLookupText(_ text: String) async -> Bool {

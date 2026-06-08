@@ -72,7 +72,8 @@ final class LocalLookupHTTPServer {
         }
 
         if rawPath.hasPrefix("/extension-ping") {
-            return extensionPingResponse()
+            let version = components.queryItems?.first(where: { $0.name == "version" })?.value
+            return extensionPingResponse(version: version)
         }
 
         if rawPath.hasPrefix("/suggestions") {
@@ -157,13 +158,13 @@ final class LocalLookupHTTPServer {
         return saved
     }
 
-    private func extensionPingResponse() -> Data {
+    private func extensionPingResponse(version: String?) -> Data {
         guard let store else {
             return httpResponse(status: "503 Service Unavailable", body: ExtensionPingResponse(ok: false))
         }
 
         Task { @MainActor in
-            store.markChromeExtensionPing()
+            store.markChromeExtensionPing(version: version)
         }
 
         return httpResponse(status: "200 OK", body: ExtensionPingResponse(ok: true))

@@ -188,6 +188,12 @@ struct StaticSettingsPageView: View {
                 LanguageSegmentedControl(language: $store.language)
             }
 
+            SetupChecklistPanel(
+                store: store,
+                expectedExtensionVersion: chromeExtensionVersion,
+                extensionPath: chromeExtensionPath
+            )
+
             DefinitionCard(title: L10n.text(.lookup, store.language)) {
                 VStack(spacing: 12) {
                     ToggleRow(title: L10n.text(.useLocalDictionaryFirst, store.language), subtitle: L10n.text(.useLocalDictionaryFirstSubtitle, store.language), isOn: $store.useLocalDictionaryFirst)
@@ -258,6 +264,7 @@ struct StaticSettingsPageView: View {
                         version: chromeExtensionVersion,
                         path: chromeExtensionPath,
                         lastPingAt: store.lastChromeExtensionPingAt,
+                        detectedVersion: store.lastChromeExtensionVersion,
                         language: store.language
                     )
                     VStack(alignment: .leading, spacing: 8) {
@@ -338,6 +345,163 @@ struct StaticSettingsPageView: View {
         if panel.runModal() == .OK, let url = panel.url {
             store.importDictionary(from: url)
         }
+    }
+}
+
+private struct SetupChecklistPanel: View {
+    @ObservedObject var store: LexiLensStore
+    let expectedExtensionVersion: String
+    let extensionPath: String
+    @State private var now = Date()
+    @State private var isAccessibilityTrusted = AXIsProcessTrusted()
+
+    private var language: AppLanguage { store.language }
+    private var appInstalled: Bool { FileManager.default.fileExists(atPath: "/Applications/LexiLens.app") }
+    private var extensionConnected: Bool {
+        guard let lastPingAt = store.lastChromeExtensionPingAt else { return false }
+        return now.timeIntervalSince(lastPingAt) < 25
+    }
+    private var extensionVersionMatches: Bool {
+        store.lastChromeExtensionVersion == expectedExtensionVersion
+    }
+    private var hasImportedDictionary: Bool { !store.importedDictionaries.isEmpty }
+
+    var body: some View {
+        DefinitionCard(title: language == .traditionalChinese ? "設定檢查清單" : "Setup Checklist") {
+            VStack(alignment: .leading, spacing: 10) {
+                SetupChecklistRow(
+                    title: language == .traditionalChinese ? "App 已安裝到 /Applications" : "App installed in /Applications",
+                    detail: appInstalled ? "/Applications/LexiLens.app" : (language == .traditionalChinese ? "執行 make reinstall 以安裝固定路徑。" : "Run make reinstall to install a stable app path."),
+                    isReady: appInstalled,
+                    language: language
+                )
+                SetupChecklistRow(
+                    title: language == .traditionalChinese ? "本機查詢服務執行中" : "Local lookup server running",
+                    detail: "http://127.0.0.1:17625",
+                    isReady: true,
+                    language: language
+                )
+                SetupChecklistRow(
+                    title: language == .traditionalChinese ? "輔助使用權限" : "Accessibility permission",
+                    detail: isAccessibilityTrusted ? (language == .traditionalChinese ? "已允許" : "Allowed") : (language == .traditionalChinese ? "需要到隱私權設定開啟。" : "Open Privacy Settings to allow it."),
+                    isReady: isAccessibilityTrusted,
+                    language: language
+                )
+                SetupChecklistRow(
+                    title: language == .traditionalChinese ? "Chrome extension 已連線" : "Chrome extension detected",
+                    detail: extensionConnected ? lastExtensionPingText : (language == .traditionalChinese ? "重新載入 extension，並刷新網頁。" : "Reload the extension and refresh a page."),
+                    isReady: extensionConnected,
+                    language: language
+                )
+                SetupChecklistRow(
+                    title: language == .traditionalChinese ? "Chrome extension 版本符合" : "Chrome extension version matches",
+                    detail: detectedExtensionVersionText,
+                    isReady: extensionVersionMatches,
+                    language: language
+                )
+                SetupChecklistRow(
+                    title: language == .traditionalChinese ? "已匯入字典" : "Dictionary imported",
+                    detail: hasImportedDictionary
+                        ? (language == .traditionalChinese ? "\(store.importedDictionaries.count) 本字典" : "\(store.importedDictionaries.count) dictionaries")
+                        : (language == .traditionalChinese ? "尚未匯入字典，仍可使用內建 seed entries。" : "No imported dictionary yet; seed entries are still available."),
+                    isReady: hasImportedDictionary,
+                    language: language
+                )
+                SetupChecklistRow(
+                    title: language == .traditionalChinese ? "Menu Bar hotkey 已設定" : "Menu Bar hotkey configured",
+                    detail: store.menuBarLookupShortcut.label,
+                    isReady: true,
+                    language: language
+                )
+
+                HStack(spacing: 10) {
+                    Button {
+                        isAccessibilityTrusted = AXIsProcessTrusted()
+                        now = Date()
+                    } label: {
+                        Label(language == .traditionalChinese ? "重新檢查" : "Refresh", systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(.bordered)
+
+                    Button {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(extensionPath, forType: .string)
+                    } label: {
+                        Label(language == .traditionalChinese ? "複製 extension 路徑" : "Copy extension path", systemImage: "doc.on.doc")
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .controlSize(.small)
+                .padding(.top, 2)
+            }
+        }
+        .onAppear {
+            isAccessibilityTrusted = AXIsProcessTrusted()
+        }
+        .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { value in
+            now = value
+        }
+    }
+
+    private var lastExtensionPingText: String {
+        guard let lastPingAt = store.lastChromeExtensionPingAt else {
+            return language == .traditionalChinese ? "尚未收到 ping" : "No ping yet"
+        }
+        let seconds = max(0, Int(now.timeIntervalSince(lastPingAt)))
+        return language == .traditionalChinese ? "\(seconds) 秒前" : "\(seconds) seconds ago"
+    }
+
+    private var detectedExtensionVersionText: String {
+        guard let detected = store.lastChromeExtensionVersion else {
+            return language == .traditionalChinese
+                ? "預期 v\(expectedExtensionVersion)，尚未偵測到版本。"
+                : "Expected v\(expectedExtensionVersion); no detected version yet."
+        }
+        return language == .traditionalChinese
+            ? "偵測 v\(detected)，預期 v\(expectedExtensionVersion)。"
+            : "Detected v\(detected); expected v\(expectedExtensionVersion)."
+    }
+}
+
+private struct SetupChecklistRow: View {
+    let title: String
+    let detail: String
+    let isReady: Bool
+    let language: AppLanguage
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: isReady ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(isReady ? LexiLensTheme.teal : Color(red: 0.72, green: 0.25, blue: 0.21))
+                .frame(width: 20)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Text(title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.ink)
+                    Text(statusText)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(isReady ? LexiLensTheme.teal : Color(red: 0.72, green: 0.25, blue: 0.21))
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(isReady ? LexiLensTheme.tealSoft : Color(red: 1.0, green: 0.91, blue: 0.89))
+                        .clipShape(Capsule())
+                }
+                Text(detail)
+                    .font(.system(size: 11))
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var statusText: String {
+        if isReady {
+            return language == .traditionalChinese ? "已完成" : "Ready"
+        }
+        return language == .traditionalChinese ? "需設定" : "Needs setup"
     }
 }
 
@@ -453,6 +617,7 @@ private struct ChromeExtensionInstallBox: View {
     let version: String
     let path: String
     let lastPingAt: Date?
+    let detectedVersion: String?
     let language: AppLanguage
     @State private var didCopyPath = false
     @State private var now = Date()
@@ -536,6 +701,11 @@ private struct ChromeExtensionInstallBox: View {
                 .foregroundStyle(isConnected ? LexiLensTheme.teal : Color(red: 0.72, green: 0.25, blue: 0.21))
                 .fixedSize(horizontal: false, vertical: true)
 
+            Text(detectedVersionText)
+                .font(.system(size: 11))
+                .foregroundStyle(LexiLensTheme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+
             Text(path)
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(LexiLensTheme.ink.opacity(0.76))
@@ -560,6 +730,18 @@ private struct ChromeExtensionInstallBox: View {
         .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { value in
             now = value
         }
+    }
+
+    private var detectedVersionText: String {
+        guard let detectedVersion else {
+            return language == .traditionalChinese
+                ? "偵測版本：尚未收到。"
+                : "Detected version: not received yet."
+        }
+
+        return language == .traditionalChinese
+            ? "偵測版本：v\(detectedVersion)。"
+            : "Detected version: v\(detectedVersion)."
     }
 }
 
