@@ -9,6 +9,17 @@
     return text.replace(/\s+/g, " ").trim();
   }
 
+  function surroundingSentence(selectionText) {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return selectionText;
+    const container = sel.getRangeAt(0).startContainer;
+    const block = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
+    const text = (block && block.textContent ? block.textContent : selectionText).replace(/\s+/g, " ").trim();
+    const sentences = text.split(/(?<=[.!?。！？])\s+/);
+    const hit = sentences.find((s) => s.includes(selectionText));
+    return (hit || text).slice(0, 600);
+  }
+
   function pingLexiLens() {
     fetch(`http://127.0.0.1:17625/extension-ping?version=${encodeURIComponent(lexilensExtensionVersion)}`, {
       method: "GET",
@@ -329,6 +340,33 @@
       bubble.querySelector(".lexilens-source").textContent = result.sourceLabel || "LexiLens";
       updateBubbleSavedState(bubble, result.saved);
       detailButton.disabled = false;
+
+      const sentence = surroundingSentence(text);
+      const contextEl = document.createElement("div");
+      contextEl.className = "lexilens-context";
+      contextEl.innerHTML = `<div class="lexilens-context-title">語境解讀</div><div class="lexilens-context-body"><div class="lexilens-loading">解讀中…</div></div>`;
+      body.appendChild(contextEl);
+      const contextBody = contextEl.querySelector(".lexilens-context-body");
+
+      fetch(`http://127.0.0.1:17625/explain?word=${encodeURIComponent(matchedQuery || text)}&sentence=${encodeURIComponent(sentence)}`, {
+        method: "GET",
+        cache: "no-store"
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.status === "explained" && data.explanation) {
+            contextBody.textContent = data.explanation;
+          } else if (data.status === "timedOut") {
+            contextBody.innerHTML = `<span class="lexilens-muted">語境解讀逾時。</span>`;
+          } else if (data.status === "unavailable") {
+            contextBody.innerHTML = `<span class="lexilens-muted">未設定 AI CLI,請在 LexiLens 設定中選擇。</span>`;
+          } else {
+            contextBody.innerHTML = `<span class="lexilens-muted">語境解讀失敗。</span>`;
+          }
+        })
+        .catch(() => {
+          contextBody.innerHTML = `<span class="lexilens-muted">無法連線到 LexiLens。</span>`;
+        });
     } catch {
       body.innerHTML = `
         <div class="lexilens-empty">LexiLens App 尚未連線</div>
