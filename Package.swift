@@ -22,6 +22,11 @@ let package = Package(
                 .linkedFramework("Network"),
                 .linkedLibrary("sqlite3")
             ]
+        ),
+        .testTarget(
+            name: "LexiLensTests",
+            dependencies: ["LexiLens"],
+            path: "Tests/LexiLensTests"
         )
     ]
 )
