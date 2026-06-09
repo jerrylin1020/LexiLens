@@ -2,6 +2,7 @@
   const bubbleId = "lexilens-web-lookup-bubble";
   const lexilensExtensionVersion = "0.1.12";
   let cachedTriggerMode = "automatic";
+  let cachedHotkey = "e";
   let lastConfigReadAt = 0;
   let pendingSelection = null;
 
@@ -87,9 +88,13 @@
       });
       const config = await response.json();
       cachedTriggerMode = config.webSelectionTriggerMode === "controlKey" ? "controlKey" : "automatic";
+      cachedHotkey = (typeof config.contextExplanationHotkey === "string" && config.contextExplanationHotkey.trim())
+        ? config.contextExplanationHotkey.trim().toLowerCase()
+        : "e";
       lastConfigReadAt = now;
     } catch {
       cachedTriggerMode = "automatic";
+      cachedHotkey = "e";
       lastConfigReadAt = now;
     }
 
@@ -342,31 +347,65 @@
       detailButton.disabled = false;
 
       const sentence = surroundingSentence(text);
+      const word = matchedQuery || text;
+      const hotkey = cachedHotkey || "e";
+
       const contextEl = document.createElement("div");
       contextEl.className = "lexilens-context";
-      contextEl.innerHTML = `<div class="lexilens-context-title">語境解讀</div><div class="lexilens-context-body"><div class="lexilens-loading">解讀中…</div></div>`;
+      contextEl.innerHTML = `
+        <div class="lexilens-context-title">語境解讀</div>
+        <button type="button" class="lexilens-context-trigger">語境解讀 (${hotkey.toUpperCase()})</button>
+        <div class="lexilens-context-body"></div>
+      `;
       body.appendChild(contextEl);
+      const triggerButton = contextEl.querySelector(".lexilens-context-trigger");
       const contextBody = contextEl.querySelector(".lexilens-context-body");
 
-      fetch(`http://127.0.0.1:17625/explain?word=${encodeURIComponent(matchedQuery || text)}&sentence=${encodeURIComponent(sentence)}`, {
-        method: "GET",
-        cache: "no-store"
-      })
-        .then((r) => r.json())
-        .then((data) => {
-          if (data.status === "explained" && data.explanation) {
-            contextBody.textContent = data.explanation;
-          } else if (data.status === "timedOut") {
-            contextBody.innerHTML = `<span class="lexilens-muted">語境解讀逾時。</span>`;
-          } else if (data.status === "unavailable") {
-            contextBody.innerHTML = `<span class="lexilens-muted">未設定 AI CLI,請在 LexiLens 設定中選擇。</span>`;
-          } else {
-            contextBody.innerHTML = `<span class="lexilens-muted">語境解讀失敗。</span>`;
-          }
+      let triggered = false;
+      function runExplain() {
+        if (triggered) {
+          return;
+        }
+        triggered = true;
+        triggerButton.remove();
+        document.removeEventListener("keydown", onHotkey, true);
+        contextBody.innerHTML = `<div class="lexilens-loading">解讀中…</div>`;
+        fetch(`http://127.0.0.1:17625/explain?word=${encodeURIComponent(word)}&sentence=${encodeURIComponent(sentence)}`, {
+          method: "GET",
+          cache: "no-store"
         })
-        .catch(() => {
-          contextBody.innerHTML = `<span class="lexilens-muted">無法連線到 LexiLens。</span>`;
-        });
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.status === "explained" && data.explanation) {
+              contextBody.textContent = data.explanation;
+            } else if (data.status === "timedOut") {
+              contextBody.innerHTML = `<span class="lexilens-muted">語境解讀逾時。</span>`;
+            } else if (data.status === "unavailable") {
+              contextBody.innerHTML = `<span class="lexilens-muted">未設定 AI CLI,請在 LexiLens 設定中選擇。</span>`;
+            } else {
+              contextBody.innerHTML = `<span class="lexilens-muted">語境解讀失敗。</span>`;
+            }
+          })
+          .catch(() => {
+            contextBody.innerHTML = `<span class="lexilens-muted">無法連線到 LexiLens。</span>`;
+          });
+      }
+      function onHotkey(event) {
+        if (!document.documentElement.contains(contextEl)) {
+          document.removeEventListener("keydown", onHotkey, true);
+          return;
+        }
+        const active = document.activeElement;
+        if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)) {
+          return;
+        }
+        if (event.key && event.key.toLowerCase() === (cachedHotkey || "e")) {
+          event.preventDefault();
+          runExplain();
+        }
+      }
+      triggerButton.addEventListener("click", runExplain);
+      document.addEventListener("keydown", onHotkey, true);
     } catch {
       body.innerHTML = `
         <div class="lexilens-empty">LexiLens App 尚未連線</div>

@@ -218,6 +218,21 @@
   line-height: 1.5;
 }
 
+#lexilens-web-lookup-bubble .lexilens-context-trigger {
+  margin-top: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b45309;
+  background: rgba(180, 83, 9, 0.08);
+  border: 1px solid rgba(180, 83, 9, 0.25);
+  border-radius: 6px;
+  cursor: pointer;
+}
+#lexilens-web-lookup-bubble .lexilens-context-trigger:hover {
+  background: rgba(180, 83, 9, 0.16);
+}
+
 #lexilens-web-lookup-bubble .lexilens-action-status {
   min-height: 16px;
   margin-top: 7px;
