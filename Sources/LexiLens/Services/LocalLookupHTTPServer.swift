@@ -68,7 +68,13 @@ final class LocalLookupHTTPServer {
         if rawPath.hasPrefix("/config") {
             let mode = UserDefaults.standard.string(forKey: LexiLensPreferences.webSelectionTriggerModeKey)
                 .flatMap(WebSelectionTriggerMode.init(rawValue:)) ?? .automatic
-            return httpResponse(status: "200 OK", body: ConfigResponse(webSelectionTriggerMode: mode.rawValue))
+            let hotkey = ContextExplanationHotkey.normalize(
+                UserDefaults.standard.string(forKey: LexiLensPreferences.contextExplanationHotkeyKey)
+            )
+            return httpResponse(status: "200 OK", body: ConfigResponse(
+                webSelectionTriggerMode: mode.rawValue,
+                contextExplanationHotkey: hotkey
+            ))
         }
 
         if rawPath.hasPrefix("/extension-ping") {
@@ -408,6 +414,7 @@ private struct ErrorResponse: Encodable {
 
 private struct ConfigResponse: Encodable {
     let webSelectionTriggerMode: String
+    let contextExplanationHotkey: String
 }
 
 private struct ExtensionPingResponse: Encodable {
