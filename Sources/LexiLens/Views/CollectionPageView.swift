@@ -386,6 +386,23 @@ struct StaticSettingsPageView: View {
             }
             .controlSize(.small)
 
+            HStack {
+                Text("觸發快捷鍵")
+                    .font(.system(size: 12))
+                    .foregroundStyle(LexiLensTheme.muted)
+                Spacer()
+                TextField("e", text: Binding(
+                    get: { store.contextExplanationHotkey },
+                    set: { store.contextExplanationHotkey = ContextExplanationHotkey.normalize($0) }
+                ))
+                .frame(width: 44)
+                .multilineTextAlignment(.center)
+                .textFieldStyle(.roundedBorder)
+            }
+            Text("在選字氣泡中按此鍵(或點按鈕)才會呼叫 AI 解讀,平常不會用到 AI。")
+                .font(.system(size: 11))
+                .foregroundStyle(LexiLensTheme.muted)
+
             if availableKinds.isEmpty {
                 Text("未偵測到任何支援的 AI CLI(Claude Code / Codex)。安裝後點「重新掃描」。")
                     .font(.system(size: 11))
