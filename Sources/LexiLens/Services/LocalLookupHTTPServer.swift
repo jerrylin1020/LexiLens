@@ -272,7 +272,9 @@ final class LocalLookupHTTPServer {
         )
 
         let semaphore = DispatchSemaphore(value: 0)
-        var result: ContextExplanationResult = .failed
+        // Default to .timedOut: if the 25s semaphore wait elapses without the
+        // Task signalling, the explanation genuinely didn't return in time.
+        var result: ContextExplanationResult = .timedOut
         Task {
             result = await service.explain(word: word, sentence: sentence)
             semaphore.signal()
