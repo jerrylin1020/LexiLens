@@ -85,6 +85,9 @@ struct SubprocessRunner: CLIProcessRunner {
         let stdoutPipe = Pipe()
         process.standardOutput = stdoutPipe
         process.standardError = Pipe()
+        // Close stdin so CLIs that read additional input (e.g. `codex exec`)
+        // don't block waiting on it.
+        process.standardInput = FileHandle.nullDevice
 
         do {
             try process.run()
