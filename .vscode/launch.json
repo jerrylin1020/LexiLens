@@ -1,0 +1,25 @@
+{
+    "configurations": [
+        
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:LexiLens}",
+            "name": "Debug LexiLens",
+            "target": "LexiLens",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug LexiLens"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:LexiLens}",
+            "name": "Release LexiLens",
+            "target": "LexiLens",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release LexiLens"
+        }
+    ]
+}

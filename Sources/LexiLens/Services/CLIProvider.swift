@@ -4,7 +4,6 @@ import Foundation
 enum CLIProviderKind: String, CaseIterable, Identifiable, Codable, Sendable {
     case claudeCode
     case codex
-    case gemini
 
     var id: String { rawValue }
 
@@ -12,7 +11,6 @@ enum CLIProviderKind: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .claudeCode: "Claude Code"
         case .codex: "Codex CLI"
-        case .gemini: "Gemini CLI"
         }
     }
 
@@ -21,7 +19,6 @@ enum CLIProviderKind: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .claudeCode: "claude"
         case .codex: "codex"
-        case .gemini: "gemini"
         }
     }
 }

@@ -262,7 +262,6 @@ final class LocalLookupHTTPServer {
         switch kind {
         case .claudeCode: provider = ClaudeCodeProvider()
         case .codex: provider = CodexProvider()
-        case .gemini: provider = GeminiProvider()
         }
 
         let service = ContextExplanationService(

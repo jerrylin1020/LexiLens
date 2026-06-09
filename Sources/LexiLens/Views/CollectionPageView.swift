@@ -387,7 +387,7 @@ struct StaticSettingsPageView: View {
             .controlSize(.small)
 
             if availableKinds.isEmpty {
-                Text("未偵測到任何支援的 AI CLI(Claude Code / Codex / Gemini)。安裝後點「重新掃描」。")
+                Text("未偵測到任何支援的 AI CLI(Claude Code / Codex)。安裝後點「重新掃描」。")
                     .font(.system(size: 11))
                     .foregroundStyle(Color.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -418,7 +418,6 @@ struct StaticSettingsPageView: View {
         switch kind {
         case .claudeCode: provider = ClaudeCodeProvider()
         case .codex: provider = CodexProvider()
-        case .gemini: provider = GeminiProvider()
         }
         let service = ContextExplanationService(provider: provider, runner: SubprocessRunner(), executablePath: path)
         Task { @MainActor in

@@ -12,11 +12,6 @@ final class CLIProviderTests: XCTestCase {
         XCTAssertEqual(args, ["exec", "解讀 moat"])
     }
 
-    func testGeminiArgumentsUsePrompt() {
-        let args = GeminiProvider().arguments(prompt: "解讀 moat")
-        XCTAssertEqual(args, ["-p", "解讀 moat"])
-    }
-
     func testPromptIsSingleArgvElementNotSplit() {
         let malicious = "moat; rm -rf ~ `echo hi`"
         let args = ClaudeCodeProvider().arguments(prompt: malicious)
@@ -27,6 +22,5 @@ final class CLIProviderTests: XCTestCase {
     func testParseOutputCleansEachProvider() {
         XCTAssertEqual(ClaudeCodeProvider().parseOutput("\u{1B}[0m答案\n"), "答案")
         XCTAssertEqual(CodexProvider().parseOutput("  答案  "), "答案")
-        XCTAssertEqual(GeminiProvider().parseOutput("\n答案\n"), "答案")
     }
 }

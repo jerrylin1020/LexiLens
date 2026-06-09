@@ -15,7 +15,7 @@ final class CLIDetectorTests: XCTestCase {
             searchDirectories: ["/usr/local/bin"],
             fileExists: { _ in false }
         )
-        XCTAssertNil(detector.locate(.gemini))
+        XCTAssertNil(detector.locate(.codex))
     }
 
     func testAvailableKindsReflectsPresentBinaries() {
