@@ -1,6 +1,6 @@
 (() => {
   const bubbleId = "lexilens-web-lookup-bubble";
-  const lexilensExtensionVersion = "0.1.14";
+  const lexilensExtensionVersion = "0.1.15";
   let cachedTriggerMode = "automatic";
   let cachedContextExplanationEnabled = true;
   let cachedHotkey = "e";
@@ -456,12 +456,14 @@
     bubble.setAttribute("role", "dialog");
     bubble.innerHTML = `
       <div class="lexilens-bubble-title">LexiLens</div>
-      <div class="lexilens-bubble-word"></div>
+      <div class="lexilens-word-row">
+        <div class="lexilens-bubble-word"></div>
+        <button type="button" class="lexilens-speak" aria-label="播放發音" title="播放發音">🔊</button>
+      </div>
       <div class="lexilens-bubble-body">
         <div class="lexilens-loading">查詢中...</div>
       </div>
       <div class="lexilens-bubble-actions">
-        <button type="button" class="lexilens-speak">發音</button>
         <button type="button" class="lexilens-save">儲存</button>
         <button type="button" class="lexilens-primary">詳細資訊</button>
         <button type="button" class="lexilens-secondary">關閉</button>

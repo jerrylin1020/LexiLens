@@ -25,9 +25,17 @@
   letter-spacing: 0;
 }
 
-#lexilens-web-lookup-bubble .lexilens-bubble-word {
-  overflow: hidden;
+#lexilens-web-lookup-bubble .lexilens-word-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
   margin-bottom: 8px;
+}
+
+#lexilens-web-lookup-bubble .lexilens-bubble-word {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   color: #111918;
   font-size: 22px;
   font-weight: 800;
@@ -191,9 +199,15 @@
 }
 
 #lexilens-web-lookup-bubble .lexilens-speak {
-  min-width: 58px;
-  background: #eef6ff;
-  color: #1d4f8f;
+  flex: 0 0 auto;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  background: #e2f2ef;
+  color: #087f79;
+  line-height: 1;
 }
 
 #lexilens-web-lookup-bubble .lexilens-save.is-saved {
