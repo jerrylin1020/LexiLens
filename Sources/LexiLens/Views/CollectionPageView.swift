@@ -174,6 +174,14 @@ struct StaticSettingsPageView: View {
     private let chromeExtensionVersion = "0.1.12"
     private let chromeExtensionPath = "/Users/jerrylin/Documents/GitHub/LexiLens/browser-extension/chrome"
 
+    @State private var availableKinds: [CLIProviderKind] = []
+    @State private var testOutput: String?
+    @State private var isTesting = false
+
+    private func rescanProviders() {
+        availableKinds = CLIDetector().availableKinds()
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
@@ -331,6 +339,113 @@ struct StaticSettingsPageView: View {
                     ToggleRow(title: L10n.text(.shareDiagnostics, store.language), subtitle: L10n.text(.shareDiagnosticsSubtitle, store.language), isOn: $store.shareDiagnostics)
                 }
             }
+
+            DefinitionCard(title: "AI 語境解讀") {
+                contextExplanationSection
+            }
+        }
+        .onAppear { rescanProviders() }
+    }
+
+    private var contextExplanationSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("選取網頁文字時,用本機 AI CLI 解讀它在句中的意思。免 API key。")
+                .font(.system(size: 12))
+                .foregroundStyle(LexiLensTheme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ForEach(CLIProviderKind.allCases) { kind in
+                let isAvailable = availableKinds.contains(kind)
+                HStack(spacing: 10) {
+                    Image(systemName: store.selectedCLIProvider == kind ? "largecircle.fill.circle" : "circle")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(store.selectedCLIProvider == kind ? LexiLensTheme.teal : (isAvailable ? LexiLensTheme.ink : LexiLensTheme.muted))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(kind.displayName)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(isAvailable ? LexiLensTheme.ink : LexiLensTheme.muted)
+                        Text(isAvailable ? "已偵測到" : "未偵測到")
+                            .font(.system(size: 11))
+                            .foregroundStyle(isAvailable ? LexiLensTheme.teal : LexiLensTheme.muted)
+                    }
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard isAvailable else { return }
+                    store.selectedCLIProvider = kind
+                }
+            }
+
+            HStack(spacing: 8) {
+                Button("重新掃描") { rescanProviders() }
+                    .buttonStyle(.bordered)
+                Button(isTesting ? "測試中…" : "測試") { runTest() }
+                    .buttonStyle(.bordered)
+                    .disabled(store.selectedCLIProvider == nil || isTesting)
+            }
+            .controlSize(.small)
+
+            HStack {
+                Text("觸發快捷鍵")
+                    .font(.system(size: 12))
+                    .foregroundStyle(LexiLensTheme.muted)
+                Spacer()
+                TextField("e", text: Binding(
+                    get: { store.contextExplanationHotkey },
+                    set: { store.contextExplanationHotkey = ContextExplanationHotkey.normalize($0) }
+                ))
+                .frame(width: 44)
+                .multilineTextAlignment(.center)
+                .textFieldStyle(.roundedBorder)
+            }
+            Text("在選字氣泡中按此鍵(或點按鈕)才會呼叫 AI 解讀,平常不會用到 AI。")
+                .font(.system(size: 11))
+                .foregroundStyle(LexiLensTheme.muted)
+
+            if availableKinds.isEmpty {
+                Text("未偵測到任何支援的 AI CLI(Claude Code / Codex)。安裝後點「重新掃描」。")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Color.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let testOutput {
+                Text(testOutput)
+                    .font(.system(size: 11))
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(LexiLensTheme.panelSoft)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .stroke(LexiLensTheme.line)
+                    )
+            }
+        }
+    }
+
+    private func runTest() {
+        guard let kind = store.selectedCLIProvider, let path = CLIDetector().locate(kind) else { return }
+        isTesting = true
+        testOutput = nil
+        let provider: CLIProvider
+        switch kind {
+        case .claudeCode: provider = ClaudeCodeProvider()
+        case .codex: provider = CodexProvider()
+        }
+        let service = ContextExplanationService(provider: provider, runner: SubprocessRunner(), executablePath: path)
+        Task { @MainActor in
+            let result = await service.explain(word: "moat", sentence: "The company has a wide economic moat.")
+            switch result {
+            case .explained(let t): testOutput = "✅ \(t)"
+            case .timedOut: testOutput = "⏱ 測試逾時"
+            case .failed: testOutput = "❌ 測試失敗"
+            case .unavailable: testOutput = "未選擇可用的 CLI"
+            }
+            isTesting = false
         }
     }
 

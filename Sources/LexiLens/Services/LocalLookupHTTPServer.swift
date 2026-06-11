@@ -68,7 +68,13 @@ final class LocalLookupHTTPServer {
         if rawPath.hasPrefix("/config") {
             let mode = UserDefaults.standard.string(forKey: LexiLensPreferences.webSelectionTriggerModeKey)
                 .flatMap(WebSelectionTriggerMode.init(rawValue:)) ?? .automatic
-            return httpResponse(status: "200 OK", body: ConfigResponse(webSelectionTriggerMode: mode.rawValue))
+            let hotkey = ContextExplanationHotkey.normalize(
+                UserDefaults.standard.string(forKey: LexiLensPreferences.contextExplanationHotkeyKey)
+            )
+            return httpResponse(status: "200 OK", body: ConfigResponse(
+                webSelectionTriggerMode: mode.rawValue,
+                contextExplanationHotkey: hotkey
+            ))
         }
 
         if rawPath.hasPrefix("/extension-ping") {
@@ -109,6 +115,17 @@ final class LocalLookupHTTPServer {
                 return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing text"))
             }
             return syncResponse(for: text)
+        }
+
+        if rawPath.hasPrefix("/explain") {
+            let word = components.queryItems?.first(where: { $0.name == "word" })?.value?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let sentence = components.queryItems?.first(where: { $0.name == "sentence" })?.value?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let word, !word.isEmpty, let sentence, !sentence.isEmpty else {
+                return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing word or sentence"))
+            }
+            return explainResponse(word: word, sentence: sentence)
         }
 
         guard rawPath.hasPrefix("/lookup") else {
@@ -238,6 +255,49 @@ final class LocalLookupHTTPServer {
         return httpResponse(status: "200 OK", body: SyncResponse(synced: true, query: text))
     }
 
+    private func explainResponse(word: String, sentence: String) -> Data {
+        guard
+            let raw = UserDefaults.standard.string(forKey: LexiLensPreferences.selectedCLIProviderKey),
+            let kind = CLIProviderKind(rawValue: raw),
+            let path = CLIDetector().locate(kind)
+        else {
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "unavailable", explanation: nil))
+        }
+
+        let provider: CLIProvider
+        switch kind {
+        case .claudeCode: provider = ClaudeCodeProvider()
+        case .codex: provider = CodexProvider()
+        }
+
+        let service = ContextExplanationService(
+            provider: provider,
+            runner: SubprocessRunner(),
+            executablePath: path
+        )
+
+        let semaphore = DispatchSemaphore(value: 0)
+        // Default to .timedOut: if the 25s semaphore wait elapses without the
+        // Task signalling, the explanation genuinely didn't return in time.
+        var result: ContextExplanationResult = .timedOut
+        Task {
+            result = await service.explain(word: word, sentence: sentence)
+            semaphore.signal()
+        }
+        _ = semaphore.wait(timeout: .now() + 25)
+
+        switch result {
+        case .explained(let text):
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "explained", explanation: text))
+        case .timedOut:
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "timedOut", explanation: nil))
+        case .failed:
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "failed", explanation: nil))
+        case .unavailable:
+            return httpResponse(status: "200 OK", body: ExplainResponse(status: "unavailable", explanation: nil))
+        }
+    }
+
     private func syncMenuBarLookup(for text: String) {
         guard let store else { return }
         Task { @MainActor in
@@ -354,6 +414,7 @@ private struct ErrorResponse: Encodable {
 
 private struct ConfigResponse: Encodable {
     let webSelectionTriggerMode: String
+    let contextExplanationHotkey: String
 }
 
 private struct ExtensionPingResponse: Encodable {
@@ -384,6 +445,11 @@ private struct SyncResponse: Encodable {
 private struct SuggestionsResponse: Encodable {
     let query: String
     let suggestions: [SuggestionResponse]
+}
+
+private struct ExplainResponse: Encodable {
+    let status: String      // explained | timedOut | failed | unavailable
+    let explanation: String?
 }
 
 private struct SuggestionResponse: Encodable {
