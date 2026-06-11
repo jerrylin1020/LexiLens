@@ -210,9 +210,14 @@
   line-height: 1;
 }
 
-#lexilens-web-lookup-bubble .lexilens-speak-action {
-  background: #eef6ff;
-  color: #1d4f8f;
+#lexilens-web-lookup-bubble .lexilens-speak svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 #lexilens-web-lookup-bubble .lexilens-save.is-saved {
