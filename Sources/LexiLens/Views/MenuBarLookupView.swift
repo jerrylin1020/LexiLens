@@ -98,10 +98,25 @@ struct MenuBarLookupView: View {
         case let .result(match):
             let entry = match.entry
             VStack(alignment: .leading, spacing: 7) {
-                Text(entry.query)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(LexiLensTheme.ink)
-                    .lineLimit(1)
+                HStack(spacing: 8) {
+                    Text(entry.query)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(LexiLensTheme.ink)
+                        .lineLimit(1)
+                    Button {
+                        store.playPronunciation(for: entry.query)
+                    } label: {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(width: 24, height: 24)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(LexiLensTheme.teal)
+                    .background(LexiLensTheme.tealSoft)
+                    .clipShape(Circle())
+                    .help(store.language == .traditionalChinese ? "播放發音" : "Play pronunciation")
+                    Spacer()
+                }
                 if match.showsMatchedQueryNotice {
                     Text(matchNotice(for: match))
                         .font(.system(size: 11, weight: .semibold))

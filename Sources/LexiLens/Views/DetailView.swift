@@ -89,9 +89,23 @@ struct QuickLookupView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(entry.query)
-                        .font(.system(size: 34, weight: .bold))
-                        .lineLimit(2)
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(entry.query)
+                            .font(.system(size: 34, weight: .bold))
+                            .lineLimit(2)
+                        Button {
+                            store.playPronunciation(for: entry.query)
+                        } label: {
+                            Image(systemName: "speaker.wave.2.fill")
+                                .font(.system(size: 15, weight: .semibold))
+                                .frame(width: 28, height: 28)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(LexiLensTheme.teal)
+                        .background(LexiLensTheme.tealSoft)
+                        .clipShape(Circle())
+                        .help(L10n.text(.playPronunciation, store.language))
+                    }
                     if match.showsMatchedQueryNotice {
                         Text(matchNotice)
                             .font(.system(size: 13, weight: .semibold))

@@ -389,6 +389,10 @@ final class LexiLensStore: ObservableObject {
         toggleSaved(selectedLookupID)
     }
 
+    func playPronunciation(for text: String? = nil) {
+        PronunciationService.shared.speak(text ?? selectedLookup.query)
+    }
+
     func toggleSaved(_ id: String) {
         guard entriesByID[id] != nil else { return }
         if savedLookupIDs.contains(id) {

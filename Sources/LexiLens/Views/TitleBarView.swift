@@ -63,7 +63,11 @@ struct TitleBarView: View {
             .frame(maxWidth: .infinity)
 
             HStack(spacing: 8) {
-                ToolbarIconButton(systemImage: "play.fill", accessibilityLabel: L10n.text(.playPronunciation, store.language))
+                ToolbarIconButton(
+                    systemImage: "speaker.wave.2.fill",
+                    accessibilityLabel: L10n.text(.playPronunciation, store.language),
+                    action: { store.playPronunciation() }
+                )
                 ToolbarIconButton(systemImage: "square.and.arrow.up", accessibilityLabel: L10n.text(.share, store.language))
             }
         }
@@ -276,9 +280,10 @@ struct MockWindowLights: View {
 struct ToolbarIconButton: View {
     let systemImage: String
     let accessibilityLabel: String
+    var action: () -> Void = {}
 
     var body: some View {
-        Button {} label: {
+        Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 13, weight: .medium))
                 .frame(width: 32, height: 30)

@@ -190,6 +190,12 @@
   color: #087f79;
 }
 
+#lexilens-web-lookup-bubble .lexilens-speak {
+  min-width: 58px;
+  background: #eef6ff;
+  color: #1d4f8f;
+}
+
 #lexilens-web-lookup-bubble .lexilens-save.is-saved {
   background: #087f79;
   color: #ffffff;

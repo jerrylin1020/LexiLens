@@ -105,6 +105,13 @@ final class LocalLookupHTTPServer {
             return unsaveResponse(for: text)
         }
 
+        if rawPath.hasPrefix("/speak") {
+            guard let text = queryText(from: components) else {
+                return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing text"))
+            }
+            return speakResponse(for: text)
+        }
+
         if rawPath.hasPrefix("/open") {
             guard let text = queryText(from: components) else {
                 return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing text"))
@@ -229,6 +236,13 @@ final class LocalLookupHTTPServer {
 
         _ = semaphore.wait(timeout: .now() + 3)
         return httpResponse(status: removed ? "200 OK" : "404 Not Found", body: SaveResponse(saved: !removed, query: text))
+    }
+
+    private func speakResponse(for text: String) -> Data {
+        Task { @MainActor in
+            store?.playPronunciation(for: text)
+        }
+        return httpResponse(status: "200 OK", body: SpeakResponse(spoken: true, query: text))
     }
 
     private func openResponse(for text: String) -> Data {
@@ -432,6 +446,11 @@ private struct HealthResponse: Encodable {
 
 private struct SaveResponse: Encodable {
     let saved: Bool
+    let query: String
+}
+
+private struct SpeakResponse: Encodable {
+    let spoken: Bool
     let query: String
 }
 
