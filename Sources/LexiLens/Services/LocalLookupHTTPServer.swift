@@ -68,11 +68,13 @@ final class LocalLookupHTTPServer {
         if rawPath.hasPrefix("/config") {
             let mode = UserDefaults.standard.string(forKey: LexiLensPreferences.webSelectionTriggerModeKey)
                 .flatMap(WebSelectionTriggerMode.init(rawValue:)) ?? .automatic
+            let explanationEnabled = UserDefaults.standard.object(forKey: LexiLensPreferences.contextExplanationEnabledKey) as? Bool ?? true
             let hotkey = ContextExplanationHotkey.normalize(
                 UserDefaults.standard.string(forKey: LexiLensPreferences.contextExplanationHotkeyKey)
             )
             return httpResponse(status: "200 OK", body: ConfigResponse(
                 webSelectionTriggerMode: mode.rawValue,
+                contextExplanationEnabled: explanationEnabled,
                 contextExplanationHotkey: hotkey
             ))
         }
@@ -414,6 +416,7 @@ private struct ErrorResponse: Encodable {
 
 private struct ConfigResponse: Encodable {
     let webSelectionTriggerMode: String
+    let contextExplanationEnabled: Bool
     let contextExplanationHotkey: String
 }
 

@@ -1,7 +1,8 @@
 (() => {
   const bubbleId = "lexilens-web-lookup-bubble";
-  const lexilensExtensionVersion = "0.1.12";
+  const lexilensExtensionVersion = "0.1.13";
   let cachedTriggerMode = "automatic";
+  let cachedContextExplanationEnabled = true;
   let cachedHotkey = "e";
   let lastConfigReadAt = 0;
   let pendingSelection = null;
@@ -88,12 +89,14 @@
       });
       const config = await response.json();
       cachedTriggerMode = config.webSelectionTriggerMode === "controlKey" ? "controlKey" : "automatic";
+      cachedContextExplanationEnabled = config.contextExplanationEnabled !== false;
       cachedHotkey = (typeof config.contextExplanationHotkey === "string" && config.contextExplanationHotkey.trim())
         ? config.contextExplanationHotkey.trim().toLowerCase()
         : "e";
       lastConfigReadAt = now;
     } catch {
       cachedTriggerMode = "automatic";
+      cachedContextExplanationEnabled = true;
       cachedHotkey = "e";
       lastConfigReadAt = now;
     }
@@ -345,6 +348,10 @@
       bubble.querySelector(".lexilens-source").textContent = result.sourceLabel || "LexiLens";
       updateBubbleSavedState(bubble, result.saved);
       detailButton.disabled = false;
+
+      if (!cachedContextExplanationEnabled) {
+        return;
+      }
 
       const sentence = surroundingSentence(text);
       const word = matchedQuery || text;

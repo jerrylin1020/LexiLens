@@ -69,6 +69,7 @@ enum WebSelectionTriggerMode: String, CaseIterable, Identifiable, Codable {
 
 enum LexiLensPreferences {
     static let webSelectionTriggerModeKey = "LexiLensWebSelectionTriggerMode"
+    static let contextExplanationEnabledKey = "LexiLensContextExplanationEnabled"
     static let selectedCLIProviderKey = "LexiLensSelectedCLIProvider"
     static let contextExplanationHotkeyKey = "LexiLensContextExplanationHotkey"
 }
@@ -92,7 +93,10 @@ final class LexiLensStore: ObservableObject {
     }
 
     @Published var explainSelectedContext: Bool {
-        didSet { persist() }
+        didSet {
+            persist()
+            defaults.set(explainSelectedContext, forKey: LexiLensPreferences.contextExplanationEnabledKey)
+        }
     }
 
     @Published var saveReadingHistory: Bool {
@@ -239,6 +243,7 @@ final class LexiLensStore: ObservableObject {
         }
 
         defaults.set(webSelectionTriggerMode.rawValue, forKey: LexiLensPreferences.webSelectionTriggerModeKey)
+        defaults.set(explainSelectedContext, forKey: LexiLensPreferences.contextExplanationEnabledKey)
         defaults.set(selectedCLIProvider?.rawValue, forKey: LexiLensPreferences.selectedCLIProviderKey)
         defaults.set(contextExplanationHotkey, forKey: LexiLensPreferences.contextExplanationHotkeyKey)
 
