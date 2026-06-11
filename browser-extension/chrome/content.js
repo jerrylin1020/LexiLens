@@ -1,6 +1,6 @@
 (() => {
   const bubbleId = "lexilens-web-lookup-bubble";
-  const lexilensExtensionVersion = "0.1.15";
+  const lexilensExtensionVersion = "0.1.16";
   let cachedTriggerMode = "automatic";
   let cachedContextExplanationEnabled = true;
   let cachedHotkey = "e";
@@ -464,6 +464,7 @@
         <div class="lexilens-loading">查詢中...</div>
       </div>
       <div class="lexilens-bubble-actions">
+        <button type="button" class="lexilens-speak-action">發音</button>
         <button type="button" class="lexilens-save">儲存</button>
         <button type="button" class="lexilens-primary">詳細資訊</button>
         <button type="button" class="lexilens-secondary">關閉</button>
@@ -473,6 +474,11 @@
 
     setBubbleQuery(bubble, query);
     bubble.querySelector(".lexilens-speak").addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      speakInLexiLens(bubble);
+    });
+    bubble.querySelector(".lexilens-speak-action").addEventListener("pointerdown", (event) => {
       event.preventDefault();
       event.stopPropagation();
       speakInLexiLens(bubble);

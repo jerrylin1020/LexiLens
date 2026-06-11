@@ -1,4 +1,4 @@
-const lexilensExtensionVersion = "0.1.15";
+const lexilensExtensionVersion = "0.1.16";
 
 function pingLexiLens() {
   fetch(`http://127.0.0.1:17625/extension-ping?version=${encodeURIComponent(lexilensExtensionVersion)}`, {

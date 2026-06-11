@@ -210,6 +210,11 @@
   line-height: 1;
 }
 
+#lexilens-web-lookup-bubble .lexilens-speak-action {
+  background: #eef6ff;
+  color: #1d4f8f;
+}
+
 #lexilens-web-lookup-bubble .lexilens-save.is-saved {
   background: #087f79;
   color: #ffffff;
