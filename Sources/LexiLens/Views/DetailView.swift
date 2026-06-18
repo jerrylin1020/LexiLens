@@ -19,12 +19,10 @@ struct DetailView: View {
                         trailingAction: (L10n.text(.clearHistory, store.language), store.clearHistory)
                     )
                 case .savedWords:
-                    LookupCollectionPageView(
+                    SavedWordsPageView(
                         title: L10n.text(.savedWordsTitle, store.language),
                         subtitle: L10n.text(.savedWordsSubtitle, store.language),
-                        entries: store.savedEntries,
-                        store: store,
-                        entryAction: .removeSaved
+                        store: store
                     )
                 case .sources:
                     SourcesPageView(store: store)

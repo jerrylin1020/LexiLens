@@ -10,7 +10,7 @@ struct InspectorView: View {
                 SegmentedControl(selectedTab: $selectedTab, language: store.language)
 
                 if selectedTab == "Session" {
-                    CurrentLookupPanel(entry: store.selectedLookup, language: store.language)
+                    CurrentLookupPanel(entry: store.selectedLookup, store: store)
                     InspectorLookupDeck(
                         title: L10n.text(.recentLookups, store.language),
                         entries: store.historyEntries,
@@ -42,18 +42,34 @@ struct InspectorView: View {
 
 struct CurrentLookupPanel: View {
     let entry: LookupEntry
-    let language: AppLanguage
+    @ObservedObject var store: LexiLensStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.text(.currentLookup, language))
+            Text(L10n.text(.currentLookup, store.language))
                 .font(.system(size: 13, weight: .bold))
                 .textCase(.uppercase)
                 .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
 
             VStack(alignment: .leading, spacing: 7) {
-                Text(entry.query)
-                    .font(.system(size: 16, weight: .bold))
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(entry.query)
+                        .font(.system(size: 16, weight: .bold))
+                        .lineLimit(2)
+                    Spacer()
+                    Button {
+                        store.playPronunciation(for: entry.query)
+                    } label: {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 24, height: 24)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(LexiLensTheme.teal)
+                    .background(LexiLensTheme.tealSoft)
+                    .clipShape(Circle())
+                    .help(L10n.text(.playPronunciation, store.language))
+                }
                 Text(entry.translation)
                     .font(.system(size: 13, weight: .semibold))
                 Text(entry.phonetic)

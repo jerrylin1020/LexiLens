@@ -46,6 +46,35 @@ struct ImportedDictionary: Identifiable, Codable, Equatable {
     let importedAt: Date
 }
 
+struct SavedWordMetadata: Codable, Equatable {
+    var tag: String
+    var savedAt: Date
+    var reviewState: SavedWordReviewState
+
+    static func fresh() -> SavedWordMetadata {
+        SavedWordMetadata(tag: "", savedAt: Date(), reviewState: .new)
+    }
+
+    init(tag: String, savedAt: Date, reviewState: SavedWordReviewState) {
+        self.tag = tag
+        self.savedAt = savedAt
+        self.reviewState = reviewState
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        tag = try container.decodeIfPresent(String.self, forKey: .tag) ?? ""
+        savedAt = try container.decodeIfPresent(Date.self, forKey: .savedAt) ?? Date()
+        reviewState = try container.decodeIfPresent(SavedWordReviewState.self, forKey: .reviewState) ?? .new
+    }
+}
+
+enum SavedWordReviewState: String, Codable, Equatable {
+    case new
+    case review
+    case familiar
+}
+
 enum WebSelectionTriggerMode: String, CaseIterable, Identifiable, Codable {
     case automatic
     case controlKey
@@ -85,6 +114,10 @@ final class LexiLensStore: ObservableObject {
     }
 
     @Published var savedLookupIDs: Set<String> {
+        didSet { persist() }
+    }
+
+    @Published private(set) var savedWordMetadata: [String: SavedWordMetadata] {
         didSet { persist() }
     }
 
@@ -184,7 +217,9 @@ final class LexiLensStore: ObservableObject {
     }
 
     var savedEntries: [LookupEntry] {
-        savedLookupIDs.compactMap { entriesByID[$0] }.sorted { $0.query < $1.query }
+        savedLookupIDs.compactMap { entriesByID[$0] }.sorted {
+            savedMetadata(for: $0.id).savedAt > savedMetadata(for: $1.id).savedAt
+        }
     }
 
     init(defaults: UserDefaults = .standard, lookupService: LookupService = IndexedLookupService()) {
@@ -199,6 +234,7 @@ final class LexiLensStore: ObservableObject {
             selectedLookupID = snapshot.selectedLookupID
             historyLookupIDs = snapshot.historyLookupIDs
             savedLookupIDs = Set(snapshot.savedLookupIDs)
+            savedWordMetadata = snapshot.savedWordMetadata
             useLocalDictionaryFirst = snapshot.useLocalDictionaryFirst
             explainSelectedContext = snapshot.explainSelectedContext
             saveReadingHistory = snapshot.saveReadingHistory
@@ -221,6 +257,7 @@ final class LexiLensStore: ObservableObject {
             selectedLookupID = SampleData.lookupEntries[0].id
             historyLookupIDs = SampleData.lookupEntries.map(\.id)
             savedLookupIDs = [SampleData.lookupEntries[0].id]
+            savedWordMetadata = [SampleData.lookupEntries[0].id: .fresh()]
             useLocalDictionaryFirst = true
             explainSelectedContext = true
             saveReadingHistory = true
@@ -251,6 +288,7 @@ final class LexiLensStore: ObservableObject {
             historyLookupIDs = [selectedLookupID]
         }
 
+        reconcileSavedMetadata()
         rehydratePersistedLookups()
     }
 
@@ -301,6 +339,7 @@ final class LexiLensStore: ObservableObject {
         case let .found(match):
             cache(match.entry)
             savedLookupIDs.insert(match.entry.id)
+            ensureSavedMetadata(for: match.entry.id)
             applyLookupMatch(match)
             return true
         case .notFound:
@@ -397,13 +436,16 @@ final class LexiLensStore: ObservableObject {
         guard entriesByID[id] != nil else { return }
         if savedLookupIDs.contains(id) {
             savedLookupIDs.remove(id)
+            savedWordMetadata.removeValue(forKey: id)
         } else {
             savedLookupIDs.insert(id)
+            ensureSavedMetadata(for: id)
         }
     }
 
     func removeSaved(_ id: String) {
         savedLookupIDs.remove(id)
+        savedWordMetadata.removeValue(forKey: id)
     }
 
     func removeSavedText(_ text: String) async -> Bool {
@@ -414,6 +456,7 @@ final class LexiLensStore: ObservableObject {
         case let .found(match):
             cache(match.entry)
             savedLookupIDs.remove(match.entry.id)
+            savedWordMetadata.removeValue(forKey: match.entry.id)
             return true
         case .notFound:
             return false
@@ -426,6 +469,71 @@ final class LexiLensStore: ObservableObject {
 
     func setImportStatus(_ message: String) {
         importStatus = message
+    }
+
+    func savedMetadata(for id: String) -> SavedWordMetadata {
+        savedWordMetadata[id] ?? .fresh()
+    }
+
+    func updateSavedTag(for id: String, tag: String) {
+        guard savedLookupIDs.contains(id) else { return }
+        var metadata = savedMetadata(for: id)
+        metadata.tag = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+        savedWordMetadata[id] = metadata
+    }
+
+    func updateSavedReviewState(for id: String, state: SavedWordReviewState) {
+        guard savedLookupIDs.contains(id) else { return }
+        var metadata = savedMetadata(for: id)
+        metadata.reviewState = state
+        savedWordMetadata[id] = metadata
+    }
+
+    func filteredSavedEntries(searchText: String, tag: String?) -> [LookupEntry] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let selectedTag = tag?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return savedEntries.filter { entry in
+            let metadata = savedMetadata(for: entry.id)
+            let matchesSearch = query.isEmpty
+                || entry.query.lowercased().contains(query)
+                || entry.translation.lowercased().contains(query)
+                || entry.definition.lowercased().contains(query)
+            let matchesTag = selectedTag?.isEmpty != false || metadata.tag == selectedTag
+            return matchesSearch && matchesTag
+        }
+    }
+
+    var savedWordTags: [String] {
+        savedLookupIDs
+            .compactMap { id in
+                let tag = savedMetadata(for: id).tag
+                return tag.isEmpty ? nil : tag
+            }
+            .uniqued()
+            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    func savedWordsCSVData() -> Data {
+        let header = ["word", "translation", "definition", "phonetic", "source", "tag", "review_state", "saved_at"]
+        let rows = savedEntries.map { entry in
+            let metadata = savedMetadata(for: entry.id)
+            return [
+                entry.query,
+                entry.translation,
+                entry.definition,
+                entry.phonetic,
+                entry.sourceLabel,
+                metadata.tag,
+                metadata.reviewState.rawValue,
+                Self.csvDateFormatter.string(from: metadata.savedAt)
+            ]
+        }
+        let text = ([header] + rows)
+            .map { $0.map(Self.csvEscape).joined(separator: ",") }
+            .joined(separator: "\n")
+            + "\n"
+        return Data(text.utf8)
     }
 
     func importDictionary(from url: URL) {
@@ -487,6 +595,7 @@ final class LexiLensStore: ObservableObject {
                 importedDictionaries = []
                 lookupService = IndexedLookupService(index: index, delay: .milliseconds(80))
                 savedLookupIDs = savedLookupIDs.filter(Self.isKnownLookup)
+                savedWordMetadata = savedWordMetadata.filter { Self.isKnownLookup($0.key) }
                 historyLookupIDs = historyLookupIDs.filter(Self.isKnownLookup)
                 if !Self.isKnownLookup(selectedLookupID) {
                     selectLookup(SampleData.lookupEntries[0].id, recordHistory: false)
@@ -549,6 +658,7 @@ final class LexiLensStore: ObservableObject {
             selectedLookupID: selectedLookupID,
             historyLookupIDs: historyLookupIDs,
             savedLookupIDs: Array(savedLookupIDs),
+            savedWordMetadata: savedWordMetadata,
             useLocalDictionaryFirst: useLocalDictionaryFirst,
             explainSelectedContext: explainSelectedContext,
             saveReadingHistory: saveReadingHistory,
@@ -571,6 +681,33 @@ final class LexiLensStore: ObservableObject {
 
     private static func isKnownLookup(_ id: String) -> Bool {
         SampleData.lookupEntries.contains { $0.id == id }
+    }
+
+    private func reconcileSavedMetadata() {
+        savedWordMetadata = savedWordMetadata.filter { savedLookupIDs.contains($0.key) }
+        for id in savedLookupIDs where savedWordMetadata[id] == nil {
+            savedWordMetadata[id] = .fresh()
+        }
+    }
+
+    private func ensureSavedMetadata(for id: String) {
+        if savedWordMetadata[id] == nil {
+            savedWordMetadata[id] = .fresh()
+        }
+    }
+
+    private static let csvDateFormatter: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter
+    }()
+
+    private static func csvEscape(_ value: String) -> String {
+        let normalized = value.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        if normalized.contains(",") || normalized.contains("\"") || normalized.contains("\n") {
+            return "\"\(normalized.replacingOccurrences(of: "\"", with: "\"\""))\""
+        }
+        return normalized
     }
 
     private func rememberImportedDictionary(fileName: String, entries: [LookupEntry]) {
@@ -606,6 +743,7 @@ private struct Snapshot: Codable {
     let selectedLookupID: String
     let historyLookupIDs: [String]
     let savedLookupIDs: [String]
+    let savedWordMetadata: [String: SavedWordMetadata]
     let useLocalDictionaryFirst: Bool
     let explainSelectedContext: Bool
     let saveReadingHistory: Bool
@@ -625,6 +763,7 @@ private struct Snapshot: Codable {
         case selectedLookupID
         case historyLookupIDs
         case savedLookupIDs
+        case savedWordMetadata
         case useLocalDictionaryFirst
         case explainSelectedContext
         case saveReadingHistory
@@ -645,6 +784,7 @@ private struct Snapshot: Codable {
         selectedLookupID: String,
         historyLookupIDs: [String],
         savedLookupIDs: [String],
+        savedWordMetadata: [String: SavedWordMetadata],
         useLocalDictionaryFirst: Bool,
         explainSelectedContext: Bool,
         saveReadingHistory: Bool,
@@ -663,6 +803,7 @@ private struct Snapshot: Codable {
         self.selectedLookupID = selectedLookupID
         self.historyLookupIDs = historyLookupIDs
         self.savedLookupIDs = savedLookupIDs
+        self.savedWordMetadata = savedWordMetadata
         self.useLocalDictionaryFirst = useLocalDictionaryFirst
         self.explainSelectedContext = explainSelectedContext
         self.saveReadingHistory = saveReadingHistory
@@ -684,6 +825,7 @@ private struct Snapshot: Codable {
         selectedLookupID = try container.decode(String.self, forKey: .selectedLookupID)
         historyLookupIDs = try container.decode([String].self, forKey: .historyLookupIDs)
         savedLookupIDs = try container.decode([String].self, forKey: .savedLookupIDs)
+        savedWordMetadata = try container.decodeIfPresent([String: SavedWordMetadata].self, forKey: .savedWordMetadata) ?? [:]
         useLocalDictionaryFirst = try container.decode(Bool.self, forKey: .useLocalDictionaryFirst)
         explainSelectedContext = try container.decode(Bool.self, forKey: .explainSelectedContext)
         saveReadingHistory = try container.decode(Bool.self, forKey: .saveReadingHistory)

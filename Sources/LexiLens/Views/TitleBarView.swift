@@ -63,11 +63,6 @@ struct TitleBarView: View {
             .frame(maxWidth: .infinity)
 
             HStack(spacing: 8) {
-                ToolbarIconButton(
-                    systemImage: "speaker.wave.2.fill",
-                    accessibilityLabel: L10n.text(.playPronunciation, store.language),
-                    action: { store.playPronunciation() }
-                )
                 ToolbarIconButton(systemImage: "square.and.arrow.up", accessibilityLabel: L10n.text(.share, store.language))
             }
         }

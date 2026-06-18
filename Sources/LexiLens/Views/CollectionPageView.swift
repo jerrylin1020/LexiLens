@@ -85,6 +85,426 @@ struct LookupCollectionPageView: View {
     }
 }
 
+struct SavedWordsPageView: View {
+    let title: String
+    let subtitle: String
+    @ObservedObject var store: LexiLensStore
+
+    @State private var searchText = ""
+    @State private var selectedTag = ""
+    @State private var exportMessage: String?
+    @State private var isReviewing = false
+    @State private var reviewIndex = 0
+    @State private var isAnswerVisible = false
+
+    private var filteredEntries: [LookupEntry] {
+        store.filteredSavedEntries(searchText: searchText, tag: selectedTag.isEmpty ? nil : selectedTag)
+    }
+
+    private var reviewEntries: [LookupEntry] {
+        store.savedEntries.sorted {
+            reviewPriority(for: $0) < reviewPriority(for: $1)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(title)
+                        .font(.system(size: 34, weight: .bold))
+                    Text(subtitle)
+                        .font(.system(size: 15))
+                        .foregroundStyle(LexiLensTheme.muted)
+                }
+                Spacer()
+                Button {
+                    startReview()
+                } label: {
+                    Label(store.language == .traditionalChinese ? "開始複習" : "Review", systemImage: "rectangle.stack")
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .buttonStyle(.bordered)
+                .disabled(store.savedEntries.isEmpty)
+                Button {
+                    exportSavedWords()
+                } label: {
+                    Label(store.language == .traditionalChinese ? "匯出 CSV" : "Export CSV", systemImage: "square.and.arrow.up")
+                        .font(.system(size: 13, weight: .semibold))
+                }
+                .buttonStyle(.bordered)
+                .disabled(store.savedEntries.isEmpty)
+            }
+            .padding(.bottom, 4)
+
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(LexiLensTheme.muted)
+                    TextField(
+                        "",
+                        text: $searchText,
+                        prompt: Text(store.language == .traditionalChinese ? "搜尋已存單字" : "Search saved words")
+                            .foregroundColor(LexiLensTheme.muted)
+                    )
+                        .textFieldStyle(.plain)
+                        .foregroundStyle(LexiLensTheme.ink)
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 36)
+                .background(LexiLensTheme.panel)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(LexiLensTheme.line))
+
+                Picker("", selection: $selectedTag) {
+                    Text(store.language == .traditionalChinese ? "全部標籤" : "All Tags").tag("")
+                    ForEach(store.savedWordTags, id: \.self) { tag in
+                        Text(tag).tag(tag)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 150)
+            }
+
+            if let exportMessage {
+                Text(exportMessage)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(LexiLensTheme.teal)
+            }
+
+            if isReviewing, !reviewEntries.isEmpty {
+                SavedWordsReviewPanel(
+                    entry: reviewEntries[min(reviewIndex, reviewEntries.count - 1)],
+                    index: min(reviewIndex, reviewEntries.count - 1),
+                    count: reviewEntries.count,
+                    isAnswerVisible: $isAnswerVisible,
+                    store: store,
+                    onPrevious: previousReviewCard,
+                    onNext: nextReviewCard,
+                    onClose: {
+                        isReviewing = false
+                        isAnswerVisible = false
+                    }
+                )
+            }
+
+            if store.savedEntries.isEmpty {
+                EmptyCollectionState(title: L10n.text(.noSavedWords, store.language), subtitle: L10n.text(.saveLookupHint, store.language))
+            } else if filteredEntries.isEmpty {
+                EmptyCollectionState(
+                    title: store.language == .traditionalChinese ? "找不到符合的單字" : "No matching saved words",
+                    subtitle: store.language == .traditionalChinese ? "調整搜尋或標籤篩選。" : "Adjust the search text or tag filter."
+                )
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 270), spacing: 12)], spacing: 12) {
+                    ForEach(filteredEntries) { entry in
+                        SavedWordCard(entry: entry, store: store)
+                    }
+                }
+            }
+        }
+    }
+
+    private func exportSavedWords() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.commaSeparatedText]
+        panel.nameFieldStringValue = "LexiLens Saved Words.csv"
+        panel.canCreateDirectories = true
+
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        do {
+            try store.savedWordsCSVData().write(to: url, options: .atomic)
+            exportMessage = store.language == .traditionalChinese ? "已匯出到 \(url.lastPathComponent)" : "Exported to \(url.lastPathComponent)"
+        } catch {
+            exportMessage = store.language == .traditionalChinese ? "匯出失敗：\(error.localizedDescription)" : "Export failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func startReview() {
+        reviewIndex = 0
+        isAnswerVisible = false
+        isReviewing = true
+    }
+
+    private func previousReviewCard() {
+        reviewIndex = max(reviewIndex - 1, 0)
+        isAnswerVisible = false
+    }
+
+    private func nextReviewCard() {
+        reviewIndex = min(reviewIndex + 1, max(reviewEntries.count - 1, 0))
+        isAnswerVisible = false
+    }
+
+    private func reviewPriority(for entry: LookupEntry) -> Int {
+        switch store.savedMetadata(for: entry.id).reviewState {
+        case .review: 0
+        case .new: 1
+        case .familiar: 2
+        }
+    }
+}
+
+struct SavedWordsReviewPanel: View {
+    let entry: LookupEntry
+    let index: Int
+    let count: Int
+    @Binding var isAnswerVisible: Bool
+    @ObservedObject var store: LexiLensStore
+    let onPrevious: () -> Void
+    let onNext: () -> Void
+    let onClose: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label(store.language == .traditionalChinese ? "複習模式" : "Review Mode", systemImage: "rectangle.stack")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(LexiLensTheme.teal)
+                Spacer()
+                Text("\(index + 1) / \(count)")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(LexiLensTheme.muted)
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .frame(width: 26, height: 26)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(LexiLensTheme.muted)
+            }
+
+            Text(entry.query)
+                .font(.system(size: 28, weight: .bold))
+
+            if isAnswerVisible {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(entry.translation)
+                        .font(.system(size: 18, weight: .bold))
+                    Text(entry.definition)
+                        .font(.system(size: 13))
+                        .lineSpacing(4)
+                        .foregroundStyle(LexiLensTheme.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(store.language == .traditionalChinese ? "先回想意思，再顯示答案。" : "Recall the meaning, then reveal the answer.")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LexiLensTheme.muted)
+            }
+
+            HStack(spacing: 8) {
+                Button(store.language == .traditionalChinese ? "上一張" : "Previous", action: onPrevious)
+                    .disabled(index == 0)
+                Button(isAnswerVisible ? (store.language == .traditionalChinese ? "隱藏答案" : "Hide Answer") : (store.language == .traditionalChinese ? "顯示答案" : "Reveal Answer")) {
+                    isAnswerVisible.toggle()
+                }
+                .buttonStyle(.borderedProminent)
+                Button(store.language == .traditionalChinese ? "下一張" : "Next", action: onNext)
+                    .disabled(index >= count - 1)
+                Spacer()
+                Button(store.language == .traditionalChinese ? "要複習" : "Review") {
+                    store.updateSavedReviewState(for: entry.id, state: .review)
+                    onNext()
+                }
+                Button(store.language == .traditionalChinese ? "已熟悉" : "Familiar") {
+                    store.updateSavedReviewState(for: entry.id, state: .familiar)
+                    onNext()
+                }
+            }
+            .font(.system(size: 12, weight: .semibold))
+        }
+        .padding(16)
+        .background(LexiLensTheme.amberSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(LexiLensTheme.amber.opacity(0.35))
+        )
+    }
+}
+
+struct SavedWordCard: View {
+    let entry: LookupEntry
+    @ObservedObject var store: LexiLensStore
+
+    private var tagBinding: Binding<String> {
+        Binding(
+            get: { store.savedMetadata(for: entry.id).tag },
+            set: { store.updateSavedTag(for: entry.id, tag: $0) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                store.selectLookup(entry.id)
+            } label: {
+                LookupSummaryCard(
+                    entry: entry,
+                    isSelected: store.selectedLookupID == entry.id,
+                    pronunciationAction: {
+                        store.playPronunciation(for: entry.query)
+                    },
+                    language: store.language
+                )
+            }
+            .buttonStyle(.plain)
+
+            HStack(spacing: 8) {
+                ReviewStatePill(state: store.savedMetadata(for: entry.id).reviewState, language: store.language)
+                HStack(spacing: 6) {
+                    Image(systemName: "tag")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.teal)
+                    HighContrastTextField(
+                        text: tagBinding,
+                        placeholder: store.language == .traditionalChinese ? "加入標籤" : "Add tag"
+                    )
+                    .font(.system(size: 12, weight: .semibold))
+                }
+                .padding(.horizontal, 10)
+                .frame(height: 32)
+                .background(LexiLensTheme.panel)
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .stroke(LexiLensTheme.line)
+                )
+
+                Button {
+                    store.removeSaved(entry.id)
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 12, weight: .bold))
+                        .frame(width: 32, height: 32)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(LexiLensTheme.muted)
+                .background(LexiLensTheme.panelSoft)
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .help(store.language == .traditionalChinese ? "從已存單字刪除" : "Remove from saved words")
+            }
+        }
+    }
+}
+
+struct HighContrastTextField: NSViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+
+    func makeNSView(context: Context) -> NSView {
+        let container = NSView()
+        let textView = NSTextView()
+        let placeholderLabel = NSTextField(labelWithString: placeholder)
+
+        context.coordinator.textView = textView
+        context.coordinator.placeholderLabel = placeholderLabel
+
+        textView.delegate = context.coordinator
+        textView.isRichText = false
+        textView.importsGraphics = false
+        textView.drawsBackground = false
+        textView.isHorizontallyResizable = false
+        textView.isVerticallyResizable = false
+        textView.textContainerInset = .zero
+        textView.textContainer?.lineFragmentPadding = 0
+        textView.font = .systemFont(ofSize: 12, weight: .semibold)
+        textView.textColor = Self.inkColor
+        textView.insertionPointColor = Self.tealColor
+        textView.selectedTextAttributes = [
+            .backgroundColor: NSColor.systemBlue,
+            .foregroundColor: NSColor.white
+        ]
+
+        placeholderLabel.font = .systemFont(ofSize: 12, weight: .semibold)
+        placeholderLabel.textColor = Self.mutedColor
+
+        textView.translatesAutoresizingMaskIntoConstraints = false
+        placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(placeholderLabel)
+        container.addSubview(textView)
+
+        NSLayoutConstraint.activate([
+            placeholderLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            placeholderLabel.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            textView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            textView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            textView.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            textView.heightAnchor.constraint(equalToConstant: 18)
+        ])
+
+        return container
+    }
+
+    func updateNSView(_ container: NSView, context: Context) {
+        if context.coordinator.textView?.string != text {
+            context.coordinator.textView?.string = text
+        }
+        context.coordinator.placeholderLabel?.stringValue = placeholder
+        context.coordinator.placeholderLabel?.isHidden = !text.isEmpty
+    }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(text: $text)
+    }
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        @Binding var text: String
+        weak var textView: NSTextView?
+        weak var placeholderLabel: NSTextField?
+
+        init(text: Binding<String>) {
+            _text = text
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard let textView = notification.object as? NSTextView else { return }
+            text = textView.string
+            placeholderLabel?.isHidden = !textView.string.isEmpty
+        }
+    }
+
+    private static let inkColor = NSColor(red: 0.09, green: 0.125, blue: 0.114, alpha: 1)
+    private static let mutedColor = NSColor(red: 0.408, green: 0.451, blue: 0.435, alpha: 1)
+    private static let tealColor = NSColor(red: 0.043, green: 0.478, blue: 0.459, alpha: 1)
+}
+
+struct ReviewStatePill: View {
+    let state: SavedWordReviewState
+    let language: AppLanguage
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 9)
+            .frame(height: 32)
+            .background(color.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+    }
+
+    private var title: String {
+        switch (state, language) {
+        case (.new, .traditionalChinese): "新"
+        case (.review, .traditionalChinese): "複習"
+        case (.familiar, .traditionalChinese): "熟悉"
+        case (.new, .english): "New"
+        case (.review, .english): "Review"
+        case (.familiar, .english): "Familiar"
+        }
+    }
+
+    private var color: Color {
+        switch state {
+        case .new: LexiLensTheme.muted
+        case .review: LexiLensTheme.amber
+        case .familiar: LexiLensTheme.teal
+        }
+    }
+}
+
 struct LookupSummaryCard: View {
     enum Action {
         case none
@@ -95,6 +515,8 @@ struct LookupSummaryCard: View {
     let isSelected: Bool
     var action: Action = .none
     var actionHandler: () -> Void = {}
+    var pronunciationAction: (() -> Void)?
+    var language: AppLanguage = .english
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -103,6 +525,18 @@ struct LookupSummaryCard: View {
                     .font(.system(size: 15, weight: .bold))
                     .lineLimit(1)
                 Spacer()
+                if let pronunciationAction {
+                    Button(action: pronunciationAction) {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 26, height: 26)
+                            .foregroundStyle(LexiLensTheme.teal)
+                            .background(LexiLensTheme.tealSoft)
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(L10n.text(.playPronunciation, language))
+                }
                 Text(entry.sourceLabel)
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(LexiLensTheme.teal)
@@ -144,6 +578,13 @@ struct LookupSummaryCard: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(isSelected ? Color(red: 0.725, green: 0.871, blue: 0.855) : LexiLensTheme.line)
         )
+    }
+}
+
+extension Sequence where Element: Hashable {
+    func uniqued() -> [Element] {
+        var seen = Set<Element>()
+        return filter { seen.insert($0).inserted }
     }
 }
 
