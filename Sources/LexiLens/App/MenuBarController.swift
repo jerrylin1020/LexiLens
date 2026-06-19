@@ -186,18 +186,16 @@ final class MenuBarController: NSObject, ObservableObject {
         )
 
         if let selectedText = selectedTextFromActiveBrowser(), !selectedText.isEmpty {
-            store?.menuBarMessage = nil
-            store?.menuBarQuery = selectedText
-            store?.performLookup(selectedText)
-            showPopover()
+            if let store = store {
+                HoverPanelController.shared.show(word: selectedText, at: NSEvent.mouseLocation, store: store)
+            }
             return
         }
 
         if let selectedText = selectedTextFromAccessibility(), !selectedText.isEmpty {
-            store?.menuBarMessage = nil
-            store?.menuBarQuery = selectedText
-            store?.performLookup(selectedText)
-            showPopover()
+            if let store = store {
+                HoverPanelController.shared.show(word: selectedText, at: NSEvent.mouseLocation, store: store)
+            }
             return
         }
 
@@ -205,14 +203,13 @@ final class MenuBarController: NSObject, ObservableObject {
             self.copySelectedText(from: sourceApplication) { [weak self] selectedText in
                 Task { @MainActor in
                     guard let self else { return }
+                    guard let store = self.store else { return }
                     if let selectedText, !selectedText.isEmpty {
-                        self.store?.menuBarMessage = nil
-                        self.store?.menuBarQuery = selectedText
-                        self.store?.performLookup(selectedText)
+                        HoverPanelController.shared.show(word: selectedText, at: NSEvent.mouseLocation, store: store)
                     } else {
-                        self.store?.menuBarMessage = self.selectedTextFailureMessage()
+                        store.menuBarMessage = self.selectedTextFailureMessage()
+                        self.showPopover()
                     }
-                    self.showPopover()
                 }
             }
         }
