@@ -217,20 +217,49 @@ final class MenuBarController: NSObject, ObservableObject {
 
     private func selectedTextFromActiveBrowser() -> String? {
         guard let frontmostApp = NSWorkspace.shared.frontmostApplication else { return nil }
-        if frontmostApp.bundleIdentifier == "com.google.Chrome" || frontmostApp.localizedName == "Google Chrome" {
+        let bundleID = frontmostApp.bundleIdentifier ?? ""
+        let appName = frontmostApp.localizedName ?? ""
+
+        let chromeLikeBundleIDs = [
+            "com.google.Chrome",
+            "org.chromium.Chromium",
+            "com.brave.Browser",
+            "com.microsoft.Edge",
+            "com.vivaldi.Vivaldi",
+            "com.operasoftware.Opera",
+            "company.thebrowser.Browser"
+        ]
+
+        let chromeLikeNames = [
+            "Google Chrome",
+            "Chromium",
+            "Brave Browser",
+            "Microsoft Edge",
+            "Vivaldi",
+            "Opera",
+            "Arc"
+        ]
+
+        let isChromeLike = chromeLikeBundleIDs.contains(bundleID) ||
+                           chromeLikeNames.contains(appName) ||
+                           appName.contains("Chrome") ||
+                           appName.contains("Chromium")
+
+        if isChromeLike {
+            let appTarget = !bundleID.isEmpty ? "id \"\(bundleID)\"" : "\"\(appName.replacingOccurrences(of: "\"", with: "\\\""))\""
             let result = selectedTextFromBrowserScript(
                 """
-                tell application "Google Chrome"
+                tell application \(appTarget)
                     if not (exists front window) then return ""
                     tell active tab of front window to execute javascript "window.getSelection().toString()"
                 end tell
                 """
             )
-            selectionDebugMessages.append("chromeJS=\(result == nil ? "empty/blocked" : "ok")")
+            selectionDebugMessages.append("chromiumJS=\(result == nil ? "empty/blocked" : "ok")")
             return result
         }
 
-        if frontmostApp.bundleIdentifier == "com.apple.Safari" || frontmostApp.localizedName == "Safari" {
+        if bundleID == "com.apple.Safari" || appName == "Safari" {
             let result = selectedTextFromBrowserScript(
                 """
                 tell application "Safari"
@@ -425,18 +454,29 @@ final class MenuBarController: NSObject, ObservableObject {
     }
 
     private func selectedTextFailureMessage() -> String {
-        if selectionDebugMessages.contains("SystemEventsAutomationDenied") {
-            return "無法讀取選取文字：請到「系統設定 → 隱私權與安全性 → 自動化」允許 LexiLens 控制 System Events 和 Google Chrome。"
-        }
-
-        if selectionDebugMessages.contains("chromeJS=empty/blocked") {
-            return "無法讀取 Chrome 選取文字：請在 Chrome 開啟「檢視 → 開發人員 → 允許來自 Apple Events 的 JavaScript」，再重新選字查詢。"
-        }
-
         let debug = selectionDebugMessages
             .filter { !$0.hasPrefix("frontmost=") }
             .joined(separator: " / ")
-        return "無法讀取選取文字。請確認 Accessibility/Automation 權限已允許，或先按 ⌘C 再開啟查詢。\(debug.isEmpty ? "" : " \(debug)")"
+
+        if selectionDebugMessages.contains("SystemEventsAutomationDenied") {
+            return "無法讀取選取文字：請到「系統設定 → 隱私權與安全性 → 自動化」中勾選允許 LexiLens 控制 System Events。"
+        }
+
+        if selectionDebugMessages.contains("chromiumJS=empty/blocked") {
+            let frontmostApp = NSWorkspace.shared.frontmostApplication
+            let appName = frontmostApp?.localizedName ?? "瀏覽器"
+            return "無法讀取 \(appName) 的選取文字：請在該瀏覽器選單列中開啟「檢視 (View) → 開發人員 (Developer) → 允許來自 Apple 事件的 JavaScript (Allow JavaScript from Apple Events)」，然後重新選字查詢。"
+        }
+
+        if selectionDebugMessages.contains("safariJS=empty/blocked") {
+            return "無法讀取 Safari 的選取文字：請在 Safari 選單列中開啟「開發 (Developer) → 允許來自 Apple 事件的 JavaScript」。\n（若無「開發」選單，請至「Safari 設定 → 進階」勾選「在選單列中顯示網頁開發人員功能」）"
+        }
+
+        if debug.contains("AXSelectedText=-25204") {
+            return "輔助功能權限可能失效：請至「系統設定 → 隱私權與安全性 → 輔助功能」，將 LexiLens 關閉再重新開啟以重設權限。"
+        }
+
+        return "無法讀取選取文字。請確認 Accessibility/Automation 權限已允許，或先按 ⌘C 再開啟查詢。\(debug.isEmpty ? "" : " (偵錯資訊: \(debug))")"
     }
 
     private static func focusMainWindow() {

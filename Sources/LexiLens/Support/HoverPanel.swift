@@ -44,7 +44,7 @@ final class HoverPanel: NSPanel {
         self.isOpaque = false
         self.backgroundColor = .clear
         self.hasShadow = true
-        self.level = .floating
+        self.level = .statusBar
         self.collectionBehavior = [.canJoinAllSpaces, .ignoresCycle]
         self.hidesOnDeactivate = false
     }
