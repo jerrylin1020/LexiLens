@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 
 struct HoverLookupView: View {
     @ObservedObject var store: LexiLensStore
@@ -170,7 +171,25 @@ struct HoverLookupView: View {
                 }
                 .buttonStyle(.bordered)
             }
+            
+            // Details Button (Open main window)
+            Button {
+                openMainWindow()
+            } label: {
+                Text(store.language == .traditionalChinese ? "詳細資訊" : "Details")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(!hasResult)
         }
+    }
+    
+    private func openMainWindow() {
+        onClose()
+        if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
+            window.makeKeyAndOrderFront(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
     }
     
     private var hasResult: Bool {
