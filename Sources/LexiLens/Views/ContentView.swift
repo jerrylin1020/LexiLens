@@ -40,5 +40,8 @@ struct ContentView: View {
         }
         .background(LexiLensTheme.window)
         .foregroundStyle(LexiLensTheme.ink)
+        .onReceive(NotificationCenter.default.publisher(for: .lexiLensShouldShowQuickLookup)) { _ in
+            selectedNavigation = NavigationItem.quickLookup.rawValue
+        }
     }
 }

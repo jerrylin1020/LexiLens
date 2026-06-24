@@ -186,6 +186,7 @@ struct HoverLookupView: View {
     
     private func openMainWindow() {
         onClose()
+        NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
         if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
             window.makeKeyAndOrderFront(nil)
         }

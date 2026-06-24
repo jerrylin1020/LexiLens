@@ -5,6 +5,7 @@ import SwiftUI
 
 extension Notification.Name {
     static let lexiLensShouldCloseMenuBarPopover = Notification.Name("LexiLensShouldCloseMenuBarPopover")
+    static let lexiLensShouldShowQuickLookup = Notification.Name("LexiLensShouldShowQuickLookup")
 }
 
 @MainActor
@@ -480,6 +481,7 @@ final class MenuBarController: NSObject, ObservableObject {
     }
 
     private static func focusMainWindow() {
+        NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
         if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
             window.makeKeyAndOrderFront(nil)
         }

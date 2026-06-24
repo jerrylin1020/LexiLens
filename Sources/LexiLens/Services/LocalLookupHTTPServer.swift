@@ -325,6 +325,7 @@ final class LocalLookupHTTPServer {
 
     @MainActor
     private static func focusMainWindow() {
+        NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
         let mainWindow = NSApp.windows.first { window in
             window.title == "LexiLens" || String(describing: type(of: window)).contains("SwiftUI")
         }
