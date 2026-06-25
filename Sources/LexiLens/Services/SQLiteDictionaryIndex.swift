@@ -6,11 +6,12 @@ final class SQLiteDictionaryIndex: DictionaryIndex {
     private let databaseLock = NSRecursiveLock()
     private var database: OpaquePointer?
 
-    init(databaseURL: URL? = nil, seedEntries: [LookupEntry] = SampleData.lookupEntries) throws {
+    init(databaseURL: URL? = nil, seedEntries: [LookupEntry]? = nil) throws {
         self.databaseURL = try databaseURL ?? Self.defaultDatabaseURL()
         try open()
         try applySchema()
-        try seedIfNeeded(seedEntries)
+        let actualSeedEntries = seedEntries ?? Self.loadCuratedDictionary() ?? SampleData.lookupEntries
+        try seedIfNeeded(actualSeedEntries)
     }
 
     deinit {
@@ -103,13 +104,14 @@ final class SQLiteDictionaryIndex: DictionaryIndex {
         }
     }
 
-    func resetToSeedEntries(_ entries: [LookupEntry] = SampleData.lookupEntries) throws {
+    func resetToSeedEntries(_ entries: [LookupEntry]? = nil) throws {
+        let actualEntries = entries ?? Self.loadCuratedDictionary() ?? SampleData.lookupEntries
         try withDatabaseLock {
             try execute("BEGIN TRANSACTION;")
             do {
                 try dropFTSTriggers()
                 try deleteAllEntries()
-                for entry in entries {
+                for entry in actualEntries {
                     try upsert(entry)
                 }
                 try rebuildFTSIndex()
@@ -119,6 +121,23 @@ final class SQLiteDictionaryIndex: DictionaryIndex {
                 try? execute("ROLLBACK;")
                 throw error
             }
+        }
+    }
+
+    private static func loadCuratedDictionary() -> [LookupEntry]? {
+        guard let jsonURL = Bundle.module.url(
+            forResource: "curated_dictionary",
+            withExtension: "json",
+            subdirectory: "Resources/Dictionary"
+        ) else {
+            return nil
+        }
+        do {
+            let importer = DictionaryImporter()
+            return try importer.entries(from: jsonURL)
+        } catch {
+            NSLog("Failed to load curated dictionary: \(error.localizedDescription)")
+            return nil
         }
     }
 

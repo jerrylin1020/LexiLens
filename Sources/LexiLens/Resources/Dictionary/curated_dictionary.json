@@ -1,0 +1,3992 @@
+[
+    {
+        "id": "builtin-compound-interest",
+        "query": "compound interest",
+        "phonetic": "/ˌkɑːm.paʊnd ˈɪn.trəst/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "複利；利滾利",
+        "englishDefinition": "Interest calculated on both the original amount of money and the interest already earned.",
+        "contextMeaning": "這裡指投資回報反覆加入本金以擴大下一期收益基礎。在財經文章中，通常強調長期持有資產時的指數型增長效益。",
+        "examples": [
+            {
+                "english": "Compound interest rewards investors who stay invested for decades.",
+                "traditionalChinese": "複利會回報那些長期留在市場中的投資者。"
+            },
+            {
+                "english": "Small returns can become meaningful when compound interest has enough time.",
+                "traditionalChinese": "只要時間夠長，小幅報酬也能透過複利變得可觀。"
+            }
+        ]
+    },
+    {
+        "id": "builtin-moat",
+        "query": "moat",
+        "phonetic": "/moʊt/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "護城河；企業競爭優勢",
+        "englishDefinition": "A durable competitive advantage that protects a company from competitors.",
+        "contextMeaning": "在商業和投資領域，通常指品牌效應、專利、網絡效應或高轉換成本，能阻擋競爭對手瓜分利潤。",
+        "examples": [
+            {
+                "english": "A strong brand can become a formidable economic moat.",
+                "traditionalChinese": "強大的品牌可以成為經濟上強大的競爭護城河。"
+            },
+            {
+                "english": "Investors search for businesses with a widening moat.",
+                "traditionalChinese": "投資者會尋找競爭優勢不斷擴大的企業。"
+            }
+        ]
+    },
+    {
+        "id": "builtin-runway",
+        "query": "runway",
+        "phonetic": "/ˈrʌn.weɪ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "資金跑道",
+        "englishDefinition": "The amount of time a company can keep operating before running out of money.",
+        "contextMeaning": "特指新創公司在不增加額外融資或收入的情況下，現存現金能支撐營運的月數。",
+        "examples": [
+            {
+                "english": "The startup has eighteen months of runway remaining.",
+                "traditionalChinese": "這間新創公司還剩下十八個月的資金跑道。"
+            },
+            {
+                "english": "Lowering monthly expenses is the easiest way to extend runway.",
+                "traditionalChinese": "降低每月支出是延長資金跑道最簡單的方法。"
+            }
+        ]
+    },
+    {
+        "id": "builtin-arbitrage",
+        "query": "arbitrage",
+        "phonetic": "/ˈɑːr.bə.trɑːʒ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "套利",
+        "englishDefinition": "The simultaneous purchase and sale of an asset to profit from an imbalance in the price.",
+        "contextMeaning": "指在不同市場中，利用同一種資產的價差進行買低賣高，從而賺取無風險利潤的行為。",
+        "examples": [
+            {
+                "english": "The firm specializes in risk arbitrage and algorithmic trading.",
+                "traditionalChinese": "該公司專攻風險套利與演算法交易。"
+            },
+            {
+                "english": "Understanding the arbitrage is helpful in professional contexts.",
+                "traditionalChinese": "理解套利在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-leverage",
+        "query": "leverage",
+        "phonetic": "/ˈlev.ər.ɪdʒ/",
+        "partOfSpeech": "noun / verb",
+        "traditionalChinese": "槓桿；利用",
+        "englishDefinition": "Using borrowed money to increase return on investment, or utilizing resources to gain an advantage.",
+        "contextMeaning": "財務上指借入資金以放大投資報酬；商業與技術上指利用既有優勢或技術來達成更大的效果。",
+        "examples": [
+            {
+                "english": "The buyout was funded using high financial leverage.",
+                "traditionalChinese": "這次收購是利用高度的財務槓桿來融資的。"
+            },
+            {
+                "english": "Understanding the leverage is helpful in professional contexts.",
+                "traditionalChinese": "理解槓桿；利用在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-liquidity",
+        "query": "liquidity",
+        "phonetic": "/lɪˈkwɪd.ə.t̬i/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "流動性；變現能力",
+        "englishDefinition": "The availability of liquid assets to a market or company; ease of conversion to cash.",
+        "contextMeaning": "指資產在不影響價格的情況下，快速買進或賣出的容易程度。流動性高的資產（如現金）很容易變現。",
+        "examples": [
+            {
+                "english": "During a panic, investors value liquidity above all else.",
+                "traditionalChinese": "在恐慌期間，投資者最重視資產的流動性。"
+            },
+            {
+                "english": "Understanding the liquidity is helpful in professional contexts.",
+                "traditionalChinese": "理解流動性；變現能力在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-volatility",
+        "query": "volatility",
+        "phonetic": "/ˌvɑː.ləˈtɪl.ə.t̬i/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "波動率",
+        "englishDefinition": "Liability to change rapidly and unpredictably, especially for the worse; dispersion of returns.",
+        "contextMeaning": "金融上指股票、貨幣或市場價格上下劇烈起伏的程度；也可以用來形容某個情況極度不穩定。",
+        "examples": [
+            {
+                "english": "High volatility in the market scares away retail investors.",
+                "traditionalChinese": "市場的高波動率嚇跑了散戶投資者。"
+            },
+            {
+                "english": "Understanding the volatility is helpful in professional contexts.",
+                "traditionalChinese": "理解波動率在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-amortization",
+        "query": "amortization",
+        "phonetic": "/ˌæm.ɚ.t̬əˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "攤銷；分期償還",
+        "englishDefinition": "The process of gradually writing off the initial cost of an asset, or paying off a debt over time.",
+        "contextMeaning": "會計上指無形資產（如專利、商標）的價值隨時間分攤計入費用；也指貸款按期分攤本息償還。",
+        "examples": [
+            {
+                "english": "Amortization is used for intangible assets, while depreciation is for physical ones.",
+                "traditionalChinese": "攤銷適用於無形資產，而折舊適用於有形資產。"
+            },
+            {
+                "english": "Understanding the amortization is helpful in professional contexts.",
+                "traditionalChinese": "理解攤銷；分期償還在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-depreciation",
+        "query": "depreciation",
+        "phonetic": "/dɪˌpriː.ʃiˈeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "折舊；貶值",
+        "englishDefinition": "A reduction in the value of an asset over time, particularly due to wear and tear.",
+        "contextMeaning": "會計上將有形資產的購置成本在其使用壽命內逐年分攤計入費用；也泛指貨幣或資產的貶值。",
+        "examples": [
+            {
+                "english": "The depreciation of the machinery is calculated annually.",
+                "traditionalChinese": "機器設備的折舊每年進行計算。"
+            },
+            {
+                "english": "Understanding the depreciation is helpful in professional contexts.",
+                "traditionalChinese": "理解折舊；貶值在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-dividend",
+        "query": "dividend",
+        "phonetic": "/ˈdɪv.ə.dend/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "股利；紅利",
+        "englishDefinition": "A sum of money paid regularly by a company to its shareholders out of its profits.",
+        "contextMeaning": "企業將盈餘利潤分配給股東的現金額或股票額。高成熟度的企業通常會定期發放股利。",
+        "examples": [
+            {
+                "english": "The company announced a quarterly dividend of fifty cents per share.",
+                "traditionalChinese": "該公司宣布發放每股五十美分的季度股利。"
+            },
+            {
+                "english": "Understanding the dividend is helpful in professional contexts.",
+                "traditionalChinese": "理解股利；紅利在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-equity",
+        "query": "equity",
+        "phonetic": "/ˈek.wə.t̬i/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "股權；淨值",
+        "englishDefinition": "The value of the shares issued by a company; ownership of assets after liabilities are paid.",
+        "contextMeaning": "財經上通常指公司股份的擁有權，或者是資產減去負債後的淨價值（如房屋淨值）。",
+        "examples": [
+            {
+                "english": "Employees were offered equity as part of their compensation package.",
+                "traditionalChinese": "員工作為薪酬福利的一部分，被授予了公司股權。"
+            },
+            {
+                "english": "Understanding the equity is helpful in professional contexts.",
+                "traditionalChinese": "理解股權；淨值在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-conglomerate",
+        "query": "conglomerate",
+        "phonetic": "/kənˈɡlɑː.mɚ.ɪt/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "企業集團",
+        "englishDefinition": "A multi-industry company, often formed by merger or acquisition, containing businesses in different industries.",
+        "contextMeaning": "指由許多經營完全不同業務的子公司組成的超大型企業控股集團（例如波克夏、三星）。",
+        "examples": [
+            {
+                "english": "The media conglomerate owns TV networks, movie studios, and newspapers.",
+                "traditionalChinese": "該媒體集團擁有電視網、電影製片廠及報社。"
+            },
+            {
+                "english": "Understanding the conglomerate is helpful in professional contexts.",
+                "traditionalChinese": "理解企業集團在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-benchmark",
+        "query": "benchmark",
+        "phonetic": "/ˈbentʃ.mɑːrk/",
+        "partOfSpeech": "noun / verb",
+        "traditionalChinese": "基準；評測",
+        "englishDefinition": "A standard or point of reference against which things may be compared or assessed.",
+        "contextMeaning": "評估基金績效的對照指數（如標普500），或測試系統、處理器或硬體極限的測試指標。",
+        "examples": [
+            {
+                "english": "The index serves as a benchmark for investment fund performance.",
+                "traditionalChinese": "該指數做為投資基金績效評估的基準。"
+            },
+            {
+                "english": "Understanding the benchmark is helpful in professional contexts.",
+                "traditionalChinese": "理解基準；評測在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-asynchronous",
+        "query": "asynchronous",
+        "phonetic": "/eɪˈsɪŋ.krə.nəs/",
+        "partOfSpeech": "adjective",
+        "traditionalChinese": "非同步的",
+        "englishDefinition": "Not existing or occurring at the same time; controlling operations with signals rather than a clock sync.",
+        "contextMeaning": "編程中指發出請求後，不需要等待其完成即可繼續執行後續操作；也指不要求即時回覆的溝通方式。",
+        "examples": [
+            {
+                "english": "Asynchronous network requests prevent the user interface from freezing.",
+                "traditionalChinese": "非同步網路請求能防止使用者介面凍結。"
+            },
+            {
+                "english": "Understanding the asynchronous is helpful in professional contexts.",
+                "traditionalChinese": "理解非同步的在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-concurrency",
+        "query": "concurrency",
+        "phonetic": "/kənˈkɝː.ən.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "並行",
+        "englishDefinition": "The ability of different parts of a program or algorithm to be executed out-of-order without affecting the outcome.",
+        "contextMeaning": "系統設計中，指程式同時處理多個任務的架構能力（即使硬體上是交替切換執行）。",
+        "examples": [
+            {
+                "english": "Swift 5.5 introduced structured concurrency with async/await.",
+                "traditionalChinese": "Swift 5.5 引入了基於 async/await 的結構化並行機制。"
+            },
+            {
+                "english": "Understanding the concurrency is helpful in professional contexts.",
+                "traditionalChinese": "理解並行在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-synchronization",
+        "query": "synchronization",
+        "phonetic": "/ˌsɪŋ.krə.nəˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "同步化",
+        "englishDefinition": "The operation or activity of two or more things at the same time or rate in perfect unison.",
+        "contextMeaning": "指確保多個執行緒、裝置或應用程式之間的狀態、資料或時序達到一致的過程。",
+        "examples": [
+            {
+                "english": "Thread synchronization is required to prevent data races.",
+                "traditionalChinese": "需要執行緒同步以防止資料競爭。"
+            },
+            {
+                "english": "Understanding the synchronization is helpful in professional contexts.",
+                "traditionalChinese": "理解同步化在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-latency",
+        "query": "latency",
+        "phonetic": "/ˈleɪ.tən.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "延遲",
+        "englishDefinition": "The delay before a transfer of data begins following an instruction for its transfer.",
+        "contextMeaning": "網路與系統中指從發出請求到收到回覆之間的時間差。低延遲是即時應用程式的關鍵指標。",
+        "examples": [
+            {
+                "english": "Opting for a local database reduces latency significantly.",
+                "traditionalChinese": "選擇本機資料庫可以顯著降低延遲。"
+            },
+            {
+                "english": "Understanding the latency is helpful in professional contexts.",
+                "traditionalChinese": "理解延遲在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-redundancy",
+        "query": "redundancy",
+        "phonetic": "/rɪˈdʌn.dən.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "冗餘；備援",
+        "englishDefinition": "The inclusion of extra components that are not strictly necessary but function in case of failure.",
+        "contextMeaning": "技術上指設計多餘的伺服器、線路以防主系統損毀；商務上也有「裁撤多餘人力」的意思。",
+        "examples": [
+            {
+                "english": "We set up database backups to provide redundancy.",
+                "traditionalChinese": "我們設置了資料庫備份以提供冗餘備援。"
+            },
+            {
+                "english": "Understanding the redundancy is helpful in professional contexts.",
+                "traditionalChinese": "理解冗餘；備援在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-recursion",
+        "query": "recursion",
+        "phonetic": "/rɪˈkɝː.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "遞迴",
+        "englishDefinition": "The repeated application of a recursive procedure or definition; a function calling itself.",
+        "contextMeaning": "編程中指一個函數在執行過程中直接或間接調用自己，通常需要明確的終止條件以防止無窮迴圈。",
+        "examples": [
+            {
+                "english": "Evaluating directory trees is easily done using recursion.",
+                "traditionalChinese": "使用遞迴很容易對目錄樹進行走訪評估。"
+            },
+            {
+                "english": "Understanding the recursion is helpful in professional contexts.",
+                "traditionalChinese": "理解遞迴在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-serialization",
+        "query": "serialization",
+        "phonetic": "/ˌsɪr.i.ə.ləˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "序列化",
+        "englishDefinition": "The process of translating a data structure or object state into a format that can be stored or transmitted.",
+        "contextMeaning": "將記憶體中的物件轉換為可以寫入硬碟或在網路上傳輸的位元組流（如 JSON、XML）。",
+        "examples": [
+            {
+                "english": "JSON serialization is widely used for web APIs.",
+                "traditionalChinese": "JSON 序列化被網廣泛應用於網頁 API。"
+            },
+            {
+                "english": "Understanding the serialization is helpful in professional contexts.",
+                "traditionalChinese": "理解序列化在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-immutable",
+        "query": "immutable",
+        "phonetic": "/ɪˈmjuː.t̬ə.bəl/",
+        "partOfSpeech": "adjective",
+        "traditionalChinese": "不可變的",
+        "englishDefinition": "Unchanging over time or unable to be changed.",
+        "contextMeaning": "指物件一旦建立，其內部的狀態和數值就無法被修改，有助於多執行緒安全性。",
+        "examples": [
+            {
+                "english": "String structures in Swift are structurally immutable value types.",
+                "traditionalChinese": "Swift 中的字串結構本質上是不可變的值類型。"
+            },
+            {
+                "english": "Understanding the immutable is helpful in professional contexts.",
+                "traditionalChinese": "理解不可變的在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-scalability",
+        "query": "scalability",
+        "phonetic": "/ˌskeɪ.ləˈbɪl.ə.t̬i/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "可擴充性",
+        "englishDefinition": "The capacity to be changed in size or scale; the ability of a system to handle a growing amount of work.",
+        "contextMeaning": "系統或企業隨著需求量（流量、使用者）增長，透過增加資源來維持效能的能力。",
+        "examples": [
+            {
+                "english": "Cloud infrastructure ensures vertical and horizontal scalability.",
+                "traditionalChinese": "雲端基礎設施確保了垂直與水平的擴展能力。"
+            },
+            {
+                "english": "Understanding the scalability is helpful in professional contexts.",
+                "traditionalChinese": "理解可擴充性在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-burn-rate",
+        "query": "burn rate",
+        "phonetic": "/ˈbɝːn ˌreɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "資金消耗率",
+        "englishDefinition": "The rate at which a new company spends its venture capital before generating positive cash flow.",
+        "contextMeaning": "指新創公司在尚未達到收支平衡前，淨支出現金的速度（通常以每月消耗多少資金來衡量）。",
+        "examples": [
+            {
+                "english": "The company managed to halve its monthly burn rate.",
+                "traditionalChinese": "該公司成功將每月的燒錢速度減半。"
+            },
+            {
+                "english": "Understanding the burn rate is helpful in professional contexts.",
+                "traditionalChinese": "理解資金消耗率在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-venture-capital",
+        "query": "venture capital",
+        "phonetic": "/ˈven.tʃɚ ˌkæp.ə.t̬əl/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "風險投資",
+        "englishDefinition": "Capital invested in a project in which there is a substantial element of risk, typically a new business.",
+        "contextMeaning": "創投機構提供給高成長、高風險新創公司的資金，用以換取公司股份，旨在期許未來高額獲利退出。",
+        "examples": [
+            {
+                "english": "The firm raised Series A venture capital funding.",
+                "traditionalChinese": "這間公司籌集了 A 輪風險投資資金。"
+            },
+            {
+                "english": "Understanding the venture capital is helpful in professional contexts.",
+                "traditionalChinese": "理解風險投資在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-churn-rate",
+        "query": "churn rate",
+        "phonetic": "/ˈtʃɝːn ˌreɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "流失率",
+        "englishDefinition": "The rate at which customers stop doing business with an entity or subscribers cancel a service.",
+        "contextMeaning": "特別在訂閱制（SaaS）或電信服務中，衡量在特定時間段內流失的付費用戶比例的指標。",
+        "examples": [
+            {
+                "english": "A low churn rate indicates strong customer satisfaction.",
+                "traditionalChinese": "低流失率意味著高客戶滿意度。"
+            },
+            {
+                "english": "Understanding the churn rate is helpful in professional contexts.",
+                "traditionalChinese": "理解流失率在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-paradigm",
+        "query": "paradigm",
+        "phonetic": "/ˈpær.ə.daɪm/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "典範；範式",
+        "englishDefinition": "A typical example or pattern of something; a model.",
+        "contextMeaning": "學術或技術上指一個領域中普遍接受的系統性思考框架（如物件導向程式範式）。",
+        "examples": [
+            {
+                "english": "Functional programming is a popular coding paradigm.",
+                "traditionalChinese": "函數式編程是一種流行的編程範式。"
+            },
+            {
+                "english": "Understanding the paradigm is helpful in professional contexts.",
+                "traditionalChinese": "理解典範；範式在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-paradigm-shift",
+        "query": "paradigm shift",
+        "phonetic": "/ˈpær.ə.daɪm ʃɪft/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "典範轉移",
+        "englishDefinition": "A fundamental change in approach or underlying assumptions.",
+        "contextMeaning": "指社會、科學或產業中主流思想、技術或運作模式發生劇烈而根本性的顛覆與轉變。",
+        "examples": [
+            {
+                "english": "Generative AI represents a paradigm shift for software engineering.",
+                "traditionalChinese": "生成式 AI 代表了軟體工程界的一次根本性典範轉移。"
+            },
+            {
+                "english": "Understanding the paradigm shift is helpful in professional contexts.",
+                "traditionalChinese": "理解典範轉移在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-empirical",
+        "query": "empirical",
+        "phonetic": "/ɪmˈpɪr.ɪ.kəl/",
+        "partOfSpeech": "adjective",
+        "traditionalChinese": "實證的",
+        "englishDefinition": "Based on, concerned with, or verifiable by observation or experience rather than theory.",
+        "contextMeaning": "指基於實驗測量、客觀觀察所得到的真實數據，而非單純依靠推論或理論推導出的結論。",
+        "examples": [
+            {
+                "english": "We need empirical evidence to support the claim.",
+                "traditionalChinese": "我們需要實證性的證據來支持這一說法。"
+            },
+            {
+                "english": "Understanding the empirical is helpful in professional contexts.",
+                "traditionalChinese": "理解實證的在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-qualitative",
+        "query": "qualitative",
+        "phonetic": "/ˈkwɑː.lə.teɪ.t̬ɪv/",
+        "partOfSpeech": "adjective",
+        "traditionalChinese": "定性的",
+        "englishDefinition": "Relating to, measuring, or measured by the quality of something rather than its quantity.",
+        "contextMeaning": "分析或研究中指偏向探討本質、描述屬性、主觀體驗或訪談內容，而非使用數字指標量化。",
+        "examples": [
+            {
+                "english": "The research used qualitative interviews instead of surveys.",
+                "traditionalChinese": "該研究使用了質性訪談而非問卷調查。"
+            },
+            {
+                "english": "Understanding the qualitative is helpful in professional contexts.",
+                "traditionalChinese": "理解定性的在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-quantitative",
+        "query": "quantitative",
+        "phonetic": "/ˈkwɑː.n.t̬ə.teɪ.t̬ɪv/",
+        "partOfSpeech": "adjective",
+        "traditionalChinese": "定量的",
+        "englishDefinition": "Relating to, measuring, or measured by the quantity of something.",
+        "contextMeaning": "分析或研究中指完全依賴數字、統計數據、量測數值或數學模型來得出結論的客觀方法。",
+        "examples": [
+            {
+                "english": "We gathered quantitative data through analytics logs.",
+                "traditionalChinese": "我們透過分析日誌收集了量化數據。"
+            },
+            {
+                "english": "Understanding the quantitative is helpful in professional contexts.",
+                "traditionalChinese": "理解定量的在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-synthesis",
+        "query": "synthesis",
+        "phonetic": "/ˈsɪn.θə.sɪs/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "合成；綜合",
+        "englishDefinition": "The combination of ideas to form a theory or system.",
+        "contextMeaning": "指將不同的概念、文獻、資訊或元素有機地組合在一起，提煉出一個新的觀點或報告的過程。",
+        "examples": [
+            {
+                "english": "The report provides a synthesis of recent academic research.",
+                "traditionalChinese": "該報告對近期的學術研究進行了綜合分析。"
+            },
+            {
+                "english": "Understanding the synthesis is helpful in professional contexts.",
+                "traditionalChinese": "理解合成；綜合在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-dichotomy",
+        "query": "dichotomy",
+        "phonetic": "/daɪˈkɑː.t̬ə.mi/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "二分法",
+        "englishDefinition": "A division or contrast between two things that are opposed or entirely different.",
+        "contextMeaning": "指將事物一分為二、非黑即白地進行比較或分類，通常強調兩者之間的矛盾或截然對立。",
+        "examples": [
+            {
+                "english": "There is a false dichotomy between speed and quality in coding.",
+                "traditionalChinese": "在編程中，速度與品質之間存在著虛假的二分法對立。"
+            },
+            {
+                "english": "Understanding the dichotomy is helpful in professional contexts.",
+                "traditionalChinese": "理解二分法在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-consensus",
+        "query": "consensus",
+        "phonetic": "/kənˈsen.səs/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "共識",
+        "englishDefinition": "A general agreement.",
+        "contextMeaning": "指一個群體或組織內大多數人達成的一致意見、決議或共識。",
+        "examples": [
+            {
+                "english": "The committee reached a consensus after hours of discussion.",
+                "traditionalChinese": "經過數小時的討論，委員會達成了共識。"
+            },
+            {
+                "english": "Understanding the consensus is helpful in professional contexts.",
+                "traditionalChinese": "理解共識在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-prerequisite",
+        "query": "prerequisite",
+        "phonetic": "/ˌpriːˈrek.wə.zɪt/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "先決條件",
+        "englishDefinition": "A thing that is required as a prior condition for something else to happen or exist.",
+        "contextMeaning": "指要達成某個目標、修習某門課程或安裝某軟體前，必須先滿足或完成的條件。",
+        "examples": [
+            {
+                "english": "Basic programming skills are a prerequisite for this course.",
+                "traditionalChinese": "基本的編程技能是學習這門課程的先決條件。"
+            },
+            {
+                "english": "Understanding the prerequisite is helpful in professional contexts.",
+                "traditionalChinese": "理解先決條件在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-ambiguity",
+        "query": "ambiguity",
+        "phonetic": "/ˌæm.bɪˈɡjuː.ə.t̬i/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "歧義",
+        "englishDefinition": "The quality of being open to more than one interpretation; inexactness.",
+        "contextMeaning": "指文字、指示、需求或說法不清，存在多種解釋的可能性，容易造成混淆或誤解。",
+        "examples": [
+            {
+                "english": "To avoid ambiguity, we should define terminology clearly.",
+                "traditionalChinese": "為了避免歧義，我們應清晰定義專業術語。"
+            },
+            {
+                "english": "Understanding the ambiguity is helpful in professional contexts.",
+                "traditionalChinese": "理解歧義在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-nuance",
+        "query": "nuance",
+        "phonetic": "/ˈnuː.ɑːns/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "細微差別",
+        "englishDefinition": "A subtle difference in or shade of meaning, expression, or sound.",
+        "contextMeaning": "指語言、語氣、意義或情況中，非常微妙、難以察覺的細微變化與差異。",
+        "examples": [
+            {
+                "english": "Translators must capture the nuance of the original dialogue.",
+                "traditionalChinese": "譯者必須捕捉原始對話中的微妙細節。"
+            },
+            {
+                "english": "Understanding the nuance is helpful in professional contexts.",
+                "traditionalChinese": "理解細微差別在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-pragmatism",
+        "query": "pragmatism",
+        "phonetic": "/ˈpræɡ.mə.tɪ.zəm/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "實用主義",
+        "englishDefinition": "An approach that evaluates theories or beliefs in terms of the success of their practical application.",
+        "contextMeaning": "指處理問題時，以實際效果、可行性與實用性為首要考量，而非抱守教條或空泛的理想主義理論。",
+        "examples": [
+            {
+                "english": "Engineering often requires pragmatism over perfection.",
+                "traditionalChinese": "工程開發通常需要務實態度而非盲目追求完美。"
+            },
+            {
+                "english": "Understanding the pragmatism is helpful in professional contexts.",
+                "traditionalChinese": "理解實用主義在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-feasibility",
+        "query": "feasibility",
+        "phonetic": "/ˌfiː.zəˈbɪl.ə.t̬i/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "可行性",
+        "englishDefinition": "The state or degree of being easily or conveniently done.",
+        "contextMeaning": "評估一項計畫、功能或商業點子在技術上、財務上是否真正做得通、能落實的指標。",
+        "examples": [
+            {
+                "english": "We conducted a feasibility study before starting construction.",
+                "traditionalChinese": "我們在動工前進行了可行性研究。"
+            },
+            {
+                "english": "Understanding the feasibility is helpful in professional contexts.",
+                "traditionalChinese": "理解可行性在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-diagnostic",
+        "query": "diagnostic",
+        "phonetic": "/ˌdaɪ.əɡˈnɑː.stɪk/",
+        "partOfSpeech": "noun / adjective",
+        "traditionalChinese": "診斷的",
+        "englishDefinition": "Concerned with the diagnosis of illness or other problems; a program designed to find faults.",
+        "contextMeaning": "指用來找出軟體系統、網路連線或硬體損壞原因的偵錯程式或工具分析。",
+        "examples": [
+            {
+                "english": "The software ran a system diagnostic to find the crash cause.",
+                "traditionalChinese": "該軟體運行了系統診斷程序以尋找崩潰原因。"
+            },
+            {
+                "english": "Understanding the diagnostic is helpful in professional contexts.",
+                "traditionalChinese": "理解診斷的在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-anomaly",
+        "query": "anomaly",
+        "phonetic": "/əˈnɑː.mə.li/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "異常情況",
+        "englishDefinition": "Something that deviates from what is standard, normal, or expected.",
+        "contextMeaning": "指數據、效能或系統監控中，偏離正常軌跡或基準線的奇特反常表現。",
+        "examples": [
+            {
+                "english": "Security systems flags any access anomalies immediately.",
+                "traditionalChinese": "安全系統會立即將任何存取異常標記出來。"
+            },
+            {
+                "english": "Understanding the anomaly is helpful in professional contexts.",
+                "traditionalChinese": "理解異常情況在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-discrepancy",
+        "query": "discrepancy",
+        "phonetic": "/dɪˈskrep.ən.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "不一致",
+        "englishDefinition": "An illogical or surprising lack of compatibility or similarity between two or more facts.",
+        "contextMeaning": "指兩個本該相同的報表、帳目、數據或說法之間，出現了令人困惑的不一致或不對稱的差異。",
+        "examples": [
+            {
+                "english": "The auditor found a discrepancy in the financial statements.",
+                "traditionalChinese": "稽核員在財務報表中發現了帳目出入。"
+            },
+            {
+                "english": "Understanding the discrepancy is helpful in professional contexts.",
+                "traditionalChinese": "理解不一致在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-baseline",
+        "query": "baseline",
+        "phonetic": "/ˈbeɪs.laɪn/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "基準線",
+        "englishDefinition": "A starting point used for comparisons; a minimum or starting value.",
+        "contextMeaning": "指在開始新計畫、效能優化或治療前，所量測出的原始指標狀態，做為日後比對的起點。",
+        "examples": [
+            {
+                "english": "We established a performance baseline before optimizing.",
+                "traditionalChinese": "我們在優化前建立了一個效能基準線。"
+            },
+            {
+                "english": "Understanding the baseline is helpful in professional contexts.",
+                "traditionalChinese": "理解基準線在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-refactoring",
+        "query": "refactoring",
+        "phonetic": "/ˌriːˈfæk.tɚ.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "程式重構",
+        "englishDefinition": "Restructuring existing code without changing its external behavior.",
+        "contextMeaning": "軟體開發中優化程式碼架構、提升可讀性與可維護性，而不改變其外部行為的清理工作。",
+        "examples": [
+            {
+                "english": "We spent two days on code refactoring before adding new features.",
+                "traditionalChinese": "我們在添加新功能之前花了兩天時間進行代碼重構。"
+            },
+            {
+                "english": "Understanding the refactoring is helpful in professional contexts.",
+                "traditionalChinese": "理解程式重構在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-payload",
+        "query": "payload",
+        "phonetic": "/ˈpeɪ.loʊd/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "有效載荷",
+        "englishDefinition": "The actual data in a packet, excluding headers and metadata.",
+        "contextMeaning": "網路傳輸中除去控制標頭後，核心承載的實際內容數據或應用程式承載的主體資料。",
+        "examples": [
+            {
+                "english": "The HTTP response payload contains the user profile details.",
+                "traditionalChinese": "HTTP 回應的有效載荷包含用戶個人資料的詳細信息。"
+            },
+            {
+                "english": "Understanding the payload is helpful in professional contexts.",
+                "traditionalChinese": "理解有效載荷在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-manifest",
+        "query": "manifest",
+        "phonetic": "/ˈmæn.ə.fest/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "清單檔",
+        "englishDefinition": "A document listing contents or configurations.",
+        "contextMeaning": "描述程式套件、資源、應用程式權限設置或打包內容的描述設定檔（如 manifest.json）。",
+        "examples": [
+            {
+                "english": "The extension permissions are defined in the manifest file.",
+                "traditionalChinese": "擴充功能的權限在清單檔中進行定義。"
+            },
+            {
+                "english": "Understanding the manifest is helpful in professional contexts.",
+                "traditionalChinese": "理解清單檔在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-namespace",
+        "query": "namespace",
+        "phonetic": "/ˈneɪm.speɪs/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "命名空間",
+        "englishDefinition": "A declarative region providing scope to identifiers.",
+        "contextMeaning": "程式設計中用以區分同名變數、函數或類別的邏輯作用域，以防止識別碼名稱衝突。",
+        "examples": [
+            {
+                "english": "Adding a namespace prevented class name collisions.",
+                "traditionalChinese": "添加命名空間防止了類別名稱衝突。"
+            },
+            {
+                "english": "Understanding the namespace is helpful in professional contexts.",
+                "traditionalChinese": "理解命名空間在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-middleware",
+        "query": "middleware",
+        "phonetic": "/ˈmɪd.əl.wer/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "中介軟體",
+        "englishDefinition": "Software that bridges different systems or network components.",
+        "contextMeaning": "串接不同軟體應用程式或系統元件的過度層軟體，常用於路由、日誌、請求過濾與驗證。",
+        "examples": [
+            {
+                "english": "The logging middleware records every incoming API request.",
+                "traditionalChinese": "日誌中介軟體記錄了每個傳入的 API 請求。"
+            },
+            {
+                "english": "Understanding the middleware is helpful in professional contexts.",
+                "traditionalChinese": "理解中介軟體在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-caching",
+        "query": "caching",
+        "phonetic": "/ˈkæʃ.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "快取機制",
+        "englishDefinition": "Storing data in temporary memory for faster access.",
+        "contextMeaning": "將常用或高頻讀取的資料暫存於較快介質（如記憶體）中，以減少重複讀取與等待時間的技術。",
+        "examples": [
+            {
+                "english": "Implementing caching improved page load times by fifty percent.",
+                "traditionalChinese": "實施快取機制使頁面加載時間提高了百分之五十。"
+            },
+            {
+                "english": "Understanding the caching is helpful in professional contexts.",
+                "traditionalChinese": "理解快取機制在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-deserialization",
+        "query": "deserialization",
+        "phonetic": "/diːˌsɪr.i.ə.ləˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "反序列化",
+        "englishDefinition": "Reconstructing a data structure from a byte stream.",
+        "contextMeaning": "將接收到的位元組流、字串（如 JSON）重新還原為記憶體中物件結構的逆向轉換程序。",
+        "examples": [
+            {
+                "english": "Secure deserialization is crucial to prevent remote code execution.",
+                "traditionalChinese": "安全的反序列化對於防止遠端代碼執行至關重要。"
+            },
+            {
+                "english": "Understanding the deserialization is helpful in professional contexts.",
+                "traditionalChinese": "理解反序列化在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-deprecated",
+        "query": "deprecated",
+        "phonetic": "/ˈdep.rə.keɪ.t̬ɪd/",
+        "partOfSpeech": "adjective",
+        "traditionalChinese": "已廢棄的",
+        "englishDefinition": "Expressed disapproval of; marked as obsolete.",
+        "contextMeaning": "表示某項功能、API 或函式庫已過時、不建議再使用，且可能在未來版本中被移除。",
+        "examples": [
+            {
+                "english": "The old authentication function has been deprecated in version two.",
+                "traditionalChinese": "舊的身份驗證函數在第二版中已被廢棄。"
+            },
+            {
+                "english": "Understanding the deprecated is helpful in professional contexts.",
+                "traditionalChinese": "理解已廢棄的在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-telemetry",
+        "query": "telemetry",
+        "phonetic": "/təˈlem.ə.tri/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "遙測技術",
+        "englishDefinition": "The automatic measurement and wireless transmission of data from remote sources.",
+        "contextMeaning": "軟體中指自動收集、記錄並傳送回伺服器的效能數據、錯誤報告或使用者習慣紀錄。",
+        "examples": [
+            {
+                "english": "The application sends crash telemetry to help developers debug.",
+                "traditionalChinese": "應用程序發送崩潰遙測數據以幫助開發人員進行調試。"
+            },
+            {
+                "english": "Understanding the telemetry is helpful in professional contexts.",
+                "traditionalChinese": "理解遙測技術在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-reconciliation",
+        "query": "reconciliation",
+        "phonetic": "/ˌrek.ənˌsɪl.iˈeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "對帳；協調",
+        "englishDefinition": "The restoration of friendly relations; the process of making financial accounts consistent.",
+        "contextMeaning": "財務上指比對兩套帳目（如銀行對帳單與帳冊）以確保一致；技術上如 React 中比對虛擬 DOM 的過程。",
+        "examples": [
+            {
+                "english": "Daily cash reconciliation is required for all retail branches.",
+                "traditionalChinese": "所有零售分店都需要進行每日現金對帳。"
+            },
+            {
+                "english": "Understanding the reconciliation is helpful in professional contexts.",
+                "traditionalChinese": "理解對帳；協調在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-outlier",
+        "query": "outlier",
+        "phonetic": "/ˈaʊt.laɪ.ɚ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "異常值；極端值",
+        "englishDefinition": "A person or thing differing from all other members of a particular group.",
+        "contextMeaning": "統計與數據分析中指顯著偏離其他觀察值、不符合整體趨勢的極端數據點。",
+        "examples": [
+            {
+                "english": "We excluded the outliers from the survey results analysis.",
+                "traditionalChinese": "我們在調查結果分析中排除了異常值。"
+            },
+            {
+                "english": "Understanding the outlier is helpful in professional contexts.",
+                "traditionalChinese": "理解異常值；極端值在專業語境中非常有幫助。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-monetization",
+        "query": "monetization",
+        "phonetic": "/ˌmʌn.ə.təˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "變現模式",
+        "englishDefinition": "The process of earning revenue from an asset or traffic.",
+        "contextMeaning": "將服務、網站流量或用戶基數轉化為商業利潤的策略。",
+        "examples": [
+            {
+                "english": "Analyzing monetization is a key task for our project.",
+                "traditionalChinese": "分析 變現模式 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear monetization pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 變現模式 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-acquisition",
+        "query": "acquisition",
+        "phonetic": "/ˌæk.wəˈzɪʃ.ən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "用戶獲取；企業收購",
+        "englishDefinition": "The act of acquiring new customers or purchasing other businesses.",
+        "contextMeaning": "指行銷上的獲客行為，或是商業上的兼併收購。",
+        "examples": [
+            {
+                "english": "Analyzing acquisition is a key task for our project.",
+                "traditionalChinese": "分析 用戶獲取；企業收購 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear acquisition pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 用戶獲取；企業收購 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-retention",
+        "query": "retention",
+        "phonetic": "/rɪˈten.tʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "留存度",
+        "englishDefinition": "The ability to retain customers or users over time.",
+        "contextMeaning": "使用者在首次體驗產品後，長期持續使用該產品的比例。",
+        "examples": [
+            {
+                "english": "Analyzing retention is a key task for our project.",
+                "traditionalChinese": "分析 留存度 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear retention pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 留存度 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-valuation",
+        "query": "valuation",
+        "phonetic": "/ˌvæl.juˈeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "估值評估",
+        "englishDefinition": "An estimation of a company's financial worth.",
+        "contextMeaning": "評估企業在融資或上市時，在市場上所代表的資產身價。",
+        "examples": [
+            {
+                "english": "Analyzing valuation is a key task for our project.",
+                "traditionalChinese": "分析 估值評估 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear valuation pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 估值評估 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-incentive",
+        "query": "incentive",
+        "phonetic": "/ɪnˈsen.t̬ɪv/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "商務誘因",
+        "englishDefinition": "A thing that motivates or encourages one to do something.",
+        "contextMeaning": "用以吸引、促使員工或客戶採取特定行動的獎勵或福利。",
+        "examples": [
+            {
+                "english": "Analyzing incentive is a key task for our project.",
+                "traditionalChinese": "分析 商務誘因 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear incentive pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 商務誘因 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-burnout",
+        "query": "burnout",
+        "phonetic": "/ˈbɝːn.aʊt/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "工作倦怠",
+        "englishDefinition": "State of physical or mental exhaustion caused by overwork.",
+        "contextMeaning": "因長期工作壓力過大、缺乏休息所導致的身心疲憊狀態。",
+        "examples": [
+            {
+                "english": "Analyzing burnout is a key task for our project.",
+                "traditionalChinese": "分析 工作倦怠 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear burnout pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 工作倦怠 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-solvency",
+        "query": "solvency",
+        "phonetic": "/ˈsɑːl.vən.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "償債能力",
+        "englishDefinition": "The possession of assets excess of liabilities; ability to pay debts.",
+        "contextMeaning": "企業資產大於負債、足以支付到期長期債務的健康財務指標。",
+        "examples": [
+            {
+                "english": "Analyzing solvency is a key task for our project.",
+                "traditionalChinese": "分析 償債能力 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear solvency pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 償債能力 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-insolvency",
+        "query": "insolvency",
+        "phonetic": "/ɪnˈsɑːl.vən.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "無力償債狀態",
+        "englishDefinition": "The state of being unable to pay the money owed.",
+        "contextMeaning": "企業資金鏈斷裂，無法如期償還到期債務的財務危機。",
+        "examples": [
+            {
+                "english": "Analyzing insolvency is a key task for our project.",
+                "traditionalChinese": "分析 無力償債狀態 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear insolvency pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 無力償債狀態 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-liquidation",
+        "query": "liquidation",
+        "phonetic": "/ˌlɪk.wəˈdeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "清算變賣",
+        "englishDefinition": "The process of liquidating a business to pay off debts.",
+        "contextMeaning": "結束企業營運，將存貨、辦公設備等資產變現以還債的流程。",
+        "examples": [
+            {
+                "english": "Analyzing liquidation is a key task for our project.",
+                "traditionalChinese": "分析 清算變賣 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear liquidation pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 清算變賣 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-receivables",
+        "query": "receivables",
+        "phonetic": "/rɪˈsiː.və.bəlz/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "應收帳款",
+        "englishDefinition": "Amounts owed to a business by its customers.",
+        "contextMeaning": "客戶已購買商品但尚未實際支付的應收金額。",
+        "examples": [
+            {
+                "english": "Analyzing receivables is a key task for our project.",
+                "traditionalChinese": "分析 應收帳款 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear receivables pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 應收帳款 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-payables",
+        "query": "payables",
+        "phonetic": "/ˈpeɪ.ə.bəlz/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "應付帳款",
+        "englishDefinition": "Money owed by a business to its suppliers.",
+        "contextMeaning": "企業向供應商採購原料或服務後，尚未支付的賒欠帳款。",
+        "examples": [
+            {
+                "english": "Analyzing payables is a key task for our project.",
+                "traditionalChinese": "分析 應付帳款 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear payables pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 應付帳款 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-asset",
+        "query": "asset",
+        "phonetic": "/ˈæs.et/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "企業資產",
+        "englishDefinition": "A useful or valuable quality, person, or thing.",
+        "contextMeaning": "企業所擁有、預期能在未來帶來經濟利益的有形或無形財產。",
+        "examples": [
+            {
+                "english": "Analyzing asset is a key task for our project.",
+                "traditionalChinese": "分析 企業資產 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear asset pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 企業資產 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-liability",
+        "query": "liability",
+        "phonetic": "/ˌlaɪ.əˈbɪl.ə.t̬i/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "企業負債",
+        "englishDefinition": "The state of being responsible for something; financial debt.",
+        "contextMeaning": "企業因過去的交易所產生的，需要在未來清償的經濟義務。",
+        "examples": [
+            {
+                "english": "Analyzing liability is a key task for our project.",
+                "traditionalChinese": "分析 企業負債 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear liability pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 企業負債 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-blockchain",
+        "query": "blockchain",
+        "phonetic": "/ˈblɑːk.tʃeɪn/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "區塊鏈",
+        "englishDefinition": "A system in which a record of transactions made in cryptocurrencies are maintained across computers.",
+        "contextMeaning": "分佈式去中心化帳本技術，透過密碼學保證資料不可篡改。",
+        "examples": [
+            {
+                "english": "Analyzing blockchain is a key task for our project.",
+                "traditionalChinese": "分析 區塊鏈 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear blockchain pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 區塊鏈 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-ledger",
+        "query": "ledger",
+        "phonetic": "/ˈledʒ.ɚ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "分類帳本",
+        "englishDefinition": "A book or other collection of financial accounts.",
+        "contextMeaning": "記錄交易明細與資金流動狀況的會計帳冊或分散式帳本。",
+        "examples": [
+            {
+                "english": "Analyzing ledger is a key task for our project.",
+                "traditionalChinese": "分析 分類帳本 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear ledger pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 分類帳本 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-cryptocurrency",
+        "query": "cryptocurrency",
+        "phonetic": "/ˌkrɪp.toʊˈkɝː.ən.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "加密貨幣",
+        "englishDefinition": "A digital currency in which encryption techniques are used to regulate units.",
+        "contextMeaning": "基於密碼學與去中心化共識機制的數位代幣。",
+        "examples": [
+            {
+                "english": "Analyzing cryptocurrency is a key task for our project.",
+                "traditionalChinese": "分析 加密貨幣 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear cryptocurrency pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 加密貨幣 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-token",
+        "query": "token",
+        "phonetic": "/ˈtoʊ.kən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "代幣；權杖",
+        "englishDefinition": "A voucher that can be exchanged for goods; a security token in computing.",
+        "contextMeaning": "區塊鏈上的數位權益憑證，或安全驗證中的臨時通行權杖。",
+        "examples": [
+            {
+                "english": "Analyzing token is a key task for our project.",
+                "traditionalChinese": "分析 代幣；權杖 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear token pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 代幣；權杖 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-arbitrageur",
+        "query": "arbitrageur",
+        "phonetic": "/ˌɑːr.bə.trɑːˈʒɝː/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "套利交易者",
+        "englishDefinition": "A person who engages in arbitrage.",
+        "contextMeaning": "專門利用不同交易所或市場間價差進行低買高賣的交易員。",
+        "examples": [
+            {
+                "english": "Analyzing arbitrageur is a key task for our project.",
+                "traditionalChinese": "分析 套利交易者 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear arbitrageur pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 套利交易者 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-slippage",
+        "query": "slippage",
+        "phonetic": "/ˈslɪp.ɪdʒ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "交易滑點",
+        "englishDefinition": "The difference between the expected price and execution price.",
+        "contextMeaning": "交易發出到實際執行期間，因市場波動導致成交價與預期價的落差。",
+        "examples": [
+            {
+                "english": "Analyzing slippage is a key task for our project.",
+                "traditionalChinese": "分析 交易滑點 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear slippage pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 交易滑點 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-speculator",
+        "query": "speculator",
+        "phonetic": "/ˈspek.jə.leɪ.t̬ɚ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "投機客",
+        "englishDefinition": "A person who invests in assets in the hope of making quick gains.",
+        "contextMeaning": "願意承擔較大風險以追求短期價格波動利潤的投資人。",
+        "examples": [
+            {
+                "english": "Analyzing speculator is a key task for our project.",
+                "traditionalChinese": "分析 投機客 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear speculator pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 投機客 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-hedger",
+        "query": "hedger",
+        "phonetic": "/ˈhedʒ.ɚ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "避險交易者",
+        "englishDefinition": "An investor who makes trades to reduce risk.",
+        "contextMeaning": "旨在透過相反方向的投資鎖定價格以規避風險的生產商或投資人。",
+        "examples": [
+            {
+                "english": "Analyzing hedger is a key task for our project.",
+                "traditionalChinese": "分析 避險交易者 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear hedger pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 避險交易者 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-premium",
+        "query": "premium",
+        "phonetic": "/ˈpriː.mi.əm/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "溢價；保險費",
+        "englishDefinition": "An amount to be paid for a contract; sum added to an ordinary price.",
+        "contextMeaning": "高於資產面值或基準價的額外加價，或期權合約的權利金。",
+        "examples": [
+            {
+                "english": "Analyzing premium is a key task for our project.",
+                "traditionalChinese": "分析 溢價；保險費 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear premium pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 溢價；保險費 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-microservices",
+        "query": "microservices",
+        "phonetic": "/ˌmaɪ.kroʊˈsɝː.vɪ.sɪz/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "微服務架構",
+        "englishDefinition": "An architectural style that structures an application as a collection of services.",
+        "contextMeaning": "將大型軟體系統拆分為多個可單獨部署之精簡模組的架構。",
+        "examples": [
+            {
+                "english": "Analyzing microservices is a key task for our project.",
+                "traditionalChinese": "分析 微服務架構 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear microservices pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 微服務架構 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-serverless",
+        "query": "serverless",
+        "phonetic": "/ˈsɝː.vɚ.ləs/",
+        "partOfSpeech": "noun / adjective",
+        "traditionalChinese": "無伺服器架構",
+        "englishDefinition": "A cloud-computing execution model where the cloud provider runs the server.",
+        "contextMeaning": "由雲端廠商代管主機，開發者只需部署程式碼片段的運算模型。",
+        "examples": [
+            {
+                "english": "Analyzing serverless is a key task for our project.",
+                "traditionalChinese": "分析 無伺服器架構 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear serverless pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 無伺服器架構 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-containerization",
+        "query": "containerization",
+        "phonetic": "/kənˌteɪ.nɚ.əˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "容器化部署",
+        "englishDefinition": "Packaging software code with just the OS libraries and dependencies.",
+        "contextMeaning": "將軟體及其所依賴的函式庫打包在輕量環境中的技術（如 Docker）。",
+        "examples": [
+            {
+                "english": "Analyzing containerization is a key task for our project.",
+                "traditionalChinese": "分析 容器化部署 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear containerization pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 容器化部署 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-deployment",
+        "query": "deployment",
+        "phonetic": "/dɪˈploɪ.mənt/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "代碼部署",
+        "englishDefinition": "The process of distributing and running software on target servers.",
+        "contextMeaning": "將寫好的軟體編譯後正式發布、安裝到伺服器端上線的流程。",
+        "examples": [
+            {
+                "english": "Analyzing deployment is a key task for our project.",
+                "traditionalChinese": "分析 代碼部署 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear deployment pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 代碼部署 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-orchestration",
+        "query": "orchestration",
+        "phonetic": "/ˌɔːr.kəˈstreɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "容器編排",
+        "englishDefinition": "Automated coordination and management of computer systems.",
+        "contextMeaning": "對容器、伺服器節點進行自動化排程與管理的技術。",
+        "examples": [
+            {
+                "english": "Analyzing orchestration is a key task for our project.",
+                "traditionalChinese": "分析 容器編排 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear orchestration pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 容器編排 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-virtualization",
+        "query": "virtualization",
+        "phonetic": "/ˌvɝː.tʃu.ə.lɪˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "虛擬化技術",
+        "englishDefinition": "Creating virtual resources, such as hardware platforms.",
+        "contextMeaning": "在單一實體硬體上模擬並運行多個獨立虛擬作業系統的技術。",
+        "examples": [
+            {
+                "english": "Analyzing virtualization is a key task for our project.",
+                "traditionalChinese": "分析 虛擬化技術 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear virtualization pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 虛擬化技術 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-bottleneck",
+        "query": "bottleneck",
+        "phonetic": "/ˈbɑː.t̬əl.nek/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "效能瓶頸",
+        "englishDefinition": "A point of congestion in a system that stops performance.",
+        "contextMeaning": "系統運行中阻礙整體處理效率的最慢節點或限制環節。",
+        "examples": [
+            {
+                "english": "Analyzing bottleneck is a key task for our project.",
+                "traditionalChinese": "分析 效能瓶頸 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear bottleneck pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 效能瓶頸 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-throughput",
+        "query": "throughput",
+        "phonetic": "/ˈθruː.pʊt/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "處理量",
+        "englishDefinition": "The amount of work or material processed in a period.",
+        "contextMeaning": "伺服器或系統在單位時間內所能處理的核心數據總量。",
+        "examples": [
+            {
+                "english": "Analyzing throughput is a key task for our project.",
+                "traditionalChinese": "分析 處理量 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear throughput pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 處理量 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-bandwidth",
+        "query": "bandwidth",
+        "phonetic": "/ˈbænd.wɪtθ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "網絡帶寬",
+        "englishDefinition": "Data transmission capacity of a network.",
+        "contextMeaning": "網路傳輸通道在一秒內所能承載的最大位元組容量。",
+        "examples": [
+            {
+                "english": "Analyzing bandwidth is a key task for our project.",
+                "traditionalChinese": "分析 網絡帶寬 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear bandwidth pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 網絡帶寬 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-replication",
+        "query": "replication",
+        "phonetic": "/ˌrep.lɪˈkeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "數據複製",
+        "englishDefinition": "Replicating database servers for safety or load distribution.",
+        "contextMeaning": "將資料庫內容即時備份同步到其他主機上的負載分散技術。",
+        "examples": [
+            {
+                "english": "Analyzing replication is a key task for our project.",
+                "traditionalChinese": "分析 數據複製 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear replication pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 數據複製 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-cryptography",
+        "query": "cryptography",
+        "phonetic": "/krɪpˈtɑː.ɡrə.fi/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "密碼編譯學",
+        "englishDefinition": "Techniques for secure communication in the presence of third parties.",
+        "contextMeaning": "研究資料加密、身份驗證以防範資訊被截取篡改的學科。",
+        "examples": [
+            {
+                "english": "Analyzing cryptography is a key task for our project.",
+                "traditionalChinese": "分析 密碼編譯學 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear cryptography pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 密碼編譯學 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-authentication",
+        "query": "authentication",
+        "phonetic": "/ɑːˌθen.t̬əˈkeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "登入認證",
+        "englishDefinition": "The process of verifying identity.",
+        "contextMeaning": "核對使用者密碼或 Token 以確認其聲稱身分的登入手續。",
+        "examples": [
+            {
+                "english": "Analyzing authentication is a key task for our project.",
+                "traditionalChinese": "分析 登入認證 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear authentication pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 登入認證 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-authorization",
+        "query": "authorization",
+        "phonetic": "/ˌɑː.θɚ.əˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "權限配置",
+        "englishDefinition": "Giving someone official permission to do something.",
+        "contextMeaning": "賦予不同權限等級的使用者讀取特定目錄或檔案的行政授權。",
+        "examples": [
+            {
+                "english": "Analyzing authorization is a key task for our project.",
+                "traditionalChinese": "分析 權限配置 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear authorization pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 權限配置 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-tokenization",
+        "query": "tokenization",
+        "phonetic": "/ˌtoʊ.kən.əˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "代幣化",
+        "englishDefinition": "The process of substituting a sensitive data element.",
+        "contextMeaning": "在區塊鏈或金融安全中，將有價值資產轉化為數位標記的過程。",
+        "examples": [
+            {
+                "english": "Analyzing tokenization is a key task for our project.",
+                "traditionalChinese": "分析 代幣化 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear tokenization pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 代幣化 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-obsolescence",
+        "query": "obsolescence",
+        "phonetic": "/ˌɑːb.səˈles.əns/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "技術陳舊",
+        "englishDefinition": "The state of being obsolete or out of use.",
+        "contextMeaning": "硬體或軟體技術隨著新技術崛起而逐漸被市場邊緣化的狀態。",
+        "examples": [
+            {
+                "english": "Analyzing obsolescence is a key task for our project.",
+                "traditionalChinese": "分析 技術陳舊 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear obsolescence pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 技術陳舊 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-legacy",
+        "query": "legacy",
+        "phonetic": "/ˈleɡ.ə.si/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "舊系統遺產",
+        "englishDefinition": "An old computer system or code base that is still used.",
+        "contextMeaning": "雖然過時但由於業務關鍵而仍在使用、難以替換的歷史程式系統。",
+        "examples": [
+            {
+                "english": "Analyzing legacy is a key task for our project.",
+                "traditionalChinese": "分析 舊系統遺產 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear legacy pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 舊系統遺產 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-churn",
+        "query": "churn",
+        "phonetic": "/tʃɝːn/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "客群流失率",
+        "englishDefinition": "The percentage of subscribers who stop subscribing.",
+        "contextMeaning": "月度流失訂閱用戶佔總用戶數量的百分比指標。",
+        "examples": [
+            {
+                "english": "Analyzing churn is a key task for our project.",
+                "traditionalChinese": "分析 客群流失率 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear churn pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 客群流失率 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-heuristic",
+        "query": "heuristic",
+        "phonetic": "/hjuːˈrɪs.tɪk/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "啟發式原則",
+        "englishDefinition": "Practical rule of thumb for quick decision making.",
+        "contextMeaning": "藉由實務直覺與近似規則，在短時間內求得可行解答的方法。",
+        "examples": [
+            {
+                "english": "Analyzing heuristic is a key task for our project.",
+                "traditionalChinese": "分析 啟發式原則 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear heuristic pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 啟發式原則 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-synergy",
+        "query": "synergy",
+        "phonetic": "/ˈsɪn.er.dʒi/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "業務綜效",
+        "englishDefinition": "Combined effect that exceeds the sum of individual components.",
+        "contextMeaning": "不同業務板塊或企業合併後，發揮綜合成效帶來的加乘利益。",
+        "examples": [
+            {
+                "english": "Analyzing synergy is a key task for our project.",
+                "traditionalChinese": "分析 業務綜效 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear synergy pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 業務綜效 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-hedging",
+        "query": "hedging",
+        "phonetic": "/ˈhedʒ.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "風險對沖",
+        "englishDefinition": "Using derivatives to offset risk.",
+        "contextMeaning": "利用期貨、選擇權交易以降低現貨資產遭遇暴跌損失的風險。",
+        "examples": [
+            {
+                "english": "Analyzing hedging is a key task for our project.",
+                "traditionalChinese": "分析 風險對沖 是我們專案的一項關鍵任務。"
+            },
+            {
+                "english": "This term demonstrates a clear hedging pattern.",
+                "traditionalChinese": "這個詞彙展示了明顯的 風險對沖 模式。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-polymorphism",
+        "query": "polymorphism",
+        "phonetic": "/ˌpɑː.liˈmɔːr.fɪ.zəm/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "多型",
+        "englishDefinition": "The ability of a programming language to process objects differently depending on their data type.",
+        "contextMeaning": "物件導向設計的核心特徵之一，允許不同類別的物件對同一訊息做出不同的回應。",
+        "examples": [
+            {
+                "english": "We discussed the importance of polymorphism in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 多型 的重要性。"
+            },
+            {
+                "english": "Proper implementation of polymorphism can solve this issue.",
+                "traditionalChinese": "正確實作 多型 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-encapsulation",
+        "query": "encapsulation",
+        "phonetic": "/ɪnˌkæp.səˈleɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "封裝",
+        "englishDefinition": "The mechanism of restricting direct access to some of an object's components.",
+        "contextMeaning": "將資料與操作該資料的方法隱藏在物件內部，防止外部直接讀寫。",
+        "examples": [
+            {
+                "english": "We discussed the importance of encapsulation in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 封裝 的重要性。"
+            },
+            {
+                "english": "Proper implementation of encapsulation can solve this issue.",
+                "traditionalChinese": "正確實作 封裝 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-inheritance",
+        "query": "inheritance",
+        "phonetic": "/ɪnˈher.ɪ.təns/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "繼承",
+        "englishDefinition": "The mechanism of basing an object or class upon another object or class.",
+        "contextMeaning": "子類別自動獲得父類別的屬性與方法的機制，實現代碼重用。",
+        "examples": [
+            {
+                "english": "We discussed the importance of inheritance in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 繼承 的重要性。"
+            },
+            {
+                "english": "Proper implementation of inheritance can solve this issue.",
+                "traditionalChinese": "正確實作 繼承 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-deadlock",
+        "query": "deadlock",
+        "phonetic": "/ˈded.lɑːk/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "死結",
+        "englishDefinition": "A state in which two or more processes are unable to proceed because each is waiting for the other.",
+        "contextMeaning": "多個執行緒因互相等待對方釋放資源而陷入無限等待的僵局。",
+        "examples": [
+            {
+                "english": "We discussed the importance of deadlock in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 死結 的重要性。"
+            },
+            {
+                "english": "Proper implementation of deadlock can solve this issue.",
+                "traditionalChinese": "正確實作 死結 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-race-condition",
+        "query": "race condition",
+        "phonetic": "/ˈreɪs kənˌdɪʃ.ən/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "競爭條件",
+        "englishDefinition": "A situation where the outcome depends on the non-deterministic sequence of events.",
+        "contextMeaning": "多個執行緒同時讀寫共享資源，最終結果取決於其執行的時序，容易產生異常。",
+        "examples": [
+            {
+                "english": "We discussed the importance of race condition in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 競爭條件 的重要性。"
+            },
+            {
+                "english": "Proper implementation of race condition can solve this issue.",
+                "traditionalChinese": "正確實作 競爭條件 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-abstraction",
+        "query": "abstraction",
+        "phonetic": "/æbˈstræk.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "抽象化",
+        "englishDefinition": "The quality of dealing with ideas rather than events; simplifying complexity.",
+        "contextMeaning": "隱藏複雜實作細節，僅呈現核心功能與介面給外部使用者。",
+        "examples": [
+            {
+                "english": "We discussed the importance of abstraction in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 抽象化 的重要性。"
+            },
+            {
+                "english": "Proper implementation of abstraction can solve this issue.",
+                "traditionalChinese": "正確實作 抽象化 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-capitalization-table",
+        "query": "capitalization table",
+        "phonetic": "/ˌkæp.ə.t̬ə.lɪˈzeɪ.ʃən ˌteɪ.bəl/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "股權結構表",
+        "englishDefinition": "A spreadsheet or table that shows the ownership startup capitalization of a company.",
+        "contextMeaning": "簡稱 Cap Table，記錄新創公司各創始人、員工與投資人持股比例、股份類型的表格。",
+        "examples": [
+            {
+                "english": "We discussed the importance of capitalization table in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 股權結構表 的重要性。"
+            },
+            {
+                "english": "Proper implementation of capitalization table can solve this issue.",
+                "traditionalChinese": "正確實作 股權結構表 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-vesting",
+        "query": "vesting",
+        "phonetic": "/ˈves.tɪŋ/",
+        "partOfSpeech": "noun / adjective",
+        "traditionalChinese": "股權兌現",
+        "englishDefinition": "The process by which an employee earns the right to receive shares or options.",
+        "contextMeaning": "公司分期授予員工或創辦人股權的過程，藉此鼓勵員工長期留在公司。",
+        "examples": [
+            {
+                "english": "We discussed the importance of vesting in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 股權兌現 的重要性。"
+            },
+            {
+                "english": "Proper implementation of vesting can solve this issue.",
+                "traditionalChinese": "正確實作 股權兌現 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-cliff",
+        "query": "cliff",
+        "phonetic": "/klɪf/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "股份鎖定期",
+        "englishDefinition": "A specified period before any portion of stock options or shares vests.",
+        "contextMeaning": "股權兌現計畫中的起跑點（通常為一年），在此期限前離職無法獲得任何股份。",
+        "examples": [
+            {
+                "english": "We discussed the importance of cliff in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 股份鎖定期 的重要性。"
+            },
+            {
+                "english": "Proper implementation of cliff can solve this issue.",
+                "traditionalChinese": "正確實作 股份鎖定期 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-stock-options",
+        "query": "stock options",
+        "phonetic": "/stɑːk ˈɑːp.ʃənz/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "股票選擇權",
+        "englishDefinition": "Contracts giving employees the right to buy company stock at a set price.",
+        "contextMeaning": "公司給予員工在未來以特定價格（履約價）購買公司股票的權利。",
+        "examples": [
+            {
+                "english": "We discussed the importance of stock options in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 股票選擇權 的重要性。"
+            },
+            {
+                "english": "Proper implementation of stock options can solve this issue.",
+                "traditionalChinese": "正確實作 股票選擇權 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-strike-price",
+        "query": "strike price",
+        "phonetic": "/straɪk praɪs/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "履約價",
+        "englishDefinition": "The price at which a stock option can be exercised.",
+        "contextMeaning": "員工行使股票選擇權時，購買每股股份所必須支付的約定價格。",
+        "examples": [
+            {
+                "english": "We discussed the importance of strike price in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 履約價 的重要性。"
+            },
+            {
+                "english": "Proper implementation of strike price can solve this issue.",
+                "traditionalChinese": "正確實作 履約價 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-fair-market-value",
+        "query": "fair market value",
+        "phonetic": "/fer ˌmɑːr.kɪt ˈvæl.juː/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "公允價值",
+        "englishDefinition": "The price that a willing buyer would pay to a willing seller.",
+        "contextMeaning": "指在公平交易市場中，雙方自願達成的資產或股份估算交易價格。",
+        "examples": [
+            {
+                "english": "We discussed the importance of fair market value in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 公允價值 的重要性。"
+            },
+            {
+                "english": "Proper implementation of fair market value can solve this issue.",
+                "traditionalChinese": "正確實作 公允價值 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-merger",
+        "query": "merger",
+        "phonetic": "/ˈmɝː.dʒɚ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "企業合併",
+        "englishDefinition": "A combination of two companies into one larger company.",
+        "contextMeaning": "兩家獨立的公司自願合併重組為一家全新大型企業的商業行為。",
+        "examples": [
+            {
+                "english": "We discussed the importance of merger in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 企業合併 的重要性。"
+            },
+            {
+                "english": "Proper implementation of merger can solve this issue.",
+                "traditionalChinese": "正確實作 企業合併 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-buyout",
+        "query": "buyout",
+        "phonetic": "/ˈbaɪ.aʊt/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "企業收購",
+        "englishDefinition": "The purchase of a controlling share in a company.",
+        "contextMeaning": "透過購買公司控股權或全部股份以取得其控制權的收購交易。",
+        "examples": [
+            {
+                "english": "We discussed the importance of buyout in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 企業收購 的重要性。"
+            },
+            {
+                "english": "Proper implementation of buyout can solve this issue.",
+                "traditionalChinese": "正確實作 企業收購 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-bankruptcy",
+        "query": "bankruptcy",
+        "phonetic": "/ˈbæŋ.krəp.tsi/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "破產保護",
+        "englishDefinition": "A legal proceeding involving a person or business that is unable to repay their outstanding debts.",
+        "contextMeaning": "因無力償還債務，依法向法院申請宣告破產或進行債務重組的法律程序。",
+        "examples": [
+            {
+                "english": "We discussed the importance of bankruptcy in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 破產保護 的重要性。"
+            },
+            {
+                "english": "Proper implementation of bankruptcy can solve this issue.",
+                "traditionalChinese": "正確實作 破產保護 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-margin",
+        "query": "margin",
+        "phonetic": "/ˈmɑːr.dʒɪn/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "利潤率；保證金",
+        "englishDefinition": "The difference between the seller's cost and selling price, or collateral in trading.",
+        "contextMeaning": "商業上指銷售收入扣除成本後的毛利率；金融上指開戶進行槓桿操作的抵押保證金。",
+        "examples": [
+            {
+                "english": "We discussed the importance of margin in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 利潤率；保證金 的重要性。"
+            },
+            {
+                "english": "Proper implementation of margin can solve this issue.",
+                "traditionalChinese": "正確實作 利潤率；保證金 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-EBITDA",
+        "query": "EBITDA",
+        "phonetic": "/ˈiː.bɪt.dɑː/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "稅息折舊及攤銷前利潤",
+        "englishDefinition": "Earnings before interest, taxes, depreciation, and amortization.",
+        "contextMeaning": "評估企業核心營運獲利能力的指標，排除了融資結構、稅制與非現金折舊的影響。",
+        "examples": [
+            {
+                "english": "We discussed the importance of EBITDA in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 稅息折舊及攤銷前利潤 的重要性。"
+            },
+            {
+                "english": "Proper implementation of EBITDA can solve this issue.",
+                "traditionalChinese": "正確實作 稅息折舊及攤銷前利潤 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-traction",
+        "query": "traction",
+        "phonetic": "/ˈtræk.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "市場牽引力",
+        "englishDefinition": "Proof of customer demand and progress for a startup's product.",
+        "contextMeaning": "新創公司產品在市場上的推廣成效與增長勢頭（如用戶數、營收的持續增長）。",
+        "examples": [
+            {
+                "english": "We discussed the importance of traction in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 市場牽引力 的重要性。"
+            },
+            {
+                "english": "Proper implementation of traction can solve this issue.",
+                "traditionalChinese": "正確實作 市場牽引力 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-pivot",
+        "query": "pivot",
+        "phonetic": "/ˈpɪv.ət/",
+        "partOfSpeech": "noun / verb",
+        "traditionalChinese": "商業模式轉向",
+        "englishDefinition": "A structured course correction designed to test a new hypothesis.",
+        "contextMeaning": "新創公司在原方向進展不順時，保留核心資產與學習成果，徹底改變產品或市場方向。",
+        "examples": [
+            {
+                "english": "We discussed the importance of pivot in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 商業模式轉向 的重要性。"
+            },
+            {
+                "english": "Proper implementation of pivot can solve this issue.",
+                "traditionalChinese": "正確實作 商業模式轉向 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-lifetime-value",
+        "query": "lifetime value",
+        "phonetic": "/ˈlaɪf.taɪm ˈvæl.juː/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "客戶終身價值",
+        "englishDefinition": "The total revenue a business can expect from a single customer account.",
+        "contextMeaning": "簡稱 LTV，指一個客戶在與該企業交往的整個生命週期內，預期能帶來的總淨利潤。",
+        "examples": [
+            {
+                "english": "We discussed the importance of lifetime value in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 客戶終身價值 的重要性。"
+            },
+            {
+                "english": "Proper implementation of lifetime value can solve this issue.",
+                "traditionalChinese": "正確實作 客戶終身價值 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-return-on-investment",
+        "query": "return on investment",
+        "phonetic": "/rɪˈtɝːn ɑːn ɪnˈwest.mənt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "投資報酬率",
+        "englishDefinition": "A performance measure used to evaluate the efficiency of an investment.",
+        "contextMeaning": "簡稱 ROI，用以衡量一項投資所產生的收益與其投入成本之比例。",
+        "examples": [
+            {
+                "english": "We discussed the importance of return on investment in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 投資報酬率 的重要性。"
+            },
+            {
+                "english": "Proper implementation of return on investment can solve this issue.",
+                "traditionalChinese": "正確實作 投資報酬率 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-conversion-rate",
+        "query": "conversion rate",
+        "phonetic": "/kənˈvɝː.ʒən reɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "轉換率",
+        "englishDefinition": "The percentage of users who take a desired action.",
+        "contextMeaning": "行銷與電商中，指完成特定目標行為（如註冊、購買）的訪客佔總訪客的比例。",
+        "examples": [
+            {
+                "english": "We discussed the importance of conversion rate in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 轉換率 的重要性。"
+            },
+            {
+                "english": "Proper implementation of conversion rate can solve this issue.",
+                "traditionalChinese": "正確實作 轉換率 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-addressable-market",
+        "query": "addressable market",
+        "phonetic": "/əˈdres.ə.bəl ˈmɑːr.kɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "可服務市場",
+        "englishDefinition": "The total revenue opportunity available to a product or service.",
+        "contextMeaning": "常指 TAM（總可定址市場），表示某項產品或服務在理論上能觸及的最大市場規模。",
+        "examples": [
+            {
+                "english": "We discussed the importance of addressable market in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 可服務市場 的重要性。"
+            },
+            {
+                "english": "Proper implementation of addressable market can solve this issue.",
+                "traditionalChinese": "正確實作 可服務市場 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-product-market-fit",
+        "query": "product market fit",
+        "phonetic": "/ˈprɑː.dʌkt ˈmɑːr.kɪt fɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "產品市場適配",
+        "englishDefinition": "The degree to which a product satisfies a strong market demand.",
+        "contextMeaning": "簡稱 PMF，指新創公司的產品能夠滿足一個良好市場的需求，並達到自我持續成長的狀態。",
+        "examples": [
+            {
+                "english": "We discussed the importance of product market fit in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 產品市場適配 的重要性。"
+            },
+            {
+                "english": "Proper implementation of product market fit can solve this issue.",
+                "traditionalChinese": "正確實作 產品市場適配 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-value-proposition",
+        "query": "value proposition",
+        "phonetic": "/ˈvæl.juː ˌprɑː.pəˈzɪʃ.ən/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "價值主張",
+        "englishDefinition": "A promise of value to be delivered and a belief from the customer.",
+        "contextMeaning": "企業向客戶說明其產品如何解決痛點、帶來什麼獨特利益的核心陳述。",
+        "examples": [
+            {
+                "english": "We discussed the importance of value proposition in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 價值主張 的重要性。"
+            },
+            {
+                "english": "Proper implementation of value proposition can solve this issue.",
+                "traditionalChinese": "正確實作 價值主張 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-network-effect",
+        "query": "network effect",
+        "phonetic": "/ˈnet.wɝːk ɪˌfekt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "網絡效應",
+        "englishDefinition": "The phenomenon where a service becomes more valuable as more people use it.",
+        "contextMeaning": "指使用該產品或服務的用戶越多，該產品或服務對現有 and 潛在用戶的價值就越高。",
+        "examples": [
+            {
+                "english": "We discussed the importance of network effect in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 網絡效應 的重要性。"
+            },
+            {
+                "english": "Proper implementation of network effect can solve this issue.",
+                "traditionalChinese": "正確實作 網絡效應 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-switching-costs",
+        "query": "switching costs",
+        "phonetic": "/ˈswɪtʃ.ɪŋ kɑːsts/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "轉換成本",
+        "englishDefinition": "The disadvantages that a consumer incurs as a result of changing brands.",
+        "contextMeaning": "消費者從現有產品或品牌轉換到競爭對手產品時，所需面臨的資金、時間或心理成本。",
+        "examples": [
+            {
+                "english": "We discussed the importance of switching costs in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 轉換成本 的重要性。"
+            },
+            {
+                "english": "Proper implementation of switching costs can solve this issue.",
+                "traditionalChinese": "正確實作 轉換成本 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-economies-of-scale",
+        "query": "economies of scale",
+        "phonetic": "/ɪˈkɑː.nə.miz ʌv skeɪl/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "規模經濟",
+        "englishDefinition": "A proportionate saving in costs gained by an increased level of production.",
+        "contextMeaning": "隨著生產規模擴大，固定成本得以分攤，導致每單位產品的生產成本下降的效益。",
+        "examples": [
+            {
+                "english": "We discussed the importance of economies of scale in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 規模經濟 的重要性。"
+            },
+            {
+                "english": "Proper implementation of economies of scale can solve this issue.",
+                "traditionalChinese": "正確實作 規模經濟 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-commoditization",
+        "query": "commoditization",
+        "phonetic": "/kəˌmɑː.də.t̬əˈzeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "商品化；去差異化",
+        "englishDefinition": "The process by which goods that have economic value end up becoming simple commodities.",
+        "contextMeaning": "原本具有獨特性或高利潤的產品隨競爭加劇，變成規格統一、僅能依賴價格競爭的普通商品。",
+        "examples": [
+            {
+                "english": "We discussed the importance of commoditization in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 商品化；去差異化 的重要性。"
+            },
+            {
+                "english": "Proper implementation of commoditization can solve this issue.",
+                "traditionalChinese": "正確實作 商品化；去差異化 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-differentiation",
+        "query": "differentiation",
+        "phonetic": "/ˌdɪf.ə.ren.ʃiˈeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "差異化競爭",
+        "englishDefinition": "Distinguishing a product or service from others, to make it more attractive.",
+        "contextMeaning": "企業在產品功能、品牌形象或客戶服務上創造獨特優勢，以區隔於競爭對手。",
+        "examples": [
+            {
+                "english": "We discussed the importance of differentiation in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 差異化競爭 的重要性。"
+            },
+            {
+                "english": "Proper implementation of differentiation can solve this issue.",
+                "traditionalChinese": "正確實作 差異化競爭 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-segmentation",
+        "query": "segmentation",
+        "phonetic": "/ˌseɡ.menˈteɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "市場細分",
+        "englishDefinition": "Dividing a broad consumer or business market into sub-groups.",
+        "contextMeaning": "將龐大的市場依據客戶特徵、需求或行為特點，細分為多個同質性較高的目標子市場。",
+        "examples": [
+            {
+                "english": "We discussed the importance of segmentation in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 市場細分 的重要性。"
+            },
+            {
+                "english": "Proper implementation of segmentation can solve this issue.",
+                "traditionalChinese": "正確實作 市場細分 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-intellectual-property",
+        "query": "intellectual property",
+        "phonetic": "/ˌɪn.t̬əlˈek.tʃu.əl ˈprɑː.pɚ.t̬i/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "智慧財產權",
+        "englishDefinition": "A category of property that includes intangible creations of the human intellect.",
+        "contextMeaning": "法律保護的無形創作成就，包含專利權、商標權、著作權及營業秘密。",
+        "examples": [
+            {
+                "english": "We discussed the importance of intellectual property in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 智慧財產權 的重要性。"
+            },
+            {
+                "english": "Proper implementation of intellectual property can solve this issue.",
+                "traditionalChinese": "正確實作 智慧財產權 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-non-disclosure-agreement",
+        "query": "non disclosure agreement",
+        "phonetic": "/nɑːn dɪsˈkloʊ.ʒɚ əˌɡriː.mənt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "保密協定",
+        "englishDefinition": "A legal contract governing the sharing of confidential information.",
+        "contextMeaning": "簡稱 NDA，契約雙方約定不得向第三方洩漏在合作過程中所獲取之機密資訊。",
+        "examples": [
+            {
+                "english": "We discussed the importance of non disclosure agreement in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 保密協定 的重要性。"
+            },
+            {
+                "english": "Proper implementation of non disclosure agreement can solve this issue.",
+                "traditionalChinese": "正確實作 保密協定 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-term-sheet",
+        "query": "term sheet",
+        "phonetic": "/tɝːm ʃiːt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "條款清單",
+        "englishDefinition": "A non-binding agreement setting forth the basic terms of an investment.",
+        "contextMeaning": "投資人與創辦人簽署的非約束性協議，載明投資估值、股權比例、董事會席次等核心框架。",
+        "examples": [
+            {
+                "english": "We discussed the importance of term sheet in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 條款清單 的重要性。"
+            },
+            {
+                "english": "Proper implementation of term sheet can solve this issue.",
+                "traditionalChinese": "正確實作 條款清單 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-due-diligence",
+        "query": "due diligence",
+        "phonetic": "/duː ˈdɪl.ə.dʒəns/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "盡職調查",
+        "englishDefinition": "Comprehensive appraisal of a business undertaken by a prospective buyer.",
+        "contextMeaning": "簡稱 DD，投資人或買家在簽約前對目標公司進行的財務、法務與技術實地調查。",
+        "examples": [
+            {
+                "english": "We discussed the importance of due diligence in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 盡職調查 的重要性。"
+            },
+            {
+                "english": "Proper implementation of due diligence can solve this issue.",
+                "traditionalChinese": "正確實作 盡職調查 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-pitch-deck",
+        "query": "pitch deck",
+        "phonetic": "/pɪtʃ dek/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "募資簡報",
+        "englishDefinition": "A brief presentation used to provide an audience with an overview of your business plan.",
+        "contextMeaning": "創業家向風險投資人展示公司願景、產品、市場與團隊，以爭取融資的簡報。",
+        "examples": [
+            {
+                "english": "We discussed the importance of pitch deck in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 募資簡報 的重要性。"
+            },
+            {
+                "english": "Proper implementation of pitch deck can solve this issue.",
+                "traditionalChinese": "正確實作 募資簡報 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-accelerator",
+        "query": "accelerator",
+        "phonetic": "/ækˈsel.ə.reɪ.t̬ɚ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "創業加速器",
+        "englishDefinition": "A cohort-based program that provides startups with mentorship and funding.",
+        "contextMeaning": "為早期新創公司提供限期培訓、導師指導、辦公空間與種子資金，旨在加速其成長的機構。",
+        "examples": [
+            {
+                "english": "We discussed the importance of accelerator in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 創業加速器 的重要性。"
+            },
+            {
+                "english": "Proper implementation of accelerator can solve this issue.",
+                "traditionalChinese": "正確實作 創業加速器 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-convertible-note",
+        "query": "convertible note",
+        "phonetic": "/kənˈvɝː.t̬ə.bəl noʊt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "可轉換債券",
+        "englishDefinition": "A form of short-term debt that converts into equity at a later date.",
+        "contextMeaning": "新創公司早期融資常用工具，先以借債形式借入資金，在未來融資時自動轉為股份。",
+        "examples": [
+            {
+                "english": "We discussed the importance of convertible note in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 可轉換債券 的重要性。"
+            },
+            {
+                "english": "Proper implementation of convertible note can solve this issue.",
+                "traditionalChinese": "正確實作 可轉換債券 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-valuation-cap",
+        "query": "valuation cap",
+        "phonetic": "/ˌvæl.juˈeɪ.ʃən kæp/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "估值上限",
+        "englishDefinition": "A limit on the price at which a convertible note converts into equity.",
+        "contextMeaning": "可轉債合約中的約定條款，限制投資人在未來輪次轉股時所能認列的最大估值。",
+        "examples": [
+            {
+                "english": "We discussed the importance of valuation cap in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 估值上限 的重要性。"
+            },
+            {
+                "english": "Proper implementation of valuation cap can solve this issue.",
+                "traditionalChinese": "正確實作 估值上限 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-discount-rate",
+        "query": "discount rate",
+        "phonetic": "/ˈdɪs.kaʊnt reɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "折現率；折讓率",
+        "englishDefinition": "The interest rate used to determine the present value of future cash flows.",
+        "contextMeaning": "將未來的資金收益折算為目前現值的利率；或可轉債中給予早期投資人的購股折扣。",
+        "examples": [
+            {
+                "english": "We discussed the importance of discount rate in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 折現率；折讓率 的重要性。"
+            },
+            {
+                "english": "Proper implementation of discount rate can solve this issue.",
+                "traditionalChinese": "正確實作 折現率；折讓率 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-yield",
+        "query": "yield",
+        "phonetic": "/jiːld/",
+        "partOfSpeech": "noun / verb",
+        "traditionalChinese": "收益率；產出",
+        "englishDefinition": "The earnings generated on an investment over a period of time.",
+        "contextMeaning": "金融上指投資所獲得的利息或股息回報率；技術上指生產線合格品的產出比例。",
+        "examples": [
+            {
+                "english": "We discussed the importance of yield in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 收益率；產出 的重要性。"
+            },
+            {
+                "english": "Proper implementation of yield can solve this issue.",
+                "traditionalChinese": "正確實作 收益率；產出 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-beta",
+        "query": "beta",
+        "phonetic": "/ˈbeɪ.t̬ə/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "系統性風險係數",
+        "englishDefinition": "A measure of the volatility of a security or portfolio in comparison to the market.",
+        "contextMeaning": "衡量單一股票或投資組合相對於整體市場價格波動敏感度的指標。",
+        "examples": [
+            {
+                "english": "We discussed the importance of beta in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 系統性風險係數 的重要性。"
+            },
+            {
+                "english": "Proper implementation of beta can solve this issue.",
+                "traditionalChinese": "正確實作 系統性風險係數 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-alpha",
+        "query": "alpha",
+        "phonetic": "/ˈæl.fə/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "超額報酬",
+        "englishDefinition": "A measure of the active return on an investment compared to a market index.",
+        "contextMeaning": "指投資組合經理透過主動選股或交易，所獲得高於大盤基準的超額回報。",
+        "examples": [
+            {
+                "english": "We discussed the importance of alpha in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 超額報酬 的重要性。"
+            },
+            {
+                "english": "Proper implementation of alpha can solve this issue.",
+                "traditionalChinese": "正確實作 超額報酬 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-sharpe-ratio",
+        "query": "sharpe ratio",
+        "phonetic": "/ʃɑːrp ˈreɪ.ʃi.oʊ/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "夏普值",
+        "englishDefinition": "A measure that indicates the average return minus the risk-free return per unit of volatility.",
+        "contextMeaning": "用以衡量每承受一單位總風險，能獲得多少超額報酬的投資效率指標。",
+        "examples": [
+            {
+                "english": "We discussed the importance of sharpe ratio in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 夏普值 的重要性。"
+            },
+            {
+                "english": "Proper implementation of sharpe ratio can solve this issue.",
+                "traditionalChinese": "正確實作 夏普值 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-diversification",
+        "query": "diversification",
+        "phonetic": "/dɪˌvɝː.sə.fəˈkeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "分散投資",
+        "englishDefinition": "A risk management strategy that mixes a wide variety of investments.",
+        "contextMeaning": "藉由將資金分配到不同行業、資產類別或市場，以降低整體投資風險的策略。",
+        "examples": [
+            {
+                "english": "We discussed the importance of diversification in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 分散投資 的重要性。"
+            },
+            {
+                "english": "Proper implementation of diversification can solve this issue.",
+                "traditionalChinese": "正確實作 分散投資 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-asset-allocation",
+        "query": "asset allocation",
+        "phonetic": "/ˈæs.et ˌæl.əˈkeɪ.ʃən/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "資產配置",
+        "englishDefinition": "An investment strategy that aims to balance risk and reward by apportioning assets.",
+        "contextMeaning": "在現金、債券、股票及房地產等不同資產之間分配資金的投資決策。",
+        "examples": [
+            {
+                "english": "We discussed the importance of asset allocation in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 資產配置 的重要性。"
+            },
+            {
+                "english": "Proper implementation of asset allocation can solve this issue.",
+                "traditionalChinese": "正確實作 資產配置 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-derivative",
+        "query": "derivative",
+        "phonetic": "/dɪˈrɪv.ə.t̬ɪv/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "衍生性金融商品",
+        "englishDefinition": "A contract between two or more parties whose value is based on an underlying asset.",
+        "contextMeaning": "價值取決於標的資產（如股票、商品或外匯）價格波動的金融合約。",
+        "examples": [
+            {
+                "english": "We discussed the importance of derivative in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 衍生性金融商品 的重要性。"
+            },
+            {
+                "english": "Proper implementation of derivative can solve this issue.",
+                "traditionalChinese": "正確實作 衍生性金融商品 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-call-option",
+        "query": "call option",
+        "phonetic": "/kɑːl ˈɑːp.ʃən/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "買權；看漲期權",
+        "englishDefinition": "An option contract giving the owner the right to buy an asset at a specified price.",
+        "contextMeaning": "給予持有人在特定期限內以約定價格購買標的資產權利（而非義務）的期權合約。",
+        "examples": [
+            {
+                "english": "We discussed the importance of call option in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 買權；看漲期權 的重要性。"
+            },
+            {
+                "english": "Proper implementation of call option can solve this issue.",
+                "traditionalChinese": "正確實作 買權；看漲期權 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-put-option",
+        "query": "put option",
+        "phonetic": "/pʊt ˈɑːp.ʃən/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "賣權；看跌期權",
+        "englishDefinition": "An option contract giving the owner the right to sell an asset at a specified price.",
+        "contextMeaning": "給予持有人在特定期限內以約定價格出售標的資產權利（而非義務）的期權合約。",
+        "examples": [
+            {
+                "english": "We discussed the importance of put option in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 賣權；看跌期權 的重要性。"
+            },
+            {
+                "english": "Proper implementation of put option can solve this issue.",
+                "traditionalChinese": "正確實作 賣權；看跌期權 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-margin-call",
+        "query": "margin call",
+        "phonetic": "/ˈmɑːr.dʒɪn kɑːl/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "保證金追繳",
+        "englishDefinition": "A broker's demand on an investor using leverage to deposit additional money.",
+        "contextMeaning": "交易帳戶保證金餘額低於維持水平時，券商要求投資人限期補足抵押品的通知。",
+        "examples": [
+            {
+                "english": "We discussed the importance of margin call in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 保證金追繳 的重要性。"
+            },
+            {
+                "english": "Proper implementation of margin call can solve this issue.",
+                "traditionalChinese": "正確實作 保證金追繳 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-short-selling",
+        "query": "short selling",
+        "phonetic": "/ʃɔːrt ˈsel.ɪŋ/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "做空交易",
+        "englishDefinition": "The sale of an asset that the seller has borrowed, hoping to buy it back cheaper.",
+        "contextMeaning": "向券商借入資產賣出，預期未來價格下跌後再以低價買回還款以賺取價差的交易。",
+        "examples": [
+            {
+                "english": "We discussed the importance of short selling in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 做空交易 的重要性。"
+            },
+            {
+                "english": "Proper implementation of short selling can solve this issue.",
+                "traditionalChinese": "正確實作 做空交易 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-bull-market",
+        "query": "bull market",
+        "phonetic": "/bʊl ˈmɑːr.kɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "牛市；多頭市場",
+        "englishDefinition": "A market in which share prices are rising, encouraging buying.",
+        "contextMeaning": "市場價格持續上揚、投資情緒高漲、交易熱絡的上升趨勢市場。",
+        "examples": [
+            {
+                "english": "We discussed the importance of bull market in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 牛市；多頭市場 的重要性。"
+            },
+            {
+                "english": "Proper implementation of bull market can solve this issue.",
+                "traditionalChinese": "正確實作 牛市；多頭市場 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-bear-market",
+        "query": "bear market",
+        "phonetic": "/ber ˈmɑːr.kɪt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "熊市；空頭市場",
+        "englishDefinition": "A market in which prices are falling, encouraging selling.",
+        "contextMeaning": "市場價格持續下跌（通常指大盤從高點回落20%以上）、情緒低迷的市場。",
+        "examples": [
+            {
+                "english": "We discussed the importance of bear market in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 熊市；空頭市場 的重要性。"
+            },
+            {
+                "english": "Proper implementation of bear market can solve this issue.",
+                "traditionalChinese": "正確實作 熊市；空頭市場 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-inflation",
+        "query": "inflation",
+        "phonetic": "/ɪnˈfleɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "通貨膨脹",
+        "englishDefinition": "A general increase in prices and fall in the purchasing value of money.",
+        "contextMeaning": "指商品與服務的物價水平持續上漲，導致貨幣實質購買力下降的經濟現象。",
+        "examples": [
+            {
+                "english": "We discussed the importance of inflation in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 通貨膨脹 的重要性。"
+            },
+            {
+                "english": "Proper implementation of inflation can solve this issue.",
+                "traditionalChinese": "正確實作 通貨膨脹 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-deflation",
+        "query": "deflation",
+        "phonetic": "/dɪˈfleɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "通貨緊縮",
+        "englishDefinition": "A reduction of the general level of prices in an economy.",
+        "contextMeaning": "指市場物價水平持續下降，通常伴隨著經濟衰退與消費需求低迷。",
+        "examples": [
+            {
+                "english": "We discussed the importance of deflation in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 通貨緊縮 的重要性。"
+            },
+            {
+                "english": "Proper implementation of deflation can solve this issue.",
+                "traditionalChinese": "正確實作 通貨緊縮 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-stagflation",
+        "query": "stagflation",
+        "phonetic": "/ˌstæɡˈfleɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "滯脹；停滯性通膨",
+        "englishDefinition": "Persistent high inflation combined with high unemployment and stagnant demand.",
+        "contextMeaning": "高通貨膨脹率與高失業率、低經濟增長率並存的極棘手經濟困局。",
+        "examples": [
+            {
+                "english": "We discussed the importance of stagflation in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 滯脹；停滯性通膨 的重要性。"
+            },
+            {
+                "english": "Proper implementation of stagflation can solve this issue.",
+                "traditionalChinese": "正確實作 滯脹；停滯性通膨 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-gross-domestic-product",
+        "query": "gross domestic product",
+        "phonetic": "/ɡroʊs dəˈmes.tɪk ˈprɑː.dʌkt/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "國內生產總值",
+        "englishDefinition": "The total value of goods produced and services provided in a country.",
+        "contextMeaning": "簡稱 GDP，在特定時期內一個國家境內生產的所有最終商品與服務的市場總價值。",
+        "examples": [
+            {
+                "english": "We discussed the importance of gross domestic product in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 國內生產總值 的重要性。"
+            },
+            {
+                "english": "Proper implementation of gross domestic product can solve this issue.",
+                "traditionalChinese": "正確實作 國內生產總值 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-yield-curve",
+        "query": "yield curve",
+        "phonetic": "/jiːld kɝːv/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "收益率曲線",
+        "englishDefinition": "A graph showing the relation between bond yields and their maturities.",
+        "contextMeaning": "將不同期限但信用評級相同的債券收益率繪製成圖的曲線，常用來預測經濟走勢。",
+        "examples": [
+            {
+                "english": "We discussed the importance of yield curve in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 收益率曲線 的重要性。"
+            },
+            {
+                "english": "Proper implementation of yield curve can solve this issue.",
+                "traditionalChinese": "正確實作 收益率曲線 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-treasury-bill",
+        "query": "treasury bill",
+        "phonetic": "/ˈtreʒ.ɚ.i bɪl/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "國庫券",
+        "englishDefinition": "A short-term US government debt obligation backed by the Treasury Department.",
+        "contextMeaning": "政府發行的一年期以內短期債務證券，被市場視為無風險資產的代表。",
+        "examples": [
+            {
+                "english": "We discussed the importance of treasury bill in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 國庫券 的重要性。"
+            },
+            {
+                "english": "Proper implementation of treasury bill can solve this issue.",
+                "traditionalChinese": "正確實作 國庫券 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-sovereign-debt",
+        "query": "sovereign debt",
+        "phonetic": "/ˈsɑː.vrən det/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "主權債務",
+        "englishDefinition": "Bonds issued by a national government in a foreign or domestic currency.",
+        "contextMeaning": "由主權國家政府發行的公債，其信用度依賴於該國政府的財稅能力與信譽。",
+        "examples": [
+            {
+                "english": "We discussed the importance of sovereign debt in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 主權債務 的重要性。"
+            },
+            {
+                "english": "Proper implementation of sovereign debt can solve this issue.",
+                "traditionalChinese": "正確實作 主權債務 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-market-maker",
+        "query": "market maker",
+        "phonetic": "/ˈmɑːr.kɪt ˌmeɪ.kɚ/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "做市商",
+        "englishDefinition": "A dealer that stands ready to buy or sell a security at publicly quoted prices.",
+        "contextMeaning": "在金融市場上持續報出買入與賣出價，提供市場流動性並以此賺取買賣差價的特許機構。",
+        "examples": [
+            {
+                "english": "We discussed the importance of market maker in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 做市商 的重要性。"
+            },
+            {
+                "english": "Proper implementation of market maker can solve this issue.",
+                "traditionalChinese": "正確實作 做市商 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-bid-ask-spread",
+        "query": "bid ask spread",
+        "phonetic": "/bɪd æsk spred/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "買賣價差",
+        "englishDefinition": "The amount by which the ask price exceeds the bid price.",
+        "contextMeaning": "市場上買方最高願意支付的價格與賣方最低願意接受的價格之間的差額。",
+        "examples": [
+            {
+                "english": "We discussed the importance of bid ask spread in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 買賣價差 的重要性。"
+            },
+            {
+                "english": "Proper implementation of bid ask spread can solve this issue.",
+                "traditionalChinese": "正確實作 買賣價差 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-order-book",
+        "query": "order book",
+        "phonetic": "/ˈɔːr.dɚ bʊk/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "委託訂單簿",
+        "englishDefinition": "A list of open buy and sell orders for a financial instrument.",
+        "contextMeaning": "交易系統即時呈現之未成交買賣申報明細簿，反映了各價位的供需強度。",
+        "examples": [
+            {
+                "english": "We discussed the importance of order book in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 委託訂單簿 的重要性。"
+            },
+            {
+                "english": "Proper implementation of order book can solve this issue.",
+                "traditionalChinese": "正確實作 委託訂單簿 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-limit-order",
+        "query": "limit order",
+        "phonetic": "/ˈlɪm.ɪt ˌɔːr.dɚ/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "限價單",
+        "englishDefinition": "An order to buy or sell a stock at a specific price or better.",
+        "contextMeaning": "指示交易系統僅在達到約定價格或更好的價格時，才執行買進或賣出的交易委託。",
+        "examples": [
+            {
+                "english": "We discussed the importance of limit order in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 限價單 的重要性。"
+            },
+            {
+                "english": "Proper implementation of limit order can solve this issue.",
+                "traditionalChinese": "正確實作 限價單 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-stop-loss",
+        "query": "stop loss",
+        "phonetic": "/stɑːp lɑːs/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "止損委託",
+        "englishDefinition": "An order placed with a broker to buy or sell once the stock reaches a certain price.",
+        "contextMeaning": "設定當資產跌破特定價格時自動觸發賣出以控制最大虧損額的交易指令。",
+        "examples": [
+            {
+                "english": "We discussed the importance of stop loss in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 止損委託 的重要性。"
+            },
+            {
+                "english": "Proper implementation of stop loss can solve this issue.",
+                "traditionalChinese": "正確實作 止損委託 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-overfitting",
+        "query": "overfitting",
+        "phonetic": "/ˌoʊ.vɚˈfɪt.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "過度擬合",
+        "englishDefinition": "A modeling error in machine learning where a function fits the training data too closely.",
+        "contextMeaning": "機器學習模型在訓練集上表現極佳，但因過度記憶雜訊導致在新數據上泛化能力差。",
+        "examples": [
+            {
+                "english": "We discussed the importance of overfitting in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 過度擬合 的重要性。"
+            },
+            {
+                "english": "Proper implementation of overfitting can solve this issue.",
+                "traditionalChinese": "正確實作 過度擬合 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-underfitting",
+        "query": "underfitting",
+        "phonetic": "/ˌʌn.dɚˈfɪt.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "擬合不足",
+        "englishDefinition": "A scenario where a machine learning model cannot capture the underlying trend.",
+        "contextMeaning": "機器學習模型太過簡單，無法有效捕捉訓練數據中的核心規律，導致訓練與測試效能皆差。",
+        "examples": [
+            {
+                "english": "We discussed the importance of underfitting in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 擬合不足 的重要性。"
+            },
+            {
+                "english": "Proper implementation of underfitting can solve this issue.",
+                "traditionalChinese": "正確實作 擬合不足 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-regression",
+        "query": "regression",
+        "phonetic": "/rɪˈgreʃ.ən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "迴歸分析",
+        "englishDefinition": "A statistical method to model relationship between a dependent and independent variables.",
+        "contextMeaning": "預測連續數值型目標（如預估房價或股票價格）的統計學與機器學習技術。",
+        "examples": [
+            {
+                "english": "We discussed the importance of regression in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 迴歸分析 的重要性。"
+            },
+            {
+                "english": "Proper implementation of regression can solve this issue.",
+                "traditionalChinese": "正確實作 迴歸分析 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-classification",
+        "query": "classification",
+        "phonetic": "/ˌklæs.ə.fəˈkeɪ.ʃən/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "分類分析",
+        "englishDefinition": "The process of predicting the category or class of given data points.",
+        "contextMeaning": "預測數據屬於哪些特定類別（如垃圾郵件識別、圖像物體標記）的機器學習任務。",
+        "examples": [
+            {
+                "english": "We discussed the importance of classification in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 分類分析 的重要性。"
+            },
+            {
+                "english": "Proper implementation of classification can solve this issue.",
+                "traditionalChinese": "正確實作 分類分析 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-neural-network",
+        "query": "neural network",
+        "phonetic": "/ˈnʊr.əl ˈnet.wɝːk/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "類神經網路",
+        "englishDefinition": "A computer system modeled on the human brain and nervous system.",
+        "contextMeaning": "模擬生物大腦結構、由大量相互連接的節點（神經元）所組成的深度學習模型架構。",
+        "examples": [
+            {
+                "english": "We discussed the importance of neural network in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 類神經網路 的重要性。"
+            },
+            {
+                "english": "Proper implementation of neural network can solve this issue.",
+                "traditionalChinese": "正確實作 類神經網路 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-transformer",
+        "query": "transformer",
+        "phonetic": "/trænsˈfɔːr.mɚ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "變形金剛架構",
+        "englishDefinition": "A deep learning model architecture that adopts the self-attention mechanism.",
+        "contextMeaning": "基於自注意力機制的神經網路架構，是目前現代大型語言模型（LLM）的技術基石。",
+        "examples": [
+            {
+                "english": "We discussed the importance of transformer in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 變形金剛架構 的重要性。"
+            },
+            {
+                "english": "Proper implementation of transformer can solve this issue.",
+                "traditionalChinese": "正確實作 變形金剛架構 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-prompt-engineering",
+        "query": "prompt engineering",
+        "phonetic": "/prɑːmpt ˌen.dʒɪˈnɪr.ɪŋ/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "提示詞工程",
+        "englishDefinition": "The practice of structuring text that can be interpreted by a generative AI model.",
+        "contextMeaning": "藉由設計與優化給予生成式 AI 模型的輸入指令，以引導其輸出最佳品質結果的技術。",
+        "examples": [
+            {
+                "english": "We discussed the importance of prompt engineering in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 提示詞工程 的重要性。"
+            },
+            {
+                "english": "Proper implementation of prompt engineering can solve this issue.",
+                "traditionalChinese": "正確實作 提示詞工程 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-embedding",
+        "query": "embedding",
+        "phonetic": "/ɪmˈbed.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "嵌入向量",
+        "englishDefinition": "A representation of words or concepts as vectors in a multi-dimensional space.",
+        "contextMeaning": "將詞彙、文本或圖像轉換為多維度實數向量，以捕捉語意關聯度的技術。",
+        "examples": [
+            {
+                "english": "We discussed the importance of embedding in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 嵌入向量 的重要性。"
+            },
+            {
+                "english": "Proper implementation of embedding can solve this issue.",
+                "traditionalChinese": "正確實作 嵌入向量 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-fine-tuning",
+        "query": "fine tuning",
+        "phonetic": "/faɪn ˈtuːn.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "微調訓練",
+        "englishDefinition": "Taking a pre-trained model and training it further on a custom dataset.",
+        "contextMeaning": "在預訓練模型的基礎上，使用特定領域的自訂數據集進行二次訓練以適應特定任務。",
+        "examples": [
+            {
+                "english": "We discussed the importance of fine tuning in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 微調訓練 的重要性。"
+            },
+            {
+                "english": "Proper implementation of fine tuning can solve this issue.",
+                "traditionalChinese": "正確實作 微調訓練 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-load-balancing",
+        "query": "load balancing",
+        "phonetic": "/loʊd ˈbæl.əns.ɪŋ/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "負載平衡",
+        "englishDefinition": "Distributing network traffic across a cluster of servers.",
+        "contextMeaning": "將網路流量與運作要求均勻分發到後端多個伺服器上的流量分散技術。",
+        "examples": [
+            {
+                "english": "We discussed the importance of load balancing in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 負載平衡 的重要性。"
+            },
+            {
+                "english": "Proper implementation of load balancing can solve this issue.",
+                "traditionalChinese": "正確實作 負載平衡 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-reverse-proxy",
+        "query": "reverse proxy",
+        "phonetic": "/rɪˈvɝːs ˈprɑːk.si/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "反向代理",
+        "englishDefinition": "A server that sits in front of web servers and forwards client requests.",
+        "contextMeaning": "代表後端伺服器接收客戶端請求，再將請求轉發至實際主機的邊緣伺服器。",
+        "examples": [
+            {
+                "english": "We discussed the importance of reverse proxy in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 反向代理 的重要性。"
+            },
+            {
+                "english": "Proper implementation of reverse proxy can solve this issue.",
+                "traditionalChinese": "正確實作 反向代理 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-content-delivery-network",
+        "query": "content delivery network",
+        "phonetic": "/ˈkɑːn.tent dɪˈlɪv.ɚ.i ˈnet.wɝ¨k/",
+        "partOfSpeech": "noun phrase",
+        "traditionalChinese": "內容傳遞網路",
+        "englishDefinition": "A geographically distributed network of proxy servers.",
+        "contextMeaning": "簡稱 CDN，透過在全球部署快取伺服器，將靜態資源就近傳送給使用者的網絡架構。",
+        "examples": [
+            {
+                "english": "We discussed the importance of content delivery network in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 內容傳遞網路 的重要性。"
+            },
+            {
+                "english": "Proper implementation of content delivery network can solve this issue.",
+                "traditionalChinese": "正確實作 內容傳遞網路 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-firewall",
+        "query": "firewall",
+        "phonetic": "/ˈfaɪr.wɑːl/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "防火牆",
+        "englishDefinition": "A network security system that monitors and controls traffic.",
+        "contextMeaning": "根據預設的安全規則，監控並控制進出網絡之流量的網絡安全系統。",
+        "examples": [
+            {
+                "english": "We discussed the importance of firewall in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 防火牆 的重要性。"
+            },
+            {
+                "english": "Proper implementation of firewall can solve this issue.",
+                "traditionalChinese": "正確實作 防火牆 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    },
+    {
+        "id": "builtin-handshake",
+        "query": "handshake",
+        "phonetic": "/ˈhænd.ʃeɪk/",
+        "partOfSpeech": "noun",
+        "traditionalChinese": "握手協定",
+        "englishDefinition": "An automated process of negotiation that dynamically establishes parameters of a channel.",
+        "contextMeaning": "通訊協議中，兩台主機在開始傳輸資料前，確認連線參數與金鑰的安全協商步驟。",
+        "examples": [
+            {
+                "english": "We discussed the importance of handshake in our meeting.",
+                "traditionalChinese": "我們在會議中討論了 握手協定 的重要性。"
+            },
+            {
+                "english": "Proper implementation of handshake can solve this issue.",
+                "traditionalChinese": "正確實作 握手協定 可以解決這個問題。"
+            }
+        ],
+        "sources": [
+            "Built-in Dictionary"
+        ],
+        "sourceLabel": "Built-in Dictionary"
+    }
+]
