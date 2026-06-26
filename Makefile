@@ -1,4 +1,4 @@
-.PHONY: build build-release run verify install-local reinstall clean
+.PHONY: build build-release run verify install-local reinstall clean dmg
 
 build:
 	./script/build_and_run.sh build
@@ -18,5 +18,9 @@ install-local:
 reinstall:
 	./script/build_and_run.sh reinstall
 
+dmg:
+	./script/package_dmg.sh
+
 clean:
 	./script/build_and_run.sh clean
+
