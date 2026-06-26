@@ -96,14 +96,30 @@ struct SavedWordsPageView: View {
     @State private var isReviewing = false
     @State private var reviewIndex = 0
     @State private var isAnswerVisible = false
+    @State private var reviewModeOnlyDue = true
 
     private var filteredEntries: [LookupEntry] {
         store.filteredSavedEntries(searchText: searchText, tag: selectedTag.isEmpty ? nil : selectedTag)
     }
 
     private var reviewEntries: [LookupEntry] {
-        store.savedEntries.sorted {
-            reviewPriority(for: $0) < reviewPriority(for: $1)
+        let entries = store.savedEntries
+        if reviewModeOnlyDue {
+            let due = entries.filter { store.isDueForReview(for: $0.id) }
+            return due.sorted {
+                let meta0 = store.savedMetadata(for: $0.id)
+                let meta1 = store.savedMetadata(for: $1.id)
+                if meta0.nextReviewDate == meta1.nextReviewDate {
+                    return meta0.savedAt < meta1.savedAt
+                }
+                return meta0.nextReviewDate < meta1.nextReviewDate
+            }
+        } else {
+            return entries.sorted {
+                let meta0 = store.savedMetadata(for: $0.id)
+                let meta1 = store.savedMetadata(for: $1.id)
+                return meta0.nextReviewDate < meta1.nextReviewDate
+            }
         }
     }
 
@@ -118,6 +134,15 @@ struct SavedWordsPageView: View {
                         .foregroundStyle(LexiLensTheme.muted)
                 }
                 Spacer()
+
+                Picker("", selection: $reviewModeOnlyDue) {
+                    Text(store.language == .traditionalChinese ? "僅到期單字" : "Due Only").tag(true)
+                    Text(store.language == .traditionalChinese ? "全部單字" : "All Words").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 160)
+                .disabled(store.savedEntries.isEmpty)
+
                 Button {
                     startReview()
                 } label: {
@@ -125,7 +150,8 @@ struct SavedWordsPageView: View {
                         .font(.system(size: 13, weight: .semibold))
                 }
                 .buttonStyle(.bordered)
-                .disabled(store.savedEntries.isEmpty)
+                .disabled(reviewEntries.isEmpty)
+
                 Button {
                     exportSavedWords()
                 } label: {
@@ -233,15 +259,18 @@ struct SavedWordsPageView: View {
     }
 
     private func nextReviewCard() {
-        reviewIndex = min(reviewIndex + 1, max(reviewEntries.count - 1, 0))
-        isAnswerVisible = false
-    }
-
-    private func reviewPriority(for entry: LookupEntry) -> Int {
-        switch store.savedMetadata(for: entry.id).reviewState {
-        case .review: 0
-        case .new: 1
-        case .familiar: 2
+        if reviewIndex >= reviewEntries.count - 1 {
+            isReviewing = false
+            isAnswerVisible = false
+            exportMessage = store.language == .traditionalChinese ? "🎉 恭喜！您已完成今日的單字複習！" : "🎉 Congratulations! You have completed today's review!"
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+                if exportMessage?.hasPrefix("🎉") == true {
+                    exportMessage = nil
+                }
+            }
+        } else {
+            reviewIndex += 1
+            isAnswerVisible = false
         }
     }
 }
@@ -259,7 +288,7 @@ struct SavedWordsReviewPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label(store.language == .traditionalChinese ? "複習模式" : "Review Mode", systemImage: "rectangle.stack")
+                Label(store.language == .traditionalChinese ? "複習模式 (SM-2)" : "Review Mode (SM-2)", systemImage: "rectangle.stack")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(LexiLensTheme.teal)
                 Spacer()
@@ -304,16 +333,56 @@ struct SavedWordsReviewPanel: View {
                 Button(store.language == .traditionalChinese ? "下一張" : "Next", action: onNext)
                     .disabled(index >= count - 1)
                 Spacer()
-                Button(store.language == .traditionalChinese ? "要複習" : "Review") {
-                    store.updateSavedReviewState(for: entry.id, state: .review)
-                    onNext()
-                }
-                Button(store.language == .traditionalChinese ? "已熟悉" : "Familiar") {
-                    store.updateSavedReviewState(for: entry.id, state: .familiar)
-                    onNext()
-                }
             }
             .font(.system(size: 12, weight: .semibold))
+
+            if isAnswerVisible {
+                Divider()
+                    .padding(.vertical, 4)
+
+                HStack(spacing: 8) {
+                    Text(store.language == .traditionalChinese ? "記憶成效評分：" : "Recall Quality:")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.muted)
+
+                    Button(action: {
+                        store.recordSM2Review(for: entry.id, quality: 1)
+                        onNext()
+                    }) {
+                        Text(store.language == .traditionalChinese ? "🔴 重來" : "🔴 Again")
+                    }
+                    .buttonStyle(.bordered)
+                    .help(store.language == .traditionalChinese ? "完全忘記或答錯，明天再次複習" : "Forgot or incorrect, review again tomorrow")
+
+                    Button(action: {
+                        store.recordSM2Review(for: entry.id, quality: 3)
+                        onNext()
+                    }) {
+                        Text(store.language == .traditionalChinese ? "🟡 困難" : "🟡 Hard")
+                    }
+                    .buttonStyle(.bordered)
+                    .help(store.language == .traditionalChinese ? "勉強答對，間隔維持不變" : "Correct with difficulty, keep interval short")
+
+                    Button(action: {
+                        store.recordSM2Review(for: entry.id, quality: 4)
+                        onNext()
+                    }) {
+                        Text(store.language == .traditionalChinese ? "🔵 良好" : "🔵 Good")
+                    }
+                    .buttonStyle(.bordered)
+                    .help(store.language == .traditionalChinese ? "正確答對，延長複習間隔" : "Correct with some effort, extend interval")
+
+                    Button(action: {
+                        store.recordSM2Review(for: entry.id, quality: 5)
+                        onNext()
+                    }) {
+                        Text(store.language == .traditionalChinese ? "🟢 簡單" : "🟢 Easy")
+                    }
+                    .buttonStyle(.bordered)
+                    .help(store.language == .traditionalChinese ? "輕鬆答對，大幅延長複習間隔" : "Correct instantly, significantly extend interval")
+                }
+                .font(.system(size: 12, weight: .semibold))
+            }
         }
         .padding(16)
         .background(LexiLensTheme.amberSoft)

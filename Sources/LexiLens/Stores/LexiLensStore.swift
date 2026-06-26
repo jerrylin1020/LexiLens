@@ -50,15 +50,45 @@ struct SavedWordMetadata: Codable, Equatable {
     var tag: String
     var savedAt: Date
     var reviewState: SavedWordReviewState
+    
+    // Spaced Repetition (SM-2) fields
+    var repetitions: Int
+    var interval: Int // in days
+    var easeFactor: Double
+    var nextReviewDate: Date
 
-    static func fresh() -> SavedWordMetadata {
-        SavedWordMetadata(tag: "", savedAt: Date(), reviewState: .new)
+    private enum CodingKeys: String, CodingKey {
+        case tag, savedAt, reviewState, repetitions, interval, easeFactor, nextReviewDate
     }
 
-    init(tag: String, savedAt: Date, reviewState: SavedWordReviewState) {
+    static func fresh() -> SavedWordMetadata {
+        SavedWordMetadata(
+            tag: "",
+            savedAt: Date(),
+            reviewState: .new,
+            repetitions: 0,
+            interval: 0,
+            easeFactor: 2.5,
+            nextReviewDate: Date.distantPast
+        )
+    }
+
+    init(
+        tag: String,
+        savedAt: Date,
+        reviewState: SavedWordReviewState,
+        repetitions: Int = 0,
+        interval: Int = 0,
+        easeFactor: Double = 2.5,
+        nextReviewDate: Date = Date.distantPast
+    ) {
         self.tag = tag
         self.savedAt = savedAt
         self.reviewState = reviewState
+        self.repetitions = repetitions
+        self.interval = interval
+        self.easeFactor = easeFactor
+        self.nextReviewDate = nextReviewDate
     }
 
     init(from decoder: Decoder) throws {
@@ -66,6 +96,11 @@ struct SavedWordMetadata: Codable, Equatable {
         tag = try container.decodeIfPresent(String.self, forKey: .tag) ?? ""
         savedAt = try container.decodeIfPresent(Date.self, forKey: .savedAt) ?? Date()
         reviewState = try container.decodeIfPresent(SavedWordReviewState.self, forKey: .reviewState) ?? .new
+        
+        repetitions = try container.decodeIfPresent(Int.self, forKey: .repetitions) ?? 0
+        interval = try container.decodeIfPresent(Int.self, forKey: .interval) ?? 0
+        easeFactor = try container.decodeIfPresent(Double.self, forKey: .easeFactor) ?? 2.5
+        nextReviewDate = try container.decodeIfPresent(Date.self, forKey: .nextReviewDate) ?? Date.distantPast
     }
 }
 
@@ -487,6 +522,47 @@ final class LexiLensStore: ObservableObject {
         var metadata = savedMetadata(for: id)
         metadata.reviewState = state
         savedWordMetadata[id] = metadata
+    }
+
+    func isDueForReview(for id: String) -> Bool {
+        let metadata = savedMetadata(for: id)
+        let calendar = Calendar.current
+        let reviewDay = calendar.startOfDay(for: metadata.nextReviewDate)
+        let today = calendar.startOfDay(for: Date())
+        return reviewDay <= today
+    }
+
+    func recordSM2Review(for id: String, quality: Int) {
+        guard savedLookupIDs.contains(id) else { return }
+        var metadata = savedMetadata(for: id)
+
+        let q = Double(quality)
+        if quality >= 3 {
+            if metadata.repetitions == 0 {
+                metadata.interval = 1
+            } else if metadata.repetitions == 1 {
+                metadata.interval = 6
+            } else {
+                metadata.interval = Int(ceil(Double(metadata.interval) * metadata.easeFactor))
+            }
+            metadata.repetitions += 1
+            metadata.reviewState = .familiar
+        } else {
+            metadata.repetitions = 0
+            metadata.interval = 1
+            metadata.reviewState = .review
+        }
+
+        metadata.easeFactor = metadata.easeFactor + (0.1 - (5.0 - q) * (0.08 + (5.0 - q) * 0.02))
+        if metadata.easeFactor < 1.3 {
+            metadata.easeFactor = 1.3
+        }
+
+        let calendar = Calendar.current
+        metadata.nextReviewDate = calendar.date(byAdding: .day, value: metadata.interval, to: calendar.startOfDay(for: Date())) ?? Date()
+
+        savedWordMetadata[id] = metadata
+        persist()
     }
 
     func filteredSavedEntries(searchText: String, tag: String?) -> [LookupEntry] {
