@@ -138,13 +138,13 @@ struct QuickLookupView: View {
                 .padding(.bottom, 2)
 
             DefinitionCard(title: L10n.text(.quickTranslation, store.language)) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 14) {
                     Text(entry.translation)
-                        .font(.system(size: 24, weight: .bold))
-                    Text(entry.definition)
-                        .font(.system(size: 15))
-                        .lineSpacing(5)
-                        .foregroundStyle(Color(red: 0.169, green: 0.208, blue: 0.196))
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(LexiLensTheme.ink)
+
+                    StructuredDefinitionView(definition: entry.definition, query: entry.query)
+
                     FlowLayout(spacing: 8) {
                         ForEach(entry.sourceBadges) { badge in
                             Text(badge.title)

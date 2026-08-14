@@ -164,18 +164,22 @@ struct InspectorLookupDeck: View {
                 .lexCard()
             } else {
                 ForEach(entries) { entry in
-                    Button {
+                    DeckItemView(
+                        item: DeckItem(title: entry.query, subtitle: entry.translation)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(store.selectedLookupID == entry.id ? LexiLensTheme.teal : Color.clear, lineWidth: 1)
+                    )
+                    .contentShape(Rectangle())
+                    .onTapGesture(count: 2) {
                         store.selectLookup(entry.id)
-                    } label: {
-                        DeckItemView(
-                            item: DeckItem(title: entry.query, subtitle: entry.translation)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(store.selectedLookupID == entry.id ? LexiLensTheme.teal : Color.clear, lineWidth: 1)
-                        )
+                        NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
                     }
-                    .buttonStyle(.plain)
+                    .onTapGesture(count: 1) {
+                        store.selectLookup(entry.id)
+                    }
+                    .help(store.language == .traditionalChinese ? "點擊選取，按兩下進入快速查詢" : "Click to select, double-click to open Quick Lookup")
                 }
             }
         }

@@ -157,6 +157,14 @@ final class LocalLookupHTTPServer {
     private func lookupResponse(for text: String) -> Data {
         syncMenuBarLookup(for: text)
 
+        // 1. Primary: macOS System Built-in Dictionary
+        if let systemEntry = SystemDictionaryService.shared.lookup(text) {
+            let match = LookupMatch(requestedQuery: text, entry: systemEntry, matchType: .exact)
+            let saved = isSavedLookup(id: systemEntry.id)
+            return httpResponse(status: "200 OK", body: LookupResponse(match: match, saved: saved))
+        }
+
+        // 2. Fallback: Local SQLite Index
         do {
             let index = try SQLiteDictionaryIndex()
             guard let match = index.match(matching: text) else {

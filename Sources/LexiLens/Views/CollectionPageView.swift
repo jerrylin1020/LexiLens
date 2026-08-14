@@ -60,24 +60,28 @@ struct LookupCollectionPageView: View {
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 12)], spacing: 12) {
                     ForEach(entries) { entry in
-                        Button {
-                            store.selectLookup(entry.id)
-                        } label: {
-                            LookupSummaryCard(
-                                entry: entry,
-                                isSelected: store.selectedLookupID == entry.id,
-                                action: entryAction,
-                                actionHandler: {
-                                    switch entryAction {
-                                    case .none:
-                                        break
-                                    case .removeSaved:
-                                        store.removeSaved(entry.id)
-                                    }
+                        LookupSummaryCard(
+                            entry: entry,
+                            isSelected: store.selectedLookupID == entry.id,
+                            action: entryAction,
+                            actionHandler: {
+                                switch entryAction {
+                                case .none:
+                                    break
+                                case .removeSaved:
+                                    store.removeSaved(entry.id)
                                 }
-                            )
+                            }
+                        )
+                        .contentShape(Rectangle())
+                        .onTapGesture(count: 2) {
+                            store.selectLookup(entry.id)
+                            NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
                         }
-                        .buttonStyle(.plain)
+                        .onTapGesture(count: 1) {
+                            store.selectLookup(entry.id)
+                        }
+                        .help(store.language == .traditionalChinese ? "點擊選取，按兩下進入快速查詢" : "Click to select, double-click to open Quick Lookup")
                     }
                 }
             }
@@ -398,6 +402,10 @@ struct SavedWordCard: View {
     let entry: LookupEntry
     @ObservedObject var store: LexiLensStore
 
+    private var isSelected: Bool {
+        store.selectedLookupID == entry.id
+    }
+
     private var tagBinding: Binding<String> {
         Binding(
             get: { store.savedMetadata(for: entry.id).tag },
@@ -406,56 +414,116 @@ struct SavedWordCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                store.selectLookup(entry.id)
-            } label: {
-                LookupSummaryCard(
-                    entry: entry,
-                    isSelected: store.selectedLookupID == entry.id,
-                    pronunciationAction: {
-                        store.playPronunciation(for: entry.query)
-                    },
-                    language: store.language
-                )
-            }
-            .buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: 0) {
+            // Main Top Word Body (Interactive / Double-clickable)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(entry.query)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(LexiLensTheme.ink)
+                        .lineLimit(1)
 
+                    Button {
+                        store.playPronunciation(for: entry.query)
+                    } label: {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(width: 24, height: 24)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(LexiLensTheme.teal)
+                    .background(LexiLensTheme.tealSoft)
+                    .clipShape(Circle())
+                    .help(L10n.text(.playPronunciation, store.language))
+
+                    Spacer()
+
+                    Text(entry.sourceLabel)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(LexiLensTheme.teal)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(LexiLensTheme.tealSoft)
+                        .clipShape(Capsule())
+                }
+
+                Text(entry.translation)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LexiLensTheme.ink)
+                    .lineLimit(2)
+
+                Text(entry.contextMeaning)
+                    .font(.system(size: 12))
+                    .lineSpacing(3)
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
+            .padding(14)
+            .contentShape(Rectangle())
+            .onTapGesture(count: 2) {
+                store.selectLookup(entry.id)
+                NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
+            }
+            .onTapGesture(count: 1) {
+                store.selectLookup(entry.id)
+            }
+            .help(store.language == .traditionalChinese ? "點擊選取，按兩下進入快速查詢" : "Click to select, double-click to open Quick Lookup")
+
+            Divider()
+
+            // Unified Bottom Action / Tag Bar
             HStack(spacing: 8) {
                 ReviewStatePill(state: store.savedMetadata(for: entry.id).reviewState, language: store.language)
+
                 HStack(spacing: 6) {
                     Image(systemName: "tag")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(LexiLensTheme.teal)
+
                     HighContrastTextField(
                         text: tagBinding,
                         placeholder: store.language == .traditionalChinese ? "加入標籤" : "Add tag"
                     )
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 12, weight: .medium))
                 }
-                .padding(.horizontal, 10)
-                .frame(height: 32)
-                .background(LexiLensTheme.panel)
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .padding(.horizontal, 8)
+                .frame(height: 28)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .stroke(LexiLensTheme.line)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(LexiLensTheme.line.opacity(0.8), lineWidth: 1)
                 )
 
                 Button {
                     store.removeSaved(entry.id)
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 12, weight: .bold))
-                        .frame(width: 32, height: 32)
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 28, height: 28)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(LexiLensTheme.muted)
-                .background(LexiLensTheme.panelSoft)
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(LexiLensTheme.line.opacity(0.8), lineWidth: 1)
+                )
                 .help(store.language == .traditionalChinese ? "從已存單字刪除" : "Remove from saved words")
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(isSelected ? LexiLensTheme.tealSoft.opacity(0.4) : Color(red: 0.98, green: 0.985, blue: 0.98))
         }
+        .background(isSelected ? LexiLensTheme.tealSoft.opacity(0.2) : Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(isSelected ? LexiLensTheme.teal : LexiLensTheme.line, lineWidth: isSelected ? 1.5 : 1)
+        )
+        .shadow(color: Color.black.opacity(isSelected ? 0.06 : 0.03), radius: 4, x: 0, y: 2)
     }
 }
 
@@ -548,10 +616,10 @@ struct ReviewStatePill: View {
         Text(title)
             .font(.system(size: 11, weight: .bold))
             .foregroundStyle(color)
-            .padding(.horizontal, 9)
-            .frame(height: 32)
+            .padding(.horizontal, 8)
+            .frame(height: 28)
             .background(color.opacity(0.12))
-            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 
     private var title: String {

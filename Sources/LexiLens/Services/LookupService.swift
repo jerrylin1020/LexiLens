@@ -65,8 +65,14 @@ struct IndexedLookupService: LookupService {
             return .notFound(query)
         }
 
+        // 1. Primary: macOS System Built-in Dictionary (譯典通, New Oxford, etc.)
+        if let systemEntry = SystemDictionaryService.shared.lookup(normalized) {
+            return .found(LookupMatch(requestedQuery: query, entry: systemEntry, matchType: .exact))
+        }
+
         try? await Task.sleep(for: delay)
 
+        // 2. Fallback: SQLite local index (ECDICT, CC-CEDICT, custom JSON)
         if let match = index.match(matching: normalized) {
             return .found(match)
         }
