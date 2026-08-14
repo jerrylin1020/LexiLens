@@ -199,6 +199,10 @@ final class LexiLensStore: ObservableObject {
         didSet { persist() }
     }
 
+    @Published var ocrLookupShortcut: AppShortcut {
+        didSet { persist() }
+    }
+
     @Published var webSelectionTriggerMode: WebSelectionTriggerMode {
         didSet {
             persist()
@@ -280,6 +284,7 @@ final class LexiLensStore: ObservableObject {
             resetDictionaryShortcut = snapshot.resetDictionaryShortcut
             menuBarLookupShortcut = snapshot.menuBarLookupShortcut
             selectedTextLookupShortcut = snapshot.selectedTextLookupShortcut
+            ocrLookupShortcut = snapshot.ocrLookupShortcut
             webSelectionTriggerMode = snapshot.webSelectionTriggerMode
             selectedCLIProvider = snapshot.selectedCLIProvider
             contextExplanationHotkey = snapshot.contextExplanationHotkey
@@ -303,6 +308,7 @@ final class LexiLensStore: ObservableObject {
             resetDictionaryShortcut = .commandR
             menuBarLookupShortcut = .commandOptionSpace
             selectedTextLookupShortcut = .controlOptionSpace
+            ocrLookupShortcut = .controlOptionO
             webSelectionTriggerMode = defaults.string(forKey: LexiLensPreferences.webSelectionTriggerModeKey)
                 .flatMap(WebSelectionTriggerMode.init(rawValue:)) ?? .automatic
             selectedCLIProvider = defaults.string(forKey: LexiLensPreferences.selectedCLIProviderKey)
@@ -745,6 +751,7 @@ final class LexiLensStore: ObservableObject {
             resetDictionaryShortcut: resetDictionaryShortcut,
             menuBarLookupShortcut: menuBarLookupShortcut,
             selectedTextLookupShortcut: selectedTextLookupShortcut,
+            ocrLookupShortcut: ocrLookupShortcut,
             webSelectionTriggerMode: webSelectionTriggerMode,
             selectedCLIProvider: selectedCLIProvider,
             contextExplanationHotkey: contextExplanationHotkey,
@@ -830,6 +837,7 @@ private struct Snapshot: Codable {
     let resetDictionaryShortcut: AppShortcut
     let menuBarLookupShortcut: AppShortcut
     let selectedTextLookupShortcut: AppShortcut
+    let ocrLookupShortcut: AppShortcut
     let webSelectionTriggerMode: WebSelectionTriggerMode
     let selectedCLIProvider: CLIProviderKind?
     let contextExplanationHotkey: String
@@ -850,6 +858,7 @@ private struct Snapshot: Codable {
         case resetDictionaryShortcut
         case menuBarLookupShortcut
         case selectedTextLookupShortcut
+        case ocrLookupShortcut
         case webSelectionTriggerMode
         case selectedCLIProvider
         case contextExplanationHotkey
@@ -871,6 +880,7 @@ private struct Snapshot: Codable {
         resetDictionaryShortcut: AppShortcut,
         menuBarLookupShortcut: AppShortcut,
         selectedTextLookupShortcut: AppShortcut,
+        ocrLookupShortcut: AppShortcut,
         webSelectionTriggerMode: WebSelectionTriggerMode,
         selectedCLIProvider: CLIProviderKind?,
         contextExplanationHotkey: String,
@@ -890,6 +900,7 @@ private struct Snapshot: Codable {
         self.resetDictionaryShortcut = resetDictionaryShortcut
         self.menuBarLookupShortcut = menuBarLookupShortcut
         self.selectedTextLookupShortcut = selectedTextLookupShortcut
+        self.ocrLookupShortcut = ocrLookupShortcut
         self.webSelectionTriggerMode = webSelectionTriggerMode
         self.selectedCLIProvider = selectedCLIProvider
         self.contextExplanationHotkey = contextExplanationHotkey
@@ -912,6 +923,7 @@ private struct Snapshot: Codable {
         resetDictionaryShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .resetDictionaryShortcut) ?? .commandR
         menuBarLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .menuBarLookupShortcut) ?? .commandOptionSpace
         selectedTextLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .selectedTextLookupShortcut) ?? .controlOptionSpace
+        ocrLookupShortcut = try container.decodeIfPresent(AppShortcut.self, forKey: .ocrLookupShortcut) ?? .controlOptionO
         webSelectionTriggerMode = try container.decodeIfPresent(WebSelectionTriggerMode.self, forKey: .webSelectionTriggerMode) ?? .automatic
         selectedCLIProvider = try container.decodeIfPresent(CLIProviderKind.self, forKey: .selectedCLIProvider)
         contextExplanationHotkey = try container.decodeIfPresent(String.self, forKey: .contextExplanationHotkey) ?? ContextExplanationHotkey.default

@@ -745,6 +745,10 @@ struct StaticSettingsPageView: View {
                         title: store.language == .traditionalChinese ? "查詢選取文字" : "Lookup Selected Text",
                         selection: $store.selectedTextLookupShortcut
                     )
+                    ShortcutPickerRow(
+                        title: store.language == .traditionalChinese ? "OCR 螢幕框選查詞" : "OCR Screen Capture Lookup",
+                        selection: $store.ocrLookupShortcut
+                    )
                 }
             }
 
@@ -897,19 +901,31 @@ struct StaticSettingsPageView: View {
             .controlSize(.small)
 
             HStack {
-                Text("觸發快捷鍵")
+                Text(store.language == .traditionalChinese ? "觸發快捷鍵" : "Trigger Shortcut")
                     .font(.system(size: 12))
                     .foregroundStyle(LexiLensTheme.muted)
                 Spacer()
-                TextField("e", text: Binding(
-                    get: { store.contextExplanationHotkey },
-                    set: { store.contextExplanationHotkey = ContextExplanationHotkey.normalize($0) }
-                ))
-                .frame(width: 44)
+                TextField(
+                    "",
+                    text: Binding(
+                        get: { store.contextExplanationHotkey },
+                        set: { store.contextExplanationHotkey = ContextExplanationHotkey.normalize($0) }
+                    ),
+                    prompt: Text("e").foregroundColor(LexiLensTheme.muted)
+                )
+                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .textFieldStyle(.plain)
                 .multilineTextAlignment(.center)
-                .textFieldStyle(.roundedBorder)
+                .foregroundStyle(LexiLensTheme.ink)
+                .frame(width: 44, height: 28)
+                .background(LexiLensTheme.panel)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(LexiLensTheme.line, lineWidth: 1)
+                )
             }
-            Text("在選字氣泡中按此鍵(或點按鈕)才會呼叫 AI 解讀,平常不會用到 AI。")
+            Text(store.language == .traditionalChinese ? "在選字氣泡中按此鍵(或點按鈕)才會呼叫 AI 解讀，平常不會用到 AI。" : "Press this key in the popover (or click button) to request AI explanation.")
                 .font(.system(size: 11))
                 .foregroundStyle(LexiLensTheme.muted)
 
@@ -1626,10 +1642,14 @@ struct SettingsView: View {
     @ObservedObject var store: LexiLensStore
 
     var body: some View {
-        StaticSettingsPageView(store: store)
-            .padding(24)
-            .frame(width: 520, height: 420)
-            .background(LexiLensTheme.window)
+        ScrollView {
+            StaticSettingsPageView(store: store)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minWidth: 560, idealWidth: 640, minHeight: 520, idealHeight: 680)
+        .background(LexiLensTheme.window)
     }
 }
 

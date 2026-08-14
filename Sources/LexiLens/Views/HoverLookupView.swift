@@ -18,6 +18,8 @@ struct HoverLookupView: View {
             resultContent
             
             actionRow
+
+            shortcutsHintRow
         }
         .padding(12)
         .frame(width: 340)
@@ -31,6 +33,27 @@ struct HoverLookupView: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(LexiLensTheme.line, lineWidth: 1)
         )
+        .onReceive(NotificationCenter.default.publisher(for: .lexiLensTriggerContextExplanation)) { _ in
+            if case .result(let match) = store.lookupPhase, store.selectedCLIProvider != nil, explanationText == nil && !isExplaining {
+                triggerExplanation(word: match.entry.query)
+            }
+        }
+    }
+    
+    private var shortcutsHintRow: some View {
+        HStack(spacing: 6) {
+            Text("Space \(store.language == .traditionalChinese ? "發音" : "Audio")")
+            Text("•")
+            Text("S \(store.language == .traditionalChinese ? "收藏" : "Save")")
+            Text("•")
+            Text("↵ \(store.language == .traditionalChinese ? "詳細" : "Detail")")
+            Text("•")
+            Text("Esc \(store.language == .traditionalChinese ? "關閉" : "Close")")
+        }
+        .font(.system(size: 9, weight: .medium))
+        .foregroundStyle(LexiLensTheme.muted.opacity(0.85))
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.top, 2)
     }
     
     private var headerRow: some View {

@@ -15,6 +15,7 @@ struct MenuBarLookupView: View {
                 Text("LexiLens")
                     .font(.system(size: 15, weight: .bold))
                 Spacer()
+
                 Button {
                     openMainWindow()
                 } label: {
@@ -23,6 +24,54 @@ struct MenuBarLookupView: View {
                 }
                 .buttonStyle(.plain)
                 .help(store.language == .traditionalChinese ? "打開主視窗" : "Open main window")
+
+                Button {
+                    NSApp.terminate(nil)
+                } label: {
+                    Image(systemName: "power")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Color(red: 0.8, green: 0.25, blue: 0.25))
+                }
+                .buttonStyle(.plain)
+                .help(store.language == .traditionalChinese ? "結束 LexiLens 應用程式 (⌘Q)" : "Quit LexiLens Application (⌘Q)")
+
+                Menu {
+                    Button {
+                        openMainWindow()
+                    } label: {
+                        Label(
+                            store.language == .traditionalChinese ? "打開主視窗" : "Open Main Window",
+                            systemImage: "arrow.up.forward.app"
+                        )
+                    }
+
+                    Button {
+                        openSettings()
+                    } label: {
+                        Label(
+                            store.language == .traditionalChinese ? "偏好設定…" : "Preferences…",
+                            systemImage: "gearshape"
+                        )
+                    }
+
+                    Divider()
+
+                    Button(role: .destructive) {
+                        NSApp.terminate(nil)
+                    } label: {
+                        Label(
+                            store.language == .traditionalChinese ? "結束 LexiLens (Quit)" : "Quit LexiLens",
+                            systemImage: "power"
+                        )
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.muted)
+                }
+                .menuStyle(.borderlessButton)
+                .frame(width: 20, height: 20)
+                .help(store.language == .traditionalChinese ? "選單與結束" : "Menu & Actions")
             }
 
             HStack(spacing: 8) {
@@ -182,6 +231,19 @@ struct MenuBarLookupView: View {
         openMainWindowAction()
     }
 
+    private func openSettings() {
+        NotificationCenter.default.post(name: .lexiLensShouldCloseMenuBarPopover, object: nil)
+        NotificationCenter.default.post(name: .lexiLensShouldShowSettings, object: nil)
+        if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
+            window.makeKeyAndOrderFront(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func closePopover() {
+        NotificationCenter.default.post(name: .lexiLensShouldCloseMenuBarPopover, object: nil)
+    }
+
     private func matchNotice(for match: LookupMatch) -> String {
         switch store.language {
         case .traditionalChinese:
@@ -269,6 +331,10 @@ private struct MenuBarSearchField: NSViewRepresentable {
                 DispatchQueue.main.async { [self] in
                     self.applySelectionStyle(to: textView)
                 }
+                return true
+            }
+            if commandSelector == #selector(NSResponder.cancelOperation(_:)) {
+                NotificationCenter.default.post(name: .lexiLensShouldCloseMenuBarPopover, object: nil)
                 return true
             }
             return false

@@ -82,8 +82,10 @@ struct AppShortcut: Identifiable, Codable, Equatable {
 
     static let commandOptionSpace = AppShortcut(keyCode: 49, modifiers: [.command, .option], characters: " ")
     static let controlOptionSpace = AppShortcut(keyCode: 49, modifiers: [.control, .option], characters: " ")
+    static let controlOptionO = AppShortcut(keyCode: 31, modifiers: [.control, .option], characters: "o")
     static let commandL = AppShortcut(keyCode: 37, modifiers: [.command], characters: "l")
     static let commandShiftS = AppShortcut(keyCode: 1, modifiers: [.command, .shift], characters: "s")
+    static let commandShiftTwo = AppShortcut(keyCode: 19, modifiers: [.command, .shift], characters: "2")
     static let commandR = AppShortcut(keyCode: 15, modifiers: [.command], characters: "r")
 
     init(keyCode: UInt32, modifiers: NSEvent.ModifierFlags, characters: String) {
@@ -107,7 +109,10 @@ struct AppShortcut: Identifiable, Codable, Equatable {
     private static func legacyShortcut(named name: String) -> AppShortcut {
         switch name {
         case "commandOptionSpace": .commandOptionSpace
+        case "controlOptionSpace": .controlOptionSpace
+        case "controlOptionO": .controlOptionO
         case "commandShiftS": .commandShiftS
+        case "commandShiftTwo": .commandShiftTwo
         case "commandR": .commandR
         default: .commandL
         }

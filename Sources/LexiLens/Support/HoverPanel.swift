@@ -1,6 +1,10 @@
 import AppKit
 import SwiftUI
 
+extension Notification.Name {
+    static let lexiLensTriggerContextExplanation = Notification.Name("LexiLensTriggerContextExplanation")
+}
+
 enum HoverPanelPositioner {
     static func calculateFrame(mouseLocation: NSPoint, panelSize: NSSize, visibleFrame: NSRect) -> NSRect {
         let x = mouseLocation.x - panelSize.width / 2
@@ -96,12 +100,50 @@ final class HoverPanelController: NSObject {
             self?.close()
         }
         
-        // Monitor Esc key inside panel view
+        // Monitor keyboard shortcuts when HoverPanel is active
         localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
-            if event.keyCode == 53 { // Esc key code
-                self?.close()
+            guard let self, let store = self.store else { return event }
+            
+            // Esc key (53): Close panel
+            if event.keyCode == 53 {
+                self.close()
                 return nil
             }
+            
+            // Space key (49): Play pronunciation
+            if event.keyCode == 49 {
+                if let entry = store.lookupPhase.entry {
+                    store.playPronunciation(for: entry.query)
+                    return nil
+                }
+            }
+            
+            // S key (1): Toggle save/unsave
+            if event.keyCode == 1 && !event.modifierFlags.contains(.command) && !event.modifierFlags.contains(.control) {
+                if store.lookupPhase.entry != nil {
+                    store.toggleSelectedLookupSaved()
+                    return nil
+                }
+            }
+            
+            // Return / Enter (36): Open details in main window
+            if event.keyCode == 36 {
+                self.close()
+                NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
+                if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
+                    window.makeKeyAndOrderFront(nil)
+                }
+                NSApp.activate(ignoringOtherApps: true)
+                return nil
+            }
+            
+            // Context explanation hotkey
+            if let chars = event.charactersIgnoringModifiers?.lowercased(),
+               chars == store.contextExplanationHotkey.lowercased() {
+                NotificationCenter.default.post(name: .lexiLensTriggerContextExplanation, object: nil)
+                return nil
+            }
+            
             return event
         }
     }

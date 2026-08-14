@@ -6,18 +6,22 @@ import SwiftUI
 extension Notification.Name {
     static let lexiLensShouldCloseMenuBarPopover = Notification.Name("LexiLensShouldCloseMenuBarPopover")
     static let lexiLensShouldShowQuickLookup = Notification.Name("LexiLensShouldShowQuickLookup")
+    static let lexiLensShouldShowSettings = Notification.Name("LexiLensShouldShowSettings")
 }
 
 @MainActor
-final class MenuBarController: NSObject, ObservableObject {
+final class MenuBarController: NSObject, ObservableObject, NSPopoverDelegate {
     @Published private var focusRequestID = 0
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
+    private var lastPopoverCloseTime: Date?
     private var menuBarHotKeyRef: EventHotKeyRef?
     private var selectedTextHotKeyRef: EventHotKeyRef?
+    private var ocrHotKeyRef: EventHotKeyRef?
     private var eventHandlerRef: EventHandlerRef?
     private var shortcutCancellable: AnyCancellable?
     private var selectedTextShortcutCancellable: AnyCancellable?
+    private var ocrShortcutCancellable: AnyCancellable?
     private weak var store: LexiLensStore?
     private var selectionDebugMessages: [String] = []
 
@@ -28,13 +32,15 @@ final class MenuBarController: NSObject, ObservableObject {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             item.button?.image = NSImage(systemSymbolName: "text.magnifyingglass", accessibilityDescription: "LexiLens")
             item.button?.target = self
-            item.button?.action = #selector(togglePopoverFromStatusItem)
+            item.button?.action = #selector(handleStatusItemAction)
+            item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
             statusItem = item
         }
 
         if popover == nil {
             let popover = NSPopover()
             popover.behavior = .transient
+            popover.delegate = self
             popover.contentSize = NSSize(width: 390, height: 420)
             popover.contentViewController = NSHostingController(
                 rootView: MenuBarLookupView(
@@ -44,6 +50,8 @@ final class MenuBarController: NSObject, ObservableObject {
                 )
             )
             self.popover = popover
+        } else {
+            popover?.delegate = self
         }
 
         NotificationCenter.default.removeObserver(
@@ -60,6 +68,8 @@ final class MenuBarController: NSObject, ObservableObject {
 
         installHotKey(for: store.menuBarLookupShortcut, id: 1, target: &menuBarHotKeyRef)
         installHotKey(for: store.selectedTextLookupShortcut, id: 2, target: &selectedTextHotKeyRef)
+        installHotKey(for: store.ocrLookupShortcut, id: 3, target: &ocrHotKeyRef)
+
         shortcutCancellable = store.$menuBarLookupShortcut
             .removeDuplicates()
             .sink { [weak self] preset in
@@ -76,6 +86,78 @@ final class MenuBarController: NSObject, ObservableObject {
                     self.installHotKey(for: preset, id: 2, target: &self.selectedTextHotKeyRef)
                 }
             }
+        ocrShortcutCancellable = store.$ocrLookupShortcut
+            .removeDuplicates()
+            .sink { [weak self] preset in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.installHotKey(for: preset, id: 3, target: &self.ocrHotKeyRef)
+                }
+            }
+    }
+
+    nonisolated func popoverDidClose(_ notification: Notification) {
+        Task { @MainActor in
+            self.lastPopoverCloseTime = Date()
+        }
+    }
+
+    @objc private func handleStatusItemAction() {
+        guard let currentEvent = NSApp.currentEvent else {
+            togglePopover()
+            return
+        }
+        if currentEvent.type == .rightMouseUp || (currentEvent.type == .leftMouseUp && currentEvent.modifierFlags.contains(.control)) {
+            showStatusContextMenu()
+        } else {
+            togglePopover()
+        }
+    }
+
+    private func showStatusContextMenu() {
+        popover?.performClose(nil)
+        let menu = NSMenu()
+        menu.addItem(
+            withTitle: store?.language == .traditionalChinese ? "打開主視窗" : "Open Main Window",
+            action: #selector(openMainWindowMenuItemClicked),
+            keyEquivalent: "o"
+        )
+        menu.addItem(
+            withTitle: store?.language == .traditionalChinese ? "偏好設定…" : "Preferences…",
+            action: #selector(openSettingsMenuItemClicked),
+            keyEquivalent: ","
+        )
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(
+            withTitle: store?.language == .traditionalChinese ? "關閉選單列視窗" : "Close Popover",
+            action: #selector(closePopoverFromNotification),
+            keyEquivalent: "w"
+        )
+        menu.addItem(
+            withTitle: store?.language == .traditionalChinese ? "結束 LexiLens" : "Quit LexiLens",
+            action: #selector(quitAppMenuItemClicked),
+            keyEquivalent: "q"
+        )
+
+        for item in menu.items {
+            item.target = self
+        }
+
+        statusItem?.menu = menu
+        statusItem?.button?.performClick(nil)
+        statusItem?.menu = nil
+    }
+
+    @objc private func openMainWindowMenuItemClicked() {
+        Self.focusMainWindow()
+    }
+
+    @objc private func openSettingsMenuItemClicked() {
+        Self.focusSettings()
+    }
+
+    @objc private func quitAppMenuItemClicked() {
+        NSApp.terminate(nil)
     }
 
     @objc private func togglePopoverFromStatusItem() {
@@ -83,11 +165,16 @@ final class MenuBarController: NSObject, ObservableObject {
     }
 
     @objc private func closePopoverFromNotification() {
+        lastPopoverCloseTime = Date()
         popover?.performClose(nil)
     }
 
     func togglePopover() {
+        if let lastClose = lastPopoverCloseTime, Date().timeIntervalSince(lastClose) < 0.25 {
+            return
+        }
         if popover?.isShown == true {
+            lastPopoverCloseTime = Date()
             popover?.performClose(nil)
         } else {
             showPopover()
@@ -157,10 +244,14 @@ final class MenuBarController: NSObject, ObservableObject {
                     &hotKeyID
                 )
                 Task { @MainActor in
-                    if status == noErr, hotKeyID.id == 2 {
-                        controller.lookupSelectedText()
-                    } else {
-                        controller.showPopover()
+                    if status == noErr {
+                        if hotKeyID.id == 2 {
+                            controller.lookupSelectedText()
+                        } else if hotKeyID.id == 3 {
+                            controller.lookupFromOCR()
+                        } else {
+                            controller.showPopover()
+                        }
                     }
                 }
                 return noErr
@@ -176,6 +267,16 @@ final class MenuBarController: NSObject, ObservableObject {
         if let existing = hotKeyRef {
             UnregisterEventHotKey(existing)
             hotKeyRef = nil
+        }
+    }
+
+    private func lookupFromOCR() {
+        guard store != nil else { return }
+        OCRLookupService.shared.captureAndRecognize { [weak self] recognizedText in
+            guard let self, let store = self.store else { return }
+            if let recognizedText, !recognizedText.isEmpty {
+                HoverPanelController.shared.show(word: recognizedText, at: NSEvent.mouseLocation, store: store)
+            }
         }
     }
 
@@ -482,6 +583,14 @@ final class MenuBarController: NSObject, ObservableObject {
 
     private static func focusMainWindow() {
         NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
+        if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
+            window.makeKeyAndOrderFront(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private static func focusSettings() {
+        NotificationCenter.default.post(name: .lexiLensShouldShowSettings, object: nil)
         if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
             window.makeKeyAndOrderFront(nil)
         }
