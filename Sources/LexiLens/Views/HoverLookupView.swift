@@ -8,6 +8,17 @@ struct HoverLookupView: View {
     
     @State private var isExplaining = false
     @State private var explanationText: String?
+    @State private var isTranslatingPassage = false
+    @State private var passageTranslationText: String?
+    @State private var isCopied = false
+    
+    private var isPassage: Bool {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let words = trimmed.split(whereSeparator: { $0.isWhitespace })
+        if words.count >= 3 { return true }
+        if trimmed.count > 35 { return true }
+        return false
+    }
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -15,15 +26,19 @@ struct HoverLookupView: View {
             
             Divider()
             
-            resultContent
-            
-            actionRow
+            if isPassage {
+                passageContent
+                passageActionRow
+            } else {
+                resultContent
+                actionRow
+            }
 
             shortcutsHintRow
         }
         .textSelection(.enabled)
         .padding(12)
-        .frame(width: 340)
+        .frame(width: isPassage ? 380 : 340)
         .foregroundStyle(LexiLensTheme.ink)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -35,8 +50,13 @@ struct HoverLookupView: View {
                 .stroke(LexiLensTheme.line, lineWidth: 1)
         )
         .preferredColorScheme(store.themeMode.colorScheme)
+        .onAppear {
+            if isPassage && passageTranslationText == nil && !isTranslatingPassage {
+                triggerPassageTranslation()
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .lexiLensTriggerContextExplanation)) { _ in
-            if case .result(let match) = store.lookupPhase, store.selectedCLIProvider != nil, explanationText == nil && !isExplaining {
+            if !isPassage, case .result(let match) = store.lookupPhase, store.selectedCLIProvider != nil, explanationText == nil && !isExplaining {
                 triggerExplanation(word: match.entry.query)
             }
         }
@@ -46,10 +66,12 @@ struct HoverLookupView: View {
         HStack(spacing: 6) {
             Text("Space \(store.language == .traditionalChinese ? "發音" : "Audio")")
             Text("•")
-            Text("S \(store.language == .traditionalChinese ? "收藏" : "Save")")
-            Text("•")
-            Text("↵ \(store.language == .traditionalChinese ? "詳細" : "Detail")")
-            Text("•")
+            if !isPassage {
+                Text("S \(store.language == .traditionalChinese ? "收藏" : "Save")")
+                Text("•")
+                Text("↵ \(store.language == .traditionalChinese ? "詳細" : "Detail")")
+                Text("•")
+            }
             Text("Esc \(store.language == .traditionalChinese ? "關閉" : "Close")")
         }
         .font(.system(size: 9, weight: .medium))
@@ -60,10 +82,10 @@ struct HoverLookupView: View {
     
     private var headerRow: some View {
         HStack(spacing: 8) {
-            Image(systemName: "text.magnifyingglass")
+            Image(systemName: isPassage ? "sparkles" : "text.magnifyingglass")
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(LexiLensTheme.teal)
-            Text(store.language == .traditionalChinese ? "選字查詢" : "Hover Lookup")
+            Text(isPassage ? (store.language == .traditionalChinese ? "AI 文章／段落翻譯" : "AI Passage Translation") : (store.language == .traditionalChinese ? "選字查詢" : "Hover Lookup"))
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(LexiLensTheme.muted)
             Spacer()
@@ -73,6 +95,80 @@ struct HoverLookupView: View {
                     .foregroundStyle(LexiLensTheme.muted)
             }
             .buttonStyle(.plain)
+        }
+    }
+    
+    @ViewBuilder
+    private var passageContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                // Source text
+                Text(query)
+                    .font(.system(size: 12))
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(LexiLensTheme.panelSoft)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                
+                // Translation text
+                if let passageTranslationText {
+                    Text(passageTranslationText)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(LexiLensTheme.ink)
+                        .lineSpacing(4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else if isTranslatingPassage {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text(store.language == .traditionalChinese ? "AI 翻譯中..." : "Translating with AI...")
+                            .font(.system(size: 12))
+                            .foregroundStyle(LexiLensTheme.muted)
+                    }
+                    .padding(.vertical, 8)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: 160)
+    }
+    
+    private var passageActionRow: some View {
+        HStack {
+            Button {
+                guard let text = passageTranslationText, !text.isEmpty else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+                isCopied = true
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    await MainActor.run { isCopied = false }
+                }
+            } label: {
+                Label(
+                    isCopied ? (store.language == .traditionalChinese ? "已複製！" : "Copied!") : (store.language == .traditionalChinese ? "複製譯文" : "Copy Translation"),
+                    systemImage: isCopied ? "checkmark" : "doc.on.doc"
+                )
+                .font(.system(size: 11, weight: .semibold))
+            }
+            .buttonStyle(.bordered)
+            .disabled(passageTranslationText == nil || isTranslatingPassage)
+            
+            Button {
+                store.playPronunciation(for: query)
+            } label: {
+                Label(store.language == .traditionalChinese ? "發音" : "Speak", systemImage: "speaker.wave.2.fill")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .buttonStyle(.bordered)
+            
+            Spacer()
+            
+            Button(action: onClose) {
+                Text(store.language == .traditionalChinese ? "關閉" : "Close")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
     
@@ -223,12 +319,45 @@ struct HoverLookupView: View {
         return false
     }
     
+    private func triggerPassageTranslation() {
+        guard let kind = store.selectedCLIProvider, let path = CLIDetector().locate(kind) else {
+            passageTranslationText = store.language == .traditionalChinese ? "未設定本機 AI CLI（請至 LexiLens 設定中選取 Claude Code 或 Codex）。" : "CLI provider not configured."
+            return
+        }
+        isTranslatingPassage = true
+        
+        let provider: CLIProvider = {
+            switch kind {
+            case .antigravity: return AntigravityProvider()
+            case .claudeCode: return ClaudeCodeProvider()
+            case .codex: return CodexProvider()
+            }
+        }()
+        
+        let service = ContextExplanationService(provider: provider, runner: SubprocessRunner(), executablePath: path)
+        Task { @MainActor in
+            let result = await service.translate(passage: query)
+            switch result {
+            case .explained(let t):
+                passageTranslationText = t
+            case .timedOut:
+                passageTranslationText = store.language == .traditionalChinese ? "AI 翻譯逾時，請稍後再試。" : "Translation timed out."
+            case .failed:
+                passageTranslationText = store.language == .traditionalChinese ? "AI 翻譯失敗。" : "Translation failed."
+            case .unavailable:
+                passageTranslationText = store.language == .traditionalChinese ? "未設定可用的 CLI" : "CLI not available."
+            }
+            isTranslatingPassage = false
+        }
+    }
+    
     private func triggerExplanation(word: String) {
         guard let kind = store.selectedCLIProvider, let path = CLIDetector().locate(kind) else { return }
         isExplaining = true
         
         let provider: CLIProvider = {
             switch kind {
+            case .antigravity: return AntigravityProvider()
             case .claudeCode: return ClaudeCodeProvider()
             case .codex: return CodexProvider()
             }

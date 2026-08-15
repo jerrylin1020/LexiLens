@@ -137,6 +137,13 @@ final class LocalLookupHTTPServer {
             return explainResponse(word: word, sentence: sentence)
         }
 
+        if rawPath.hasPrefix("/translate") {
+            guard let text = queryText(from: components) else {
+                return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing text"))
+            }
+            return translateResponse(for: text)
+        }
+
         guard rawPath.hasPrefix("/lookup") else {
             return httpResponse(status: "404 Not Found", body: ErrorResponse(error: "Unknown endpoint"))
         }
@@ -290,6 +297,7 @@ final class LocalLookupHTTPServer {
 
         let provider: CLIProvider
         switch kind {
+        case .antigravity: provider = AntigravityProvider()
         case .claudeCode: provider = ClaudeCodeProvider()
         case .codex: provider = CodexProvider()
         }
@@ -308,7 +316,7 @@ final class LocalLookupHTTPServer {
             result = await service.explain(word: word, sentence: sentence)
             semaphore.signal()
         }
-        _ = semaphore.wait(timeout: .now() + 25)
+        _ = semaphore.wait(timeout: .now() + 45)
 
         switch result {
         case .explained(let text):
@@ -319,6 +327,48 @@ final class LocalLookupHTTPServer {
             return httpResponse(status: "200 OK", body: ExplainResponse(status: "failed", explanation: nil))
         case .unavailable:
             return httpResponse(status: "200 OK", body: ExplainResponse(status: "unavailable", explanation: nil))
+        }
+    }
+
+    private func translateResponse(for text: String) -> Data {
+        guard
+            let raw = UserDefaults.standard.string(forKey: LexiLensPreferences.selectedCLIProviderKey),
+            let kind = CLIProviderKind(rawValue: raw),
+            let path = CLIDetector().locate(kind)
+        else {
+            return httpResponse(status: "200 OK", body: TranslateResponse(status: "unavailable", provider: nil, translation: nil))
+        }
+
+        let provider: CLIProvider
+        switch kind {
+        case .antigravity: provider = AntigravityProvider()
+        case .claudeCode: provider = ClaudeCodeProvider()
+        case .codex: provider = CodexProvider()
+        }
+
+        let service = ContextExplanationService(
+            provider: provider,
+            runner: SubprocessRunner(),
+            executablePath: path
+        )
+
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: ContextExplanationResult = .timedOut
+        Task {
+            result = await service.translate(passage: text)
+            semaphore.signal()
+        }
+        _ = semaphore.wait(timeout: .now() + 45)
+
+        switch result {
+        case .explained(let translatedText):
+            return httpResponse(status: "200 OK", body: TranslateResponse(status: "translated", provider: kind.displayName, translation: translatedText))
+        case .timedOut:
+            return httpResponse(status: "200 OK", body: TranslateResponse(status: "timedOut", provider: kind.displayName, translation: nil))
+        case .failed:
+            return httpResponse(status: "200 OK", body: TranslateResponse(status: "failed", provider: kind.displayName, translation: nil))
+        case .unavailable:
+            return httpResponse(status: "200 OK", body: TranslateResponse(status: "unavailable", provider: nil, translation: nil))
         }
     }
 
@@ -481,6 +531,12 @@ private struct SuggestionsResponse: Encodable {
 private struct ExplainResponse: Encodable {
     let status: String      // explained | timedOut | failed | unavailable
     let explanation: String?
+}
+
+private struct TranslateResponse: Encodable {
+    let status: String      // translated | timedOut | failed | unavailable
+    let provider: String?
+    let translation: String?
 }
 
 private struct SuggestionResponse: Encodable {

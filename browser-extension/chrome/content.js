@@ -441,9 +441,76 @@
     }
   }
 
+  function isPassageSelection(text) {
+    const trimmed = text.trim();
+    const words = trimmed.split(/\s+/);
+    if (words.length >= 3) return true;
+    if (/[.!?。！？\n\r]/.test(trimmed) && trimmed.length > 12) return true;
+    if (trimmed.length > 35) return true;
+    return false;
+  }
+
+  async function translateInline(text, bubble) {
+    const body = bubble.querySelector(".lexilens-bubble-body");
+    const copyButton = bubble.querySelector(".lexilens-copy-btn");
+    body.innerHTML = `
+      <div class="lexilens-passage-badge">✨ AI 文章／句子翻譯</div>
+      <div class="lexilens-passage-source"></div>
+      <div class="lexilens-loading">AI 翻譯中...</div>
+    `;
+    body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
+    if (copyButton) copyButton.disabled = true;
+
+    try {
+      const response = await fetch(`http://127.0.0.1:17625/translate?text=${encodeURIComponent(text)}`, {
+        method: "GET",
+        cache: "no-store"
+      });
+      const result = await response.json();
+
+      if (response.ok && result.status === "translated" && result.translation) {
+        body.innerHTML = `
+          <div class="lexilens-passage-badge">✨ AI 翻譯 (${result.provider || "本機 AI"})</div>
+          <div class="lexilens-passage-source"></div>
+          <div class="lexilens-passage-translation"></div>
+        `;
+        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
+        body.querySelector(".lexilens-passage-translation").textContent = result.translation;
+        bubble.dataset.translation = result.translation;
+        if (copyButton) copyButton.disabled = false;
+      } else if (result.status === "unavailable") {
+        body.innerHTML = `
+          <div class="lexilens-passage-badge">✨ AI 翻譯</div>
+          <div class="lexilens-passage-source"></div>
+          <div class="lexilens-muted">尚未設定 AI CLI 工具。請在 LexiLens「設定」中選擇 Claude Code 或 Codex。</div>
+        `;
+        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
+      } else if (result.status === "timedOut") {
+        body.innerHTML = `
+          <div class="lexilens-passage-badge">✨ AI 翻譯</div>
+          <div class="lexilens-passage-source"></div>
+          <div class="lexilens-muted">AI 翻譯請求逾時，請稍後再試。</div>
+        `;
+        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
+      } else {
+        body.innerHTML = `
+          <div class="lexilens-passage-badge">✨ AI 翻譯</div>
+          <div class="lexilens-passage-source"></div>
+          <div class="lexilens-muted">AI 翻譯失敗。</div>
+        `;
+        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
+      }
+    } catch {
+      body.innerHTML = `
+        <div class="lexilens-empty">LexiLens App 尚未連線</div>
+        <div class="lexilens-muted">請先開啟 LexiLens 應用程式，即可進行 AI 即時翻譯。</div>
+      `;
+    }
+  }
+
   function showBubble(text, rect) {
     const query = normalizeText(text);
-    if (!query || query.length > 80) {
+    if (!query || query.length > 2500) {
       removeBubble();
       return;
     }
@@ -451,62 +518,121 @@
     removeBubble();
     pendingSelection = null;
 
+    const isPassage = isPassageSelection(query);
     const bubble = document.createElement("div");
     bubble.id = bubbleId;
+    if (isPassage) {
+      bubble.classList.add("is-passage");
+    }
     bubble.setAttribute("role", "dialog");
-    bubble.innerHTML = `
-      <div class="lexilens-bubble-title">LexiLens</div>
-      <div class="lexilens-word-row">
-        <div class="lexilens-bubble-word"></div>
-        <button type="button" class="lexilens-speak" aria-label="播放發音" title="播放發音">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"></path>
-            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
-            <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
-          </svg>
-        </button>
-      </div>
-      <div class="lexilens-bubble-body">
-        <div class="lexilens-loading">查詢中...</div>
-      </div>
-      <div class="lexilens-bubble-actions">
-        <button type="button" class="lexilens-save">儲存</button>
-        <button type="button" class="lexilens-primary">詳細資訊</button>
-        <button type="button" class="lexilens-secondary">關閉</button>
-      </div>
-      <div class="lexilens-action-status" aria-live="polite"></div>
-    `;
 
-    setBubbleQuery(bubble, query);
-    bubble.querySelector(".lexilens-speak").addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      speakInLexiLens(bubble);
-    });
-    bubble.querySelector(".lexilens-save").addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      saveInLexiLens(bubble);
-    });
-    bubble.querySelector(".lexilens-primary").addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      openInLexiLens(bubble.dataset.query || query);
-    });
-    bubble.querySelector(".lexilens-secondary").addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      pendingSelection = null;
-      removeBubble();
-    });
+    if (isPassage) {
+      bubble.innerHTML = `
+        <div class="lexilens-bubble-title">LexiLens</div>
+        <div class="lexilens-bubble-body">
+          <div class="lexilens-loading">AI 翻譯中...</div>
+        </div>
+        <div class="lexilens-bubble-actions">
+          <button type="button" class="lexilens-copy-btn">複製譯文</button>
+          <button type="button" class="lexilens-speak" aria-label="播放發音" title="播放發音">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+            </svg>
+          </button>
+          <button type="button" class="lexilens-secondary">關閉</button>
+        </div>
+        <div class="lexilens-action-status" aria-live="polite"></div>
+      `;
+      bubble.dataset.query = query;
+      const copyBtn = bubble.querySelector(".lexilens-copy-btn");
+      copyBtn.addEventListener("pointerdown", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const translation = bubble.dataset.translation || "";
+        if (translation) {
+          try {
+            await navigator.clipboard.writeText(translation);
+            copyBtn.textContent = "已複製！";
+            window.setTimeout(() => { copyBtn.textContent = "複製譯文"; }, 1500);
+          } catch {}
+        }
+      });
+      bubble.querySelector(".lexilens-speak").addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        speakInLexiLens(bubble);
+      });
+      bubble.querySelector(".lexilens-secondary").addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        pendingSelection = null;
+        removeBubble();
+      });
 
-    bubble.style.visibility = "hidden";
-    bubble.style.top = "0px";
-    bubble.style.left = "0px";
-    document.documentElement.appendChild(bubble);
-    positionBubble(bubble, rect);
-    bubble.style.visibility = "visible";
-    lookupInline(query, bubble);
+      bubble.style.visibility = "hidden";
+      bubble.style.top = "0px";
+      bubble.style.left = "0px";
+      document.documentElement.appendChild(bubble);
+      positionBubble(bubble, rect);
+      bubble.style.visibility = "visible";
+      translateInline(query, bubble);
+    } else {
+      bubble.innerHTML = `
+        <div class="lexilens-bubble-title">LexiLens</div>
+        <div class="lexilens-word-row">
+          <div class="lexilens-bubble-word"></div>
+          <button type="button" class="lexilens-speak" aria-label="播放發音" title="播放發音">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="lexilens-bubble-body">
+          <div class="lexilens-loading">查詢中...</div>
+        </div>
+        <div class="lexilens-bubble-actions">
+          <button type="button" class="lexilens-save">儲存</button>
+          <button type="button" class="lexilens-primary">詳細資訊</button>
+          <button type="button" class="lexilens-secondary">關閉</button>
+        </div>
+        <div class="lexilens-action-status" aria-live="polite"></div>
+      `;
+
+      setBubbleQuery(bubble, query);
+      bubble.querySelector(".lexilens-speak").addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        speakInLexiLens(bubble);
+      });
+      bubble.querySelector(".lexilens-save").addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        saveInLexiLens(bubble);
+      });
+      bubble.querySelector(".lexilens-primary").addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        openInLexiLens(bubble.dataset.query || query);
+      });
+      bubble.querySelector(".lexilens-secondary").addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        pendingSelection = null;
+        removeBubble();
+      });
+
+      bubble.style.visibility = "hidden";
+      bubble.style.top = "0px";
+      bubble.style.left = "0px";
+      document.documentElement.appendChild(bubble);
+      positionBubble(bubble, rect);
+      bubble.style.visibility = "visible";
+      lookupInline(query, bubble);
+    }
   }
 
   document.addEventListener("mouseup", (event) => {

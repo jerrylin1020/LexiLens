@@ -19,7 +19,7 @@ final class ContextExplanationServiceTests: XCTestCase {
         _ = await service.explain(word: "moat", sentence: "wide moat here")
         XCTAssertTrue(runner.lastPrompt?.contains("moat") == true)
         XCTAssertTrue(runner.lastPrompt?.contains("wide moat here") == true)
-        XCTAssertTrue(runner.lastPrompt?.contains("選取的詞") == true)
+        XCTAssertTrue(runner.lastPrompt?.contains("詞：") == true)
     }
 
     func testCacheAvoidsSecondRun() async {

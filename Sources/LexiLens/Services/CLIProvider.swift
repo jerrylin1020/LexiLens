@@ -2,6 +2,7 @@ import Foundation
 
 /// Which local AI CLI to use for context explanation.
 enum CLIProviderKind: String, CaseIterable, Identifiable, Codable, Sendable {
+    case antigravity
     case claudeCode
     case codex
 
@@ -9,6 +10,7 @@ enum CLIProviderKind: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var displayName: String {
         switch self {
+        case .antigravity: "Antigravity (AGY)"
         case .claudeCode: "Claude Code"
         case .codex: "Codex CLI"
         }
@@ -17,6 +19,7 @@ enum CLIProviderKind: String, CaseIterable, Identifiable, Codable, Sendable {
     /// Binary name searched on PATH and in common install locations.
     var binaryName: String {
         switch self {
+        case .antigravity: "agy"
         case .claudeCode: "claude"
         case .codex: "codex"
         }

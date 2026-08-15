@@ -1223,6 +1223,7 @@ struct StaticSettingsPageView: View {
         testOutput = nil
         let provider: CLIProvider
         switch kind {
+        case .antigravity: provider = AntigravityProvider()
         case .claudeCode: provider = ClaudeCodeProvider()
         case .codex: provider = CodexProvider()
         }

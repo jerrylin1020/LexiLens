@@ -132,6 +132,10 @@ build_app_bundle() {
 
   rm -rf "$FINAL_APP_BUNDLE"
   /usr/bin/ditto "$app_bundle" "$FINAL_APP_BUNDLE"
+
+  mkdir -p "$DIST_DIR/chrome-extension"
+  cp -R "$ROOT_DIR/browser-extension/chrome/"* "$DIST_DIR/chrome-extension/"
+
   printf '%s\n' "$FINAL_APP_BUNDLE"
 }
 

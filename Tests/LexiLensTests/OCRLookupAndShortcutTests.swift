@@ -29,7 +29,7 @@ final class OCRLookupAndShortcutTests: XCTestCase {
         let prompt = ContextExplanationService.buildPrompt(word: "serendipity", sentence: "Finding this cafe was pure serendipity.")
         XCTAssertTrue(prompt.contains("serendipity"))
         XCTAssertTrue(prompt.contains("Finding this cafe was pure serendipity."))
-        XCTAssertTrue(prompt.contains("語境釋義"))
-        XCTAssertTrue(prompt.contains("實用例句"))
+        XCTAssertTrue(prompt.contains("繁體中文"))
+        XCTAssertTrue(prompt.contains("例句"))
     }
 }

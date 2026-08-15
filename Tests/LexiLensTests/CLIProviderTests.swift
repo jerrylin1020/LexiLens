@@ -7,6 +7,11 @@ final class CLIProviderTests: XCTestCase {
         XCTAssertEqual(args, ["-p", "解讀 moat", "--output-format", "text"])
     }
 
+    func testAntigravityArguments() {
+        let args = AntigravityProvider().arguments(prompt: "解讀 moat")
+        XCTAssertEqual(args, ["-p", "解讀 moat", "--output-format", "text", "--disable-slash-commands", "--effort", "low"])
+    }
+
     func testCodexArgumentsUseExecJSON() {
         let args = CodexProvider().arguments(prompt: "解讀 moat")
         XCTAssertEqual(args, ["exec", "--skip-git-repo-check", "--json", "解讀 moat"])
