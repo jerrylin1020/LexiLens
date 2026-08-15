@@ -141,4 +141,60 @@ final class AdvancedFeaturesTests: XCTestCase {
         XCTAssertEqual(reloadedStore.themeMode, .light)
         XCTAssertEqual(reloadedStore.themeMode.colorScheme, .light)
     }
+
+    func testReadingHistorySingleClickDoesNotReorder() {
+        let suiteName = "ReadingHistoryClickTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = LexiLensStore(defaults: defaults)
+
+        // Seed 3 history words: ["compound-interest", "moat", "runway"]
+        store.selectLookup("compound-interest", recordHistory: true)
+        store.selectLookup("moat", recordHistory: true)
+        store.selectLookup("runway", recordHistory: true)
+
+        XCTAssertEqual(store.historyLookupIDs.prefix(3), ["runway", "moat", "compound-interest"])
+
+        // Single Click on "moat" (recordHistory: false):
+        // selectedLookupID updates to "moat", but history order remains ["runway", "moat", "compound-interest"]!
+        store.selectLookup("moat", recordHistory: false)
+        XCTAssertEqual(store.selectedLookupID, "moat")
+        XCTAssertEqual(store.historyLookupIDs.prefix(3), ["runway", "moat", "compound-interest"])
+
+        // Double Click on "compound-interest" (recordHistory: true):
+        // Promotes "compound-interest" to index 0!
+        store.selectLookup("compound-interest", recordHistory: true)
+        XCTAssertEqual(store.selectedLookupID, "compound-interest")
+        XCTAssertEqual(store.historyLookupIDs.first, "compound-interest")
+    }
+
+    func testSuggestionsLifecycleAndClearing() async {
+        let suiteName = "SuggestionsTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = LexiLensStore(defaults: defaults)
+
+        // Generating suggestions
+        store.updateSuggestions(for: "study")
+        try? await Task.sleep(for: .milliseconds(200))
+
+        XCTAssertFalse(store.lookupSuggestions.isEmpty)
+        // Default highlighted should be nil (not pre-selected)
+        XCTAssertNil(store.highlightedSuggestionID)
+
+        // Arrow navigation
+        store.moveSuggestionSelection(delta: 1)
+        XCTAssertNotNil(store.highlightedSuggestionID)
+        let firstHighlighted = store.highlightedSuggestionID
+
+        store.moveSuggestionSelection(delta: 1)
+        XCTAssertNotEqual(store.highlightedSuggestionID, firstHighlighted)
+
+        // Clear suggestions
+        store.clearSuggestions()
+        XCTAssertTrue(store.lookupSuggestions.isEmpty)
+        XCTAssertNil(store.highlightedSuggestionID)
+    }
 }

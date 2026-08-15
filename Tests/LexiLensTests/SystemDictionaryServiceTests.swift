@@ -84,4 +84,38 @@ final class SystemDictionaryServiceTests: XCTestCase {
         XCTAssertEqual(result.phrases.first?.phrase, "change of pace")
         XCTAssertFalse(result.synonyms.isEmpty)
     }
+
+    func testSimplifiedToTraditionalConversionInParser() {
+        let service = SystemDictionaryService.shared
+        let simplifiedRawText = """
+        study | ˈstʌdi | n.
+        1 学习；研究；调查
+        2 学科；论文
+        """
+
+        let entry = service.parse(rawText: simplifiedRawText, query: "study", sourceName: "牛津英汉汉英词典")
+        XCTAssertNotNil(entry)
+        guard let entry else { return }
+
+        XCTAssertTrue(entry.translation.contains("學習"))
+        XCTAssertTrue(entry.definition.contains("學習；研究；調查"))
+        XCTAssertTrue(entry.definition.contains("學科；論文"))
+    }
+
+    func testEnglishLemmaCandidatesRules() {
+        let pluralCandidates = EnglishLemmaCandidates.candidates(for: "studies")
+        XCTAssertTrue(pluralCandidates.contains("study"))
+
+        let ingCandidates = EnglishLemmaCandidates.candidates(for: "running")
+        XCTAssertTrue(ingCandidates.contains("run"))
+
+        let edCandidates = EnglishLemmaCandidates.candidates(for: "changed")
+        XCTAssertTrue(edCandidates.contains("change"))
+
+        let irregularCandidates = EnglishLemmaCandidates.candidates(for: "went")
+        XCTAssertTrue(irregularCandidates.contains("go"))
+
+        let betterCandidates = EnglishLemmaCandidates.candidates(for: "better")
+        XCTAssertTrue(betterCandidates.contains("good") || betterCandidates.contains("well"))
+    }
 }
