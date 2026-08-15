@@ -101,6 +101,14 @@ struct TitleBarView: View {
                 )
             }
             .frame(width: 444, alignment: .top)
+            .overlay(alignment: .top) {
+                if !store.lookupSuggestions.isEmpty {
+                    LookupSuggestionsPanel(store: store)
+                        .frame(width: 444)
+                        .offset(y: 36)
+                        .zIndex(100)
+                }
+            }
             .frame(maxWidth: .infinity)
 
             HStack(spacing: 8) {
@@ -351,7 +359,7 @@ struct ToolbarIconButton: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(LexiLensTheme.ink)
-        .background(Color.white)
+        .background(LexiLensTheme.panelSoft)
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)

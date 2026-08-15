@@ -29,15 +29,6 @@ struct ContentView: View {
             }
             .zIndex(1)
         }
-        .overlay(alignment: .top) {
-            if !store.lookupSuggestions.isEmpty {
-                LookupSuggestionsPanel(store: store)
-                    .frame(width: 444)
-                    .frame(maxHeight: 272)
-                    .padding(.top, 112)
-                    .zIndex(10)
-            }
-        }
         .background(LexiLensTheme.window)
         .foregroundStyle(LexiLensTheme.ink)
         .preferredColorScheme(store.themeMode.colorScheme)
