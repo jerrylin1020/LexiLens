@@ -36,21 +36,36 @@ final class SystemDictionaryService: @unchecked Sendable {
     }
 
     private static func priorityScore(for name: String) -> Int {
+        // Exclude foreign language dictionaries that happen to have "Oxford" or other terms in name
+        let excludedLanguages = [
+            "Malayalam", "Telugu", "Hindi", "Urdu", "Russian", "Greek", "Kazakh",
+            "Arabic", "Thai", "Assamese", "Marathi", "Gujarati", "Punjabi", "Nepali",
+            "Kannada", "Odia", "Sanskrit", "Tamil", "Bengali", "Turkish", "Spanish",
+            "French", "German", "Italian", "Portuguese", "Polish", "Indonesian",
+            "Malay", "Dansk", "Norsk", "Hebrew", "Vietnamese", "Japanese", "Korean",
+            "Dizionario", "Diccionari", "Dicionário", "Ordbog", "Slovník", "Lạc Việt"
+        ]
+        for lang in excludedLanguages {
+            if name.localizedCaseInsensitiveContains(lang) {
+                return -1
+            }
+        }
+
         // High priority: Traditional Chinese / English bilingual dictionaries
         if name.contains("譯典通") || name.contains("Dr.eye") { return 100 }
         if name.contains("Traditional Chinese") && name.contains("English") { return 95 }
-        if name.contains("牛津英漢") || name.contains("牛津英汉") { return 90 }
+        if name.contains("牛津英漢") || name.contains("牛津英汉") || name.contains("Oxford Chinese") { return 90 }
         if name.contains("漢英") || name.contains("英漢") || name.contains("英汉") || name.contains("汉英") { return 85 }
 
         // Medium priority: Prestigious English monolingual dictionaries
-        if name.contains("New Oxford American Dictionary") { return 70 }
-        if name.contains("Oxford Dictionary of English") { return 65 }
-        if name.contains("Thesaurus") { return 60 }
-        if name.contains("五南") || name.contains("國語") || name.contains("規範詞典") { return 50 }
+        if name == "New Oxford American Dictionary" { return 70 }
+        if name == "Oxford Dictionary of English" { return 65 }
+        if name.contains("Oxford American Writer’s Thesaurus") || name.contains("Oxford Thesaurus of English") { return 55 }
+        if name.contains("五南") || name.contains("國語") || name.contains("規範詞典") { return 40 }
 
-        // Lower priority: Wikipedia and other language dictionaries
-        if name.contains("Wikipedia") { return 10 }
-        return 20
+        // Lower priority: Wikipedia
+        if name.contains("維基百科") || name.contains("Wikipedia") { return 10 }
+        return -1
     }
 
     var availableDictionaryNames: [String] {
@@ -61,11 +76,31 @@ final class SystemDictionaryService: @unchecked Sendable {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
-        for item in prioritizedDictionaries {
-            if let defRef = DCSCopyTextDefinition(item.dict, trimmed as CFString, CFRangeMake(0, trimmed.utf16.count)) {
-                let rawText = defRef.takeRetainedValue() as String
-                if let entry = parse(rawText: rawText, query: trimmed, sourceName: item.name) {
-                    return entry
+        // Generate prioritized candidate variations to ensure inflections, plurals,
+        // capitalizations, and verb forms reliably hit macOS dictionary
+        var candidates: [String] = [trimmed]
+        let lower = trimmed.lowercased()
+        if lower != trimmed {
+            candidates.append(lower)
+        }
+        let cap = trimmed.capitalized
+        if cap != trimmed && cap != lower {
+            candidates.append(cap)
+        }
+
+        for lemma in EnglishLemmaCandidates.candidates(for: trimmed) {
+            if !candidates.contains(lemma) {
+                candidates.append(lemma)
+            }
+        }
+
+        for candidate in candidates {
+            for item in prioritizedDictionaries {
+                if let defRef = DCSCopyTextDefinition(item.dict, candidate as CFString, CFRangeMake(0, candidate.utf16.count)) {
+                    let rawText = defRef.takeRetainedValue() as String
+                    if let entry = parse(rawText: rawText, query: trimmed, sourceName: item.name) {
+                        return entry
+                    }
                 }
             }
         }
@@ -163,17 +198,23 @@ final class SystemDictionaryService: @unchecked Sendable {
             .replacingOccurrences(of: "Dictionary", with: "")
             .trimmingCharacters(in: .whitespaces)
 
+        let tradTranslation = SimplifiedToTraditionalConverter.convert(translation)
+        let tradDefinition = SimplifiedToTraditionalConverter.convert(definition)
+        let tradExamples = (examples.isEmpty ? [
+            LookupExample(english: "The term \"\(query)\" is widely used in this context.", chinese: "「\(query)」一詞在該語境中被廣泛使用。")
+        ] : examples).map {
+            LookupExample(english: $0.english, chinese: SimplifiedToTraditionalConverter.convert($0.chinese))
+        }
+
         return LookupEntry(
             id: "system-\(query.lowercased())",
             query: query,
             phonetic: phonetic,
             partOfSpeech: partOfSpeech,
-            translation: translation,
-            definition: definition,
+            translation: tradTranslation,
+            definition: tradDefinition,
             contextMeaning: "在當前文章中作為 \(partOfSpeech) 使用",
-            examples: examples.isEmpty ? [
-                LookupExample(english: "The term \"\(query)\" is widely used in this context.", chinese: "「\(query)」一詞在該語境中被廣泛使用。")
-            ] : examples,
+            examples: tradExamples,
             sourceBadges: [
                 SourceBadge(title: "macOS 系統字典"),
                 SourceBadge(title: shortSourceName)

@@ -54,7 +54,9 @@ struct TitleBarView: View {
                         text: $searchText,
                         placeholder: L10n.text(.searchPlaceholder, store.language),
                         onSubmit: {
-                            if !store.selectHighlightedSuggestion() {
+                            if store.highlightedSuggestionID != nil {
+                                store.selectHighlightedSuggestion()
+                            } else {
                                 submitLookup()
                             }
                         },
@@ -152,9 +154,10 @@ struct TitleBarView: View {
     }
 
     private func submitLookup() {
-        let normalized = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !normalized.isEmpty else { return }
-        store.performLookup(searchText)
+        let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        store.clearSuggestions()
+        store.performLookup(trimmed)
     }
 }
 

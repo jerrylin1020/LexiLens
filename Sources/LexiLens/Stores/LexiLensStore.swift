@@ -519,9 +519,17 @@ final class LexiLensStore: ObservableObject {
         historyLookupIDs = Array(historyLookupIDs.prefix(12))
     }
 
+    func clearSuggestions() {
+        suggestionTask?.cancel()
+        lookupSuggestions = []
+        highlightedSuggestionID = nil
+    }
+
     func performLookup(_ text: String, recordNavigation: Bool = true) {
         let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !normalized.isEmpty else { return }
+
+        clearSuggestions()
 
         if recordNavigation {
             let currentQuery = (navigationIndex >= 0 && navigationIndex < navigationStack.count) ? navigationStack[navigationIndex] : ""
@@ -620,7 +628,7 @@ final class LexiLensStore: ObservableObject {
 
             suggestions.forEach(cache)
             lookupSuggestions = suggestions
-            highlightedSuggestionID = suggestions.first?.id
+            highlightedSuggestionID = nil
         }
     }
 
@@ -628,14 +636,14 @@ final class LexiLensStore: ObservableObject {
         cache(entry)
         lookupSuggestions = []
         highlightedSuggestionID = nil
-        selectLookup(entry.id)
+        performLookup(entry.query)
     }
 
     func moveSuggestionSelection(delta: Int) {
         guard !lookupSuggestions.isEmpty else { return }
         let currentIndex = highlightedSuggestionID.flatMap { id in
             lookupSuggestions.firstIndex { $0.id == id }
-        } ?? -1
+        } ?? (delta > 0 ? -1 : lookupSuggestions.count)
         let nextIndex = min(max(currentIndex + delta, 0), lookupSuggestions.count - 1)
         highlightedSuggestionID = lookupSuggestions[nextIndex].id
     }

@@ -39,6 +39,17 @@ final class SystemDictionaryServiceTests: XCTestCase {
         }
     }
 
+    func testSystemDictionaryLemmaLookups() {
+        let service = SystemDictionaryService.shared
+        for word in ["outages", "pays", "studies", "better", "Apple"] {
+            if let entry = service.lookup(word) {
+                XCTAssertEqual(entry.query.lowercased(), word.lowercased())
+                XCTAssertFalse(entry.definition.isEmpty)
+                XCTAssertTrue(entry.sourceLabel.contains("macOS"))
+            }
+        }
+    }
+
     func testIndexedLookupServicePrioritizesSystemDictionary() async {
         let service = IndexedLookupService()
         let result = await service.lookup("serendipity")
