@@ -75,11 +75,11 @@ struct LookupCollectionPageView: View {
                         )
                         .contentShape(Rectangle())
                         .onTapGesture(count: 2) {
-                            store.selectLookup(entry.id)
+                            store.selectLookup(entry.id, recordHistory: true)
                             NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
                         }
                         .onTapGesture(count: 1) {
-                            store.selectLookup(entry.id)
+                            store.selectLookup(entry.id, recordHistory: false)
                         }
                         .help(store.language == .traditionalChinese ? "點擊選取，按兩下進入快速查詢" : "Click to select, double-click to open Quick Lookup")
                     }
@@ -568,11 +568,11 @@ struct SavedWordCard: View {
             .padding(14)
             .contentShape(Rectangle())
             .onTapGesture(count: 2) {
-                store.selectLookup(entry.id)
+                store.selectLookup(entry.id, recordHistory: true)
                 NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
             }
             .onTapGesture(count: 1) {
-                store.selectLookup(entry.id)
+                store.selectLookup(entry.id, recordHistory: false)
             }
             .help(store.language == .traditionalChinese ? "點擊選取，按兩下進入快速查詢" : "Click to select, double-click to open Quick Lookup")
 
