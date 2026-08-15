@@ -137,6 +137,13 @@ final class LocalLookupHTTPServer {
             return explainResponse(word: word, sentence: sentence)
         }
 
+        if rawPath.hasPrefix("/translate-fast") {
+            guard let text = queryText(from: components) else {
+                return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing text"))
+            }
+            return fastTranslateResponse(for: text)
+        }
+
         if rawPath.hasPrefix("/translate") {
             guard let text = queryText(from: components) else {
                 return httpResponse(status: "400 Bad Request", body: ErrorResponse(error: "Missing text"))
@@ -327,6 +334,22 @@ final class LocalLookupHTTPServer {
             return httpResponse(status: "200 OK", body: ExplainResponse(status: "failed", explanation: nil))
         case .unavailable:
             return httpResponse(status: "200 OK", body: ExplainResponse(status: "unavailable", explanation: nil))
+        }
+    }
+
+    private func fastTranslateResponse(for text: String) -> Data {
+        let semaphore = DispatchSemaphore(value: 0)
+        var translated: String?
+        Task {
+            translated = await InstantTranslationService.shared.translate(passage: text)
+            semaphore.signal()
+        }
+        _ = semaphore.wait(timeout: .now() + 3)
+
+        if let translated {
+            return httpResponse(status: "200 OK", body: TranslateResponse(status: "translated", provider: "即時快譯", translation: translated))
+        } else {
+            return httpResponse(status: "200 OK", body: TranslateResponse(status: "failed", provider: "即時快譯", translation: nil))
         }
     }
 

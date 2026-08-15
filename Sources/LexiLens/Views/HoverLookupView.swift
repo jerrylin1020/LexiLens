@@ -10,6 +10,7 @@ struct HoverLookupView: View {
     @State private var explanationText: String?
     @State private var isTranslatingPassage = false
     @State private var passageTranslationText: String?
+    @State private var translationBadge: String = ""
     @State private var isCopied = false
     
     private var isPassage: Bool {
@@ -102,6 +103,22 @@ struct HoverLookupView: View {
     private var passageContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
+                // Badge
+                HStack(spacing: 4) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 10))
+                    Text(translationBadge.isEmpty ? (store.language == .traditionalChinese ? "AI 文章翻譯" : "AI Translation") : "\(translationBadge)")
+                        .font(.system(size: 11, weight: .bold))
+                    if isTranslatingPassage {
+                        ProgressView().controlSize(.mini).padding(.leading, 4)
+                    }
+                }
+                .foregroundStyle(LexiLensTheme.amber)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(LexiLensTheme.amberSoft)
+                .clipShape(Capsule())
+
                 // Source text
                 Text(query)
                     .font(.system(size: 12))
@@ -320,12 +337,27 @@ struct HoverLookupView: View {
     }
     
     private func triggerPassageTranslation() {
+        isTranslatingPassage = true
+        translationBadge = store.language == .traditionalChinese ? "即時快譯" : "Instant"
+
+        // Layer 1: Sub-100ms Instant translation
+        Task { @MainActor in
+            if let instant = await InstantTranslationService.shared.translate(passage: query) {
+                if self.passageTranslationText == nil || self.translationBadge == (self.store.language == .traditionalChinese ? "即時快譯" : "Instant") {
+                    self.passageTranslationText = instant
+                }
+            }
+        }
+
+        // Layer 2: High quality AI polish in background
         guard let kind = store.selectedCLIProvider, let path = CLIDetector().locate(kind) else {
-            passageTranslationText = store.language == .traditionalChinese ? "未設定本機 AI CLI（請至 LexiLens 設定中選取 Claude Code 或 Codex）。" : "CLI provider not configured."
+            if passageTranslationText == nil {
+                passageTranslationText = store.language == .traditionalChinese ? "未設定本機 AI CLI（請至 LexiLens 設定中選取 Antigravity、Claude 或 Codex）。" : "CLI provider not configured."
+            }
+            isTranslatingPassage = false
             return
         }
-        isTranslatingPassage = true
-        
+
         let provider: CLIProvider = {
             switch kind {
             case .antigravity: return AntigravityProvider()
@@ -333,19 +365,21 @@ struct HoverLookupView: View {
             case .codex: return CodexProvider()
             }
         }()
-        
+
         let service = ContextExplanationService(provider: provider, runner: SubprocessRunner(), executablePath: path)
         Task { @MainActor in
             let result = await service.translate(passage: query)
             switch result {
             case .explained(let t):
-                passageTranslationText = t
-            case .timedOut:
-                passageTranslationText = store.language == .traditionalChinese ? "AI 翻譯逾時，請稍後再試。" : "Translation timed out."
-            case .failed:
-                passageTranslationText = store.language == .traditionalChinese ? "AI 翻譯失敗。" : "Translation failed."
-            case .unavailable:
-                passageTranslationText = store.language == .traditionalChinese ? "未設定可用的 CLI" : "CLI not available."
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    passageTranslationText = t
+                    translationBadge = kind.displayName
+                }
+            case .timedOut, .failed, .unavailable:
+                // Keep instant translation if AI fails
+                if passageTranslationText == nil {
+                    passageTranslationText = store.language == .traditionalChinese ? "翻譯失敗，請稍後再試。" : "Translation failed."
+                }
             }
             isTranslatingPassage = false
         }

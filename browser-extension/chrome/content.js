@@ -453,14 +453,35 @@
   async function translateInline(text, bubble) {
     const body = bubble.querySelector(".lexilens-bubble-body");
     const copyButton = bubble.querySelector(".lexilens-copy-btn");
+    const sourceSnippet = text.slice(0, 300) + (text.length > 300 ? "…" : "");
+
     body.innerHTML = `
-      <div class="lexilens-passage-badge">✨ AI 文章／句子翻譯</div>
-      <div class="lexilens-passage-source"></div>
-      <div class="lexilens-loading">AI 翻譯中...</div>
+      <div class="lexilens-passage-badge">✨ 即時翻譯中...</div>
+      <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
+      <div class="lexilens-loading">正在為您翻譯...</div>
     `;
-    body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
     if (copyButton) copyButton.disabled = true;
 
+    let hasInstant = false;
+
+    // Layer 1: Sub-100ms Instant Translation
+    fetch(`http://127.0.0.1:17625/translate-fast?text=${encodeURIComponent(text)}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((result) => {
+        if (result.status === "translated" && result.translation) {
+          hasInstant = true;
+          body.innerHTML = `
+            <div class="lexilens-passage-badge">⚡ 即時快譯 <span style="font-weight:normal;opacity:0.75;font-size:11px;">(AI 精修中...)</span></div>
+            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
+            <div class="lexilens-passage-translation">${escapeHtml(result.translation)}</div>
+          `;
+          bubble.dataset.translation = result.translation;
+          if (copyButton) copyButton.disabled = false;
+        }
+      })
+      .catch(() => {});
+
+    // Layer 2: High Quality AI Polish in background
     try {
       const response = await fetch(`http://127.0.0.1:17625/translate?text=${encodeURIComponent(text)}`, {
         method: "GET",
@@ -470,41 +491,40 @@
 
       if (response.ok && result.status === "translated" && result.translation) {
         body.innerHTML = `
-          <div class="lexilens-passage-badge">✨ AI 翻譯 (${result.provider || "本機 AI"})</div>
-          <div class="lexilens-passage-source"></div>
-          <div class="lexilens-passage-translation"></div>
+          <div class="lexilens-passage-badge">✨ AI 精修 (${result.provider || "本機 AI"})</div>
+          <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
+          <div class="lexilens-passage-translation">${escapeHtml(result.translation)}</div>
         `;
-        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
-        body.querySelector(".lexilens-passage-translation").textContent = result.translation;
         bubble.dataset.translation = result.translation;
         if (copyButton) copyButton.disabled = false;
-      } else if (result.status === "unavailable") {
-        body.innerHTML = `
-          <div class="lexilens-passage-badge">✨ AI 翻譯</div>
-          <div class="lexilens-passage-source"></div>
-          <div class="lexilens-muted">尚未設定 AI CLI 工具。請在 LexiLens「設定」中選擇 Claude Code 或 Codex。</div>
-        `;
-        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
-      } else if (result.status === "timedOut") {
-        body.innerHTML = `
-          <div class="lexilens-passage-badge">✨ AI 翻譯</div>
-          <div class="lexilens-passage-source"></div>
-          <div class="lexilens-muted">AI 翻譯請求逾時，請稍後再試。</div>
-        `;
-        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
-      } else {
-        body.innerHTML = `
-          <div class="lexilens-passage-badge">✨ AI 翻譯</div>
-          <div class="lexilens-passage-source"></div>
-          <div class="lexilens-muted">AI 翻譯失敗。</div>
-        `;
-        body.querySelector(".lexilens-passage-source").textContent = text.slice(0, 300) + (text.length > 300 ? "…" : "");
+      } else if (!hasInstant) {
+        if (result.status === "unavailable") {
+          body.innerHTML = `
+            <div class="lexilens-passage-badge">✨ AI 翻譯</div>
+            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
+            <div class="lexilens-muted">尚未設定 AI CLI 工具。請在 LexiLens「設定」中選擇 Antigravity、Claude Code 或 Codex。</div>
+          `;
+        } else if (result.status === "timedOut") {
+          body.innerHTML = `
+            <div class="lexilens-passage-badge">✨ AI 翻譯</div>
+            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
+            <div class="lexilens-muted">AI 翻譯請求逾時，請稍後再試。</div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="lexilens-passage-badge">✨ AI 翻譯</div>
+            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
+            <div class="lexilens-muted">AI 翻譯失敗。</div>
+          `;
+        }
       }
     } catch {
-      body.innerHTML = `
-        <div class="lexilens-empty">LexiLens App 尚未連線</div>
-        <div class="lexilens-muted">請先開啟 LexiLens 應用程式，即可進行 AI 即時翻譯。</div>
-      `;
+      if (!hasInstant) {
+        body.innerHTML = `
+          <div class="lexilens-empty">LexiLens App 尚未連線</div>
+          <div class="lexilens-muted">請先開啟 LexiLens 應用程式，即可進行 AI 即時翻譯。</div>
+        `;
+      }
     }
   }
 
