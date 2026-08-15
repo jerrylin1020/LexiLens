@@ -9,7 +9,7 @@ final class PronunciationService {
 
     private init() {}
 
-    func speak(_ text: String) {
+    func speak(_ text: String, accent: SpeechAccent = .us) {
         let word = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !word.isEmpty else { return }
 
@@ -18,7 +18,7 @@ final class PronunciationService {
         }
 
         let utterance = AVSpeechUtterance(string: word)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        utterance.voice = AVSpeechSynthesisVoice(language: accent.rawValue) ?? AVSpeechSynthesisVoice(language: "en-US")
         utterance.rate = 0.48
         utterance.volume = 0.9
         synthesizer.speak(utterance)

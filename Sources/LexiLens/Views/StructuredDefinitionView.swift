@@ -3,6 +3,7 @@ import SwiftUI
 struct StructuredDefinitionView: View {
     let definition: String
     let query: String
+    var onLookupWord: ((String) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -12,7 +13,7 @@ struct StructuredDefinitionView: View {
                 Text(definition)
                     .font(.system(size: 15))
                     .lineSpacing(6)
-                    .foregroundStyle(Color(red: 0.169, green: 0.208, blue: 0.196))
+                    .foregroundStyle(LexiLensTheme.ink)
             } else {
                 // POS Sections
                 ForEach(result.sections) { section in
@@ -21,7 +22,7 @@ struct StructuredDefinitionView: View {
 
                 // Phrases Section
                 if !result.phrases.isEmpty {
-                    PhrasesSectionCard(phrases: result.phrases)
+                    PhrasesSectionCard(phrases: result.phrases, onLookupWord: onLookupWord)
                 }
 
                 // Synonyms & Antonyms Section
@@ -29,7 +30,8 @@ struct StructuredDefinitionView: View {
                     WordRelationsCard(
                         synonyms: result.synonyms,
                         antonyms: result.antonyms,
-                        seeAlso: result.seeAlso
+                        seeAlso: result.seeAlso,
+                        onLookupWord: onLookupWord
                     )
                 }
 
@@ -39,6 +41,7 @@ struct StructuredDefinitionView: View {
                 }
             }
         }
+        .textSelection(.enabled)
     }
 }
 
@@ -78,11 +81,11 @@ private struct POSSectionCard: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.white.opacity(0.9))
+                .fill(LexiLensTheme.panelSoft)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(LexiLensTheme.line.opacity(0.6), lineWidth: 1)
+                .stroke(LexiLensTheme.line, lineWidth: 1)
         )
     }
 }
@@ -108,7 +111,7 @@ private struct SenseRowView: View {
                     Text(sense.meaning)
                         .font(.system(size: 15, weight: .medium))
                         .lineSpacing(4)
-                        .foregroundStyle(Color(red: 0.12, green: 0.16, blue: 0.15))
+                        .foregroundStyle(LexiLensTheme.ink)
 
                     if let notes = sense.grammarNotes, !notes.isEmpty {
                         Text(notes)
@@ -135,11 +138,12 @@ private struct SenseRowView: View {
 
 private struct PhrasesSectionCard: View {
     let phrases: [ParsedPhraseItem]
+    var onLookupWord: ((String) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
-                Image(systemName: "text.badge.star")
+                Image(systemName: "text.quote")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(LexiLensTheme.amber)
                 Text("常用片語與短語 (Phrases & Idioms)")
@@ -152,17 +156,23 @@ private struct PhrasesSectionCard: View {
                 ForEach(phrases) { p in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(p.phrase)
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(Color(red: 0.12, green: 0.22, blue: 0.28))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2.5)
-                                .background(Color(red: 0.91, green: 0.94, blue: 0.97))
-                                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            Button {
+                                onLookupWord?(p.phrase)
+                            } label: {
+                                Text(p.phrase)
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(LexiLensTheme.teal)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 2.5)
+                                    .background(LexiLensTheme.tealSoft)
+                                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                            .help("點擊查詢片語")
 
                             Text(p.meaning)
                                 .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(Color(red: 0.15, green: 0.18, blue: 0.17))
+                                .foregroundStyle(LexiLensTheme.ink)
 
                             Spacer()
                         }
@@ -187,11 +197,11 @@ private struct PhrasesSectionCard: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(red: 0.98, green: 0.985, blue: 0.99))
+                .fill(LexiLensTheme.panelSoft)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color(red: 0.85, green: 0.88, blue: 0.92), lineWidth: 1)
+                .stroke(LexiLensTheme.line, lineWidth: 1)
         )
     }
 }
@@ -202,6 +212,7 @@ private struct WordRelationsCard: View {
     let synonyms: [String]
     let antonyms: [String]
     let seeAlso: [String]
+    var onLookupWord: ((String) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -223,13 +234,19 @@ private struct WordRelationsCard: View {
 
                     FlowLayout(spacing: 6) {
                         ForEach(synonyms, id: \.self) { word in
-                            Text(word)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(Color(red: 0.12, green: 0.35, blue: 0.32))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(LexiLensTheme.tealSoft)
-                                .clipShape(Capsule())
+                            Button {
+                                onLookupWord?(word)
+                            } label: {
+                                Text(word)
+                                    .font(.system(size: 12, weight: .medium))
+                                    .foregroundStyle(LexiLensTheme.teal)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(LexiLensTheme.tealSoft)
+                                    .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .help("點擊查詢「\(word)」")
                         }
                     }
                 }
@@ -239,17 +256,23 @@ private struct WordRelationsCard: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("反義詞 (Antonyms)")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Color(red: 0.8, green: 0.28, blue: 0.25))
+                        .foregroundStyle(LexiLensTheme.amber)
 
                     FlowLayout(spacing: 6) {
                         ForEach(antonyms, id: \.self) { word in
-                            Text(word)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(Color(red: 0.7, green: 0.2, blue: 0.2))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Color(red: 0.98, green: 0.91, blue: 0.91))
-                                .clipShape(Capsule())
+                            Button {
+                                onLookupWord?(word)
+                            } label: {
+                                Text(word)
+                                    .font(.system(size: 12, weight: .medium))
+                                    .foregroundStyle(LexiLensTheme.amber)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(LexiLensTheme.amberSoft)
+                                    .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .help("點擊查詢「\(word)」")
                         }
                     }
                 }
@@ -263,14 +286,20 @@ private struct WordRelationsCard: View {
 
                     FlowLayout(spacing: 6) {
                         ForEach(seeAlso, id: \.self) { word in
-                            Text(word)
-                                .font(.system(size: 12))
-                                .foregroundStyle(Color(red: 0.3, green: 0.35, blue: 0.34))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(LexiLensTheme.panelSoft)
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(LexiLensTheme.line))
+                            Button {
+                                onLookupWord?(word)
+                            } label: {
+                                Text(word)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(LexiLensTheme.ink)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(LexiLensTheme.panel)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(LexiLensTheme.line))
+                            }
+                            .buttonStyle(.plain)
+                            .help("點擊查詢「\(word)」")
                         }
                     }
                 }
@@ -279,11 +308,11 @@ private struct WordRelationsCard: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.white.opacity(0.85))
+                .fill(LexiLensTheme.panelSoft)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(LexiLensTheme.line.opacity(0.6), lineWidth: 1)
+                .stroke(LexiLensTheme.line, lineWidth: 1)
         )
     }
 }
@@ -306,18 +335,18 @@ private struct DerivativesCard: View {
             Text(derivatives)
                 .font(.system(size: 13))
                 .lineSpacing(4)
-                .foregroundStyle(Color(red: 0.25, green: 0.28, blue: 0.27))
+                .foregroundStyle(LexiLensTheme.ink)
 
             Spacer()
         }
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.white.opacity(0.7))
+                .fill(LexiLensTheme.panelSoft)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(LexiLensTheme.line.opacity(0.5), lineWidth: 1)
+                .stroke(LexiLensTheme.line, lineWidth: 1)
         )
     }
 }
@@ -337,12 +366,12 @@ private struct ExampleSnippetView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(english)
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color(red: 0.15, green: 0.22, blue: 0.25))
+                    .foregroundStyle(LexiLensTheme.ink)
 
                 if !chinese.isEmpty {
                     Text(chinese)
                         .font(.system(size: 13))
-                        .foregroundStyle(Color(red: 0.35, green: 0.38, blue: 0.37))
+                        .foregroundStyle(LexiLensTheme.muted)
                 }
             }
         }

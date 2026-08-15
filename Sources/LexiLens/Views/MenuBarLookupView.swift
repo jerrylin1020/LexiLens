@@ -83,11 +83,11 @@ struct MenuBarLookupView: View {
                 )
                 .padding(.horizontal, 12)
                 .frame(height: 34)
-                .background(Color.white)
+                .background(LexiLensTheme.panel)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .stroke(Color(red: 0.72, green: 0.77, blue: 0.75), lineWidth: 1.2)
+                        .stroke(LexiLensTheme.line, lineWidth: 1)
                 )
 
                 Button {
@@ -137,8 +137,10 @@ struct MenuBarLookupView: View {
         .foregroundStyle(LexiLensTheme.ink)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Color(red: 0.973, green: 0.976, blue: 0.973))
+                .fill(LexiLensTheme.window)
         )
+        .preferredColorScheme(store.themeMode.colorScheme)
+        .textSelection(.enabled)
     }
 
     @ViewBuilder
@@ -270,12 +272,7 @@ private struct MenuBarSearchField: NSViewRepresentable {
         field.isEditable = true
         field.isSelectable = true
         field.font = .systemFont(ofSize: 14, weight: .medium)
-        field.textColor = NSColor(
-            red: 0.067,
-            green: 0.09,
-            blue: 0.083,
-            alpha: 1
-        )
+        field.textColor = .labelColor
         field.placeholderString = placeholder
         return field
     }
@@ -341,11 +338,11 @@ private struct MenuBarSearchField: NSViewRepresentable {
         }
 
         func applySelectionStyle(to editor: NSTextView) {
-            editor.textColor = NSColor(red: 0.067, green: 0.09, blue: 0.083, alpha: 1)
-            editor.insertionPointColor = NSColor(red: 0.0, green: 0.49, blue: 0.47, alpha: 1)
+            editor.textColor = .labelColor
+            editor.insertionPointColor = .systemTeal
             editor.selectedTextAttributes = [
-                .backgroundColor: NSColor(red: 0.75, green: 0.91, blue: 0.88, alpha: 1),
-                .foregroundColor: NSColor(red: 0.067, green: 0.09, blue: 0.083, alpha: 1)
+                .backgroundColor: NSColor.selectedTextBackgroundColor,
+                .foregroundColor: NSColor.selectedTextColor
             ]
         }
     }

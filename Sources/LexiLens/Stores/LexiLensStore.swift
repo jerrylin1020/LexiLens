@@ -1,4 +1,6 @@
 import Foundation
+import SwiftUI
+import AppKit
 
 enum LookupPhase: Equatable {
     case result(LookupMatch)
@@ -131,6 +133,41 @@ enum WebSelectionTriggerMode: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+enum AppThemeMode: String, CaseIterable, Identifiable, Codable {
+    case system
+    case light
+    case dark
+
+    var id: String { rawValue }
+
+    func title(for language: AppLanguage) -> String {
+        switch (self, language) {
+        case (.system, .traditionalChinese): return "跟隨系統"
+        case (.system, .english): return "System"
+        case (.light, .traditionalChinese): return "淺色模式"
+        case (.light, .english): return "Light"
+        case (.dark, .traditionalChinese): return "深色模式"
+        case (.dark, .english): return "Dark"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .system: return "circle.righthalf.filled"
+        case .light: return "sun.max.fill"
+        case .dark: return "moon.fill"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 enum LexiLensPreferences {
     static let webSelectionTriggerModeKey = "LexiLensWebSelectionTriggerMode"
     static let contextExplanationEnabledKey = "LexiLensContextExplanationEnabled"
@@ -224,6 +261,38 @@ final class LexiLensStore: ObservableObject {
         }
     }
 
+    @Published var speechAccent: SpeechAccent {
+        didSet { persist() }
+    }
+
+    @Published var clipboardAutoLookup: Bool {
+        didSet {
+            persist()
+            updateClipboardWatcher()
+        }
+    }
+
+    @Published var dictionaryOrder: [DictionarySourceKind] {
+        didSet {
+            persist()
+            updateLookupServiceOrder()
+        }
+    }
+
+    @Published var themeMode: AppThemeMode {
+        didSet {
+            persist()
+            applyAppearance()
+        }
+    }
+
+    @Published private(set) var dailyStats: [String: DailyLearningRecord] {
+        didSet { persist() }
+    }
+
+    @Published private(set) var navigationStack: [String] = []
+    @Published private(set) var navigationIndex: Int = -1
+
     @Published private(set) var importedDictionaries: [ImportedDictionary] {
         didSet { persist() }
     }
@@ -289,10 +358,17 @@ final class LexiLensStore: ObservableObject {
             selectedCLIProvider = snapshot.selectedCLIProvider
             contextExplanationHotkey = snapshot.contextExplanationHotkey
             importedDictionaries = snapshot.importedDictionaries
+            speechAccent = snapshot.speechAccent ?? .us
+            clipboardAutoLookup = snapshot.clipboardAutoLookup ?? false
+            dictionaryOrder = snapshot.dictionaryOrder ?? [.system, .ecdict, .imported]
+            dailyStats = snapshot.dailyStats ?? [:]
+            themeMode = snapshot.themeMode ?? .system
             let initialEntry = Self.entry(for: snapshot.selectedLookupID) ?? SampleData.lookupEntries[0]
             lookupPhase = .result(.exact(entry: initialEntry))
             submittedQuery = initialEntry.query
             importStatus = nil
+            navigationStack = [initialEntry.query]
+            navigationIndex = 0
         } else {
             selectedLookupID = SampleData.lookupEntries[0].id
             historyLookupIDs = SampleData.lookupEntries.map(\.id)
@@ -315,9 +391,16 @@ final class LexiLensStore: ObservableObject {
                 .flatMap(CLIProviderKind.init(rawValue:))
             contextExplanationHotkey = ContextExplanationHotkey.normalize(defaults.string(forKey: LexiLensPreferences.contextExplanationHotkeyKey))
             importedDictionaries = []
+            speechAccent = .us
+            clipboardAutoLookup = false
+            dictionaryOrder = [.system, .ecdict, .imported]
+            dailyStats = [:]
+            themeMode = .system
             lookupPhase = .result(.exact(entry: SampleData.lookupEntries[0]))
             submittedQuery = SampleData.lookupEntries[0].query
             importStatus = nil
+            navigationStack = [SampleData.lookupEntries[0].query]
+            navigationIndex = 0
         }
 
         defaults.set(webSelectionTriggerMode.rawValue, forKey: LexiLensPreferences.webSelectionTriggerModeKey)
@@ -331,6 +414,88 @@ final class LexiLensStore: ObservableObject {
 
         reconcileSavedMetadata()
         rehydratePersistedLookups()
+        updateClipboardWatcher()
+        updateLookupServiceOrder()
+        applyAppearance()
+    }
+
+    var canGoBack: Bool {
+        navigationIndex > 0
+    }
+
+    var canGoForward: Bool {
+        navigationIndex >= 0 && navigationIndex < navigationStack.count - 1
+    }
+
+    func goBack() {
+        guard canGoBack else { return }
+        navigationIndex -= 1
+        let query = navigationStack[navigationIndex]
+        if let entry = entriesByID.values.first(where: { $0.query.lowercased() == query.lowercased() }) {
+            selectedLookupID = entry.id
+            submittedQuery = entry.query
+            lookupPhase = .result(.exact(entry: entry))
+        } else {
+            submittedQuery = query
+        }
+        NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
+        performLookup(query, recordNavigation: false)
+    }
+
+    func goForward() {
+        guard canGoForward else { return }
+        navigationIndex += 1
+        let query = navigationStack[navigationIndex]
+        if let entry = entriesByID.values.first(where: { $0.query.lowercased() == query.lowercased() }) {
+            selectedLookupID = entry.id
+            submittedQuery = entry.query
+            lookupPhase = .result(.exact(entry: entry))
+        } else {
+            submittedQuery = query
+        }
+        NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
+        performLookup(query, recordNavigation: false)
+    }
+
+    func updateClipboardWatcher() {
+        if clipboardAutoLookup {
+            ClipboardWatcherService.shared.start { [weak self] word in
+                Task { @MainActor in
+                    guard let self else { return }
+                    self.performLookup(word)
+                }
+            }
+        } else {
+            ClipboardWatcherService.shared.stop()
+        }
+    }
+
+    func updateLookupServiceOrder() {
+        if var indexed = lookupService as? IndexedLookupService {
+            indexed.sourceOrder = dictionaryOrder
+            lookupService = indexed
+        }
+    }
+
+    func recordDailyLookup() {
+        let key = DailyLearningRecord.todayKey()
+        var record = dailyStats[key] ?? DailyLearningRecord(dateString: key, lookupCount: 0, wordsSaved: 0, reviewsCompleted: 0)
+        record.lookupCount += 1
+        dailyStats[key] = record
+    }
+
+    func recordDailySave() {
+        let key = DailyLearningRecord.todayKey()
+        var record = dailyStats[key] ?? DailyLearningRecord(dateString: key, lookupCount: 0, wordsSaved: 0, reviewsCompleted: 0)
+        record.wordsSaved += 1
+        dailyStats[key] = record
+    }
+
+    func recordDailyReview() {
+        let key = DailyLearningRecord.todayKey()
+        var record = dailyStats[key] ?? DailyLearningRecord(dateString: key, lookupCount: 0, wordsSaved: 0, reviewsCompleted: 0)
+        record.reviewsCompleted += 1
+        dailyStats[key] = record
     }
 
     func selectLookup(_ id: String, recordHistory: Bool = true) {
@@ -339,15 +504,37 @@ final class LexiLensStore: ObservableObject {
         submittedQuery = selected.query
         lookupPhase = .result(.exact(entry: selected))
 
+        let currentQuery = (navigationIndex >= 0 && navigationIndex < navigationStack.count) ? navigationStack[navigationIndex] : ""
+        if currentQuery.lowercased() != selected.query.lowercased() {
+            if navigationIndex >= 0 && navigationIndex < navigationStack.count - 1 {
+                navigationStack = Array(navigationStack.prefix(navigationIndex + 1))
+            }
+            navigationStack.append(selected.query)
+            navigationIndex = navigationStack.count - 1
+        }
+
         guard recordHistory, saveReadingHistory else { return }
         historyLookupIDs.removeAll { $0 == id }
         historyLookupIDs.insert(id, at: 0)
         historyLookupIDs = Array(historyLookupIDs.prefix(12))
     }
 
-    func performLookup(_ text: String) {
+    func performLookup(_ text: String, recordNavigation: Bool = true) {
         let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !normalized.isEmpty else { return }
+
+        if recordNavigation {
+            let currentQuery = (navigationIndex >= 0 && navigationIndex < navigationStack.count) ? navigationStack[navigationIndex] : ""
+            if currentQuery.lowercased() != normalized {
+                if navigationIndex >= 0 && navigationIndex < navigationStack.count - 1 {
+                    navigationStack = Array(navigationStack.prefix(navigationIndex + 1))
+                }
+                navigationStack.append(text.trimmingCharacters(in: .whitespacesAndNewlines))
+                navigationIndex = navigationStack.count - 1
+            }
+        }
+
+        recordDailyLookup()
 
         lookupTask?.cancel()
         submittedQuery = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -470,7 +657,7 @@ final class LexiLensStore: ObservableObject {
     }
 
     func playPronunciation(for text: String? = nil) {
-        PronunciationService.shared.speak(text ?? selectedLookup.query)
+        PronunciationService.shared.speak(text ?? selectedLookup.query, accent: speechAccent)
     }
 
     func toggleSaved(_ id: String) {
@@ -481,6 +668,7 @@ final class LexiLensStore: ObservableObject {
         } else {
             savedLookupIDs.insert(id)
             ensureSavedMetadata(for: id)
+            recordDailySave()
         }
     }
 
@@ -568,6 +756,7 @@ final class LexiLensStore: ObservableObject {
         metadata.nextReviewDate = calendar.date(byAdding: .day, value: metadata.interval, to: calendar.startOfDay(for: Date())) ?? Date()
 
         savedWordMetadata[id] = metadata
+        recordDailyReview()
         persist()
     }
 
@@ -735,6 +924,18 @@ final class LexiLensStore: ObservableObject {
         }
     }
 
+    func applyAppearance() {
+        guard NSApp != nil else { return }
+        switch themeMode {
+        case .system:
+            NSApp.appearance = nil
+        case .light:
+            NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark:
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
+    }
+
     private func persist() {
         let snapshot = Snapshot(
             selectedLookupID: selectedLookupID,
@@ -755,7 +956,12 @@ final class LexiLensStore: ObservableObject {
             webSelectionTriggerMode: webSelectionTriggerMode,
             selectedCLIProvider: selectedCLIProvider,
             contextExplanationHotkey: contextExplanationHotkey,
-            importedDictionaries: importedDictionaries
+            importedDictionaries: importedDictionaries,
+            speechAccent: speechAccent,
+            clipboardAutoLookup: clipboardAutoLookup,
+            dictionaryOrder: dictionaryOrder,
+            dailyStats: dailyStats,
+            themeMode: themeMode
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: key)
@@ -842,6 +1048,11 @@ private struct Snapshot: Codable {
     let selectedCLIProvider: CLIProviderKind?
     let contextExplanationHotkey: String
     let importedDictionaries: [ImportedDictionary]
+    let speechAccent: SpeechAccent?
+    let clipboardAutoLookup: Bool?
+    let dictionaryOrder: [DictionarySourceKind]?
+    let dailyStats: [String: DailyLearningRecord]?
+    let themeMode: AppThemeMode?
 
     private enum CodingKeys: String, CodingKey {
         case selectedLookupID
@@ -863,6 +1074,11 @@ private struct Snapshot: Codable {
         case selectedCLIProvider
         case contextExplanationHotkey
         case importedDictionaries
+        case speechAccent
+        case clipboardAutoLookup
+        case dictionaryOrder
+        case dailyStats
+        case themeMode
     }
 
     init(
@@ -884,7 +1100,12 @@ private struct Snapshot: Codable {
         webSelectionTriggerMode: WebSelectionTriggerMode,
         selectedCLIProvider: CLIProviderKind?,
         contextExplanationHotkey: String,
-        importedDictionaries: [ImportedDictionary]
+        importedDictionaries: [ImportedDictionary],
+        speechAccent: SpeechAccent,
+        clipboardAutoLookup: Bool,
+        dictionaryOrder: [DictionarySourceKind],
+        dailyStats: [String: DailyLearningRecord],
+        themeMode: AppThemeMode
     ) {
         self.selectedLookupID = selectedLookupID
         self.historyLookupIDs = historyLookupIDs
@@ -905,6 +1126,11 @@ private struct Snapshot: Codable {
         self.selectedCLIProvider = selectedCLIProvider
         self.contextExplanationHotkey = contextExplanationHotkey
         self.importedDictionaries = importedDictionaries
+        self.speechAccent = speechAccent
+        self.clipboardAutoLookup = clipboardAutoLookup
+        self.dictionaryOrder = dictionaryOrder
+        self.dailyStats = dailyStats
+        self.themeMode = themeMode
     }
 
     init(from decoder: Decoder) throws {
@@ -928,5 +1154,10 @@ private struct Snapshot: Codable {
         selectedCLIProvider = try container.decodeIfPresent(CLIProviderKind.self, forKey: .selectedCLIProvider)
         contextExplanationHotkey = try container.decodeIfPresent(String.self, forKey: .contextExplanationHotkey) ?? ContextExplanationHotkey.default
         importedDictionaries = try container.decodeIfPresent([ImportedDictionary].self, forKey: .importedDictionaries) ?? []
+        speechAccent = try container.decodeIfPresent(SpeechAccent.self, forKey: .speechAccent)
+        clipboardAutoLookup = try container.decodeIfPresent(Bool.self, forKey: .clipboardAutoLookup)
+        dictionaryOrder = try container.decodeIfPresent([DictionarySourceKind].self, forKey: .dictionaryOrder)
+        dailyStats = try container.decodeIfPresent([String: DailyLearningRecord].self, forKey: .dailyStats)
+        themeMode = try container.decodeIfPresent(AppThemeMode.self, forKey: .themeMode)
     }
 }

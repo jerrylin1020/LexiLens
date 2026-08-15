@@ -31,7 +31,7 @@ struct InspectorView: View {
             .padding(.vertical, 18)
         }
         .frame(width: 258)
-        .background(Color(red: 0.973, green: 0.976, blue: 0.973))
+        .background(LexiLensTheme.sidebar)
         .overlay(alignment: .leading) {
             Rectangle()
                 .fill(LexiLensTheme.line)
@@ -49,12 +49,13 @@ struct CurrentLookupPanel: View {
             Text(L10n.text(.currentLookup, store.language))
                 .font(.system(size: 13, weight: .bold))
                 .textCase(.uppercase)
-                .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
+                .foregroundStyle(LexiLensTheme.muted)
 
             VStack(alignment: .leading, spacing: 7) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(entry.query)
                         .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(LexiLensTheme.ink)
                         .lineLimit(2)
                     Spacer()
                     Button {
@@ -72,6 +73,7 @@ struct CurrentLookupPanel: View {
                 }
                 Text(entry.translation)
                     .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(LexiLensTheme.ink)
                 Text(entry.phonetic)
                     .font(.system(size: 12))
                     .foregroundStyle(LexiLensTheme.muted)
@@ -87,6 +89,7 @@ struct CurrentLookupPanel: View {
             .padding(11)
             .lexCard()
         }
+        .textSelection(.enabled)
     }
 }
 
@@ -106,7 +109,7 @@ struct SegmentedControl: View {
                         .foregroundStyle(selectedTab == tab ? LexiLensTheme.ink : LexiLensTheme.muted)
                         .frame(maxWidth: .infinity)
                         .frame(height: 28)
-                        .background(selectedTab == tab ? Color.white : Color.clear)
+                        .background(selectedTab == tab ? LexiLensTheme.panel : Color.clear)
                         .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                         .shadow(color: selectedTab == tab ? .black.opacity(0.08) : .clear, radius: 2, y: 1)
                 }
@@ -114,7 +117,7 @@ struct SegmentedControl: View {
             }
         }
         .padding(3)
-        .background(Color(red: 0.929, green: 0.941, blue: 0.933))
+        .background(LexiLensTheme.panelSoft)
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 }
@@ -128,7 +131,7 @@ struct InspectorDeck: View {
             Text(title)
                 .font(.system(size: 13, weight: .bold))
                 .textCase(.uppercase)
-                .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
+                .foregroundStyle(LexiLensTheme.muted)
 
             ForEach(items) { item in
                 DeckItemView(item: item)
@@ -149,12 +152,13 @@ struct InspectorLookupDeck: View {
             Text(title)
                 .font(.system(size: 13, weight: .bold))
                 .textCase(.uppercase)
-                .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
+                .foregroundStyle(LexiLensTheme.muted)
 
             if entries.isEmpty {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(emptyTitle)
                         .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(LexiLensTheme.ink)
                     Text(emptySubtitle)
                         .font(.system(size: 12))
                         .foregroundStyle(LexiLensTheme.muted)

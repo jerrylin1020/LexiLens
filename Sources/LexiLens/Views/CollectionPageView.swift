@@ -156,13 +156,31 @@ struct SavedWordsPageView: View {
                 .buttonStyle(.bordered)
                 .disabled(reviewEntries.isEmpty)
 
-                Button {
-                    exportSavedWords()
+                Menu {
+                    Button {
+                        syncToAnki()
+                    } label: {
+                        Label(store.language == .traditionalChinese ? "同步至 Anki (AnkiConnect)" : "Sync to Anki (AnkiConnect)", systemImage: "arrow.triangle.2.circlepath")
+                    }
+
+                    Button {
+                        exportAnkiTSV()
+                    } label: {
+                        Label(store.language == .traditionalChinese ? "匯出 Anki 牌組檔 (.tsv)" : "Export Anki Deck (.tsv)", systemImage: "square.and.arrow.up")
+                    }
+
+                    Divider()
+
+                    Button {
+                        exportSavedWords()
+                    } label: {
+                        Label(store.language == .traditionalChinese ? "匯出通用 CSV (.csv)" : "Export Standard CSV (.csv)", systemImage: "doc.text")
+                    }
                 } label: {
-                    Label(store.language == .traditionalChinese ? "匯出 CSV" : "Export CSV", systemImage: "square.and.arrow.up")
+                    Label(store.language == .traditionalChinese ? "匯出 / Anki" : "Export / Anki", systemImage: "square.and.arrow.up")
                         .font(.system(size: 13, weight: .semibold))
                 }
-                .buttonStyle(.bordered)
+                .menuStyle(.borderedButton)
                 .disabled(store.savedEntries.isEmpty)
             }
             .padding(.bottom, 4)
@@ -200,6 +218,9 @@ struct SavedWordsPageView: View {
                 Text(exportMessage)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(LexiLensTheme.teal)
+                    .padding(8)
+                    .background(LexiLensTheme.tealSoft)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
 
             if isReviewing, !reviewEntries.isEmpty {
@@ -232,6 +253,37 @@ struct SavedWordsPageView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func syncToAnki() {
+        Task {
+            do {
+                let result = try await AnkiExportService.syncToAnkiConnect(
+                    entries: store.savedEntries,
+                    metadata: store.savedWordMetadata
+                )
+                exportMessage = result.message
+            } catch {
+                exportMessage = store.language == .traditionalChinese ? "Anki 同步失敗 (請確認 Anki 及 AnkiConnect 已開啟)：\(error.localizedDescription)" : "Anki sync failed (Ensure Anki with AnkiConnect is running): \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func exportAnkiTSV() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.tabSeparatedText, .plainText]
+        panel.nameFieldStringValue = "LexiLens_Anki_Deck.tsv"
+        panel.canCreateDirectories = true
+
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+
+        do {
+            let data = AnkiExportService.generateAnkiTSV(entries: store.savedEntries, metadata: store.savedWordMetadata)
+            try data.write(to: url, options: .atomic)
+            exportMessage = store.language == .traditionalChinese ? "已匯出 Anki 牌組至 \(url.lastPathComponent)" : "Exported Anki Deck to \(url.lastPathComponent)"
+        } catch {
+            exportMessage = store.language == .traditionalChinese ? "匯出失敗：\(error.localizedDescription)" : "Export failed: \(error.localizedDescription)"
         }
     }
 
@@ -289,12 +341,21 @@ struct SavedWordsReviewPanel: View {
     let onNext: () -> Void
     let onClose: () -> Void
 
+    @State private var isClozeMode = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Label(store.language == .traditionalChinese ? "複習模式 (SM-2)" : "Review Mode (SM-2)", systemImage: "rectangle.stack")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(LexiLensTheme.teal)
+
+                Toggle(store.language == .traditionalChinese ? "克漏字模式" : "Cloze Mode", isOn: $isClozeMode)
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .font(.system(size: 11, weight: .medium))
+                    .padding(.leading, 8)
+
                 Spacer()
                 Text("\(index + 1) / \(count)")
                     .font(.system(size: 12, weight: .semibold))
@@ -308,8 +369,19 @@ struct SavedWordsReviewPanel: View {
                 .foregroundStyle(LexiLensTheme.muted)
             }
 
-            Text(entry.query)
-                .font(.system(size: 28, weight: .bold))
+            if isClozeMode && !isAnswerVisible {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(clozeQueryPrompt(for: entry))
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(LexiLensTheme.teal)
+                    Text("💡 提示：" + (entry.partOfSpeech.isEmpty ? "" : "[\(entry.partOfSpeech)] ") + entry.translation)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(LexiLensTheme.muted)
+                }
+            } else {
+                Text(entry.query)
+                    .font(.system(size: 28, weight: .bold))
+            }
 
             if isAnswerVisible {
                 VStack(alignment: .leading, spacing: 8) {
@@ -319,6 +391,19 @@ struct SavedWordsReviewPanel: View {
                         .font(.system(size: 13))
                         .lineSpacing(4)
                         .foregroundStyle(LexiLensTheme.muted)
+                    if !entry.examples.isEmpty {
+                        Divider().padding(.vertical, 2)
+                        ForEach(entry.examples.prefix(2)) { ex in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("• " + ex.english)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(LexiLensTheme.ink)
+                                Text("  " + ex.chinese)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(LexiLensTheme.muted)
+                            }
+                        }
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -395,6 +480,27 @@ struct SavedWordsReviewPanel: View {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(LexiLensTheme.amber.opacity(0.35))
         )
+    }
+
+    private func clozeQueryPrompt(for entry: LookupEntry) -> String {
+        let word = entry.query
+        if let example = entry.examples.first?.english, !example.isEmpty {
+            let pattern = "(?i)\\b\(NSRegularExpression.escapedPattern(for: word))\\b"
+            if let regex = try? NSRegularExpression(pattern: pattern) {
+                let range = NSRange(example.startIndex..<example.endIndex, in: example)
+                let cloze = regex.stringByReplacingMatches(in: example, options: [], range: range, withTemplate: "[ ________ ]")
+                if cloze != example {
+                    return cloze
+                }
+            }
+        }
+        if word.count <= 3 {
+            return "[ ___ ]"
+        } else {
+            let first = word.prefix(1)
+            let last = word.suffix(1)
+            return "\(first)_____\(last)"
+        }
     }
 }
 
@@ -489,7 +595,7 @@ struct SavedWordCard: View {
                 }
                 .padding(.horizontal, 8)
                 .frame(height: 28)
-                .background(Color.white)
+                .background(LexiLensTheme.panel)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -505,7 +611,7 @@ struct SavedWordCard: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(LexiLensTheme.muted)
-                .background(Color.white)
+                .background(LexiLensTheme.panel)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -515,9 +621,9 @@ struct SavedWordCard: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(isSelected ? LexiLensTheme.tealSoft.opacity(0.4) : Color(red: 0.98, green: 0.985, blue: 0.98))
+            .background(isSelected ? LexiLensTheme.tealSoft.opacity(0.4) : LexiLensTheme.panelSoft)
         }
-        .background(isSelected ? LexiLensTheme.tealSoft.opacity(0.2) : Color.white)
+        .background(isSelected ? LexiLensTheme.tealSoft.opacity(0.2) : LexiLensTheme.panel)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -548,15 +654,15 @@ struct HighContrastTextField: NSViewRepresentable {
         textView.textContainerInset = .zero
         textView.textContainer?.lineFragmentPadding = 0
         textView.font = .systemFont(ofSize: 12, weight: .semibold)
-        textView.textColor = Self.inkColor
-        textView.insertionPointColor = Self.tealColor
+        textView.textColor = .labelColor
+        textView.insertionPointColor = .systemTeal
         textView.selectedTextAttributes = [
             .backgroundColor: NSColor.systemBlue,
             .foregroundColor: NSColor.white
         ]
 
         placeholderLabel.font = .systemFont(ofSize: 12, weight: .semibold)
-        placeholderLabel.textColor = Self.mutedColor
+        placeholderLabel.textColor = .secondaryLabelColor
 
         textView.translatesAutoresizingMaskIntoConstraints = false
         placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -602,10 +708,6 @@ struct HighContrastTextField: NSViewRepresentable {
             placeholderLabel?.isHidden = !textView.string.isEmpty
         }
     }
-
-    private static let inkColor = NSColor(red: 0.09, green: 0.125, blue: 0.114, alpha: 1)
-    private static let mutedColor = NSColor(red: 0.408, green: 0.451, blue: 0.435, alpha: 1)
-    private static let tealColor = NSColor(red: 0.043, green: 0.478, blue: 0.459, alpha: 1)
 }
 
 struct ReviewStatePill: View {
@@ -618,7 +720,7 @@ struct ReviewStatePill: View {
             .foregroundStyle(color)
             .padding(.horizontal, 8)
             .frame(height: 28)
-            .background(color.opacity(0.12))
+            .background(color.opacity(0.15))
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 
@@ -660,6 +762,7 @@ struct LookupSummaryCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(entry.query)
                     .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(LexiLensTheme.ink)
                     .lineLimit(1)
                 Spacer()
                 if let pronunciationAction {
@@ -699,6 +802,7 @@ struct LookupSummaryCard: View {
 
             Text(entry.translation)
                 .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(LexiLensTheme.ink)
                 .lineLimit(2)
 
             Text(entry.contextMeaning)
@@ -713,7 +817,7 @@ struct LookupSummaryCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(isSelected ? Color(red: 0.725, green: 0.871, blue: 0.855) : LexiLensTheme.line)
+                .stroke(isSelected ? LexiLensTheme.teal : LexiLensTheme.line)
         )
     }
 }
@@ -770,8 +874,24 @@ struct StaticSettingsPageView: View {
                     .foregroundStyle(LexiLensTheme.muted)
             }
 
-            DefinitionCard(title: L10n.text(.interfaceLanguage, store.language)) {
-                LanguageSegmentedControl(language: $store.language)
+            DefinitionCard(title: store.language == .traditionalChinese ? "外觀與語言" : "Appearance & Language") {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(store.language == .traditionalChinese ? "外觀主題模式" : "Theme Mode")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(LexiLensTheme.ink)
+                        ThemeSegmentedControl(themeMode: $store.themeMode, language: store.language)
+                    }
+
+                    Divider()
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(store.language == .traditionalChinese ? "介面顯示語言" : "Interface Language")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(LexiLensTheme.ink)
+                        LanguageSegmentedControl(language: $store.language)
+                    }
+                }
             }
 
             SetupChecklistPanel(
@@ -784,6 +904,82 @@ struct StaticSettingsPageView: View {
                 VStack(spacing: 12) {
                     ToggleRow(title: L10n.text(.useLocalDictionaryFirst, store.language), subtitle: L10n.text(.useLocalDictionaryFirstSubtitle, store.language), isOn: $store.useLocalDictionaryFirst)
                     ToggleRow(title: L10n.text(.explainSelectedContext, store.language), subtitle: L10n.text(.explainSelectedContextSubtitle, store.language), isOn: $store.explainSelectedContext)
+                }
+            }
+
+            DefinitionCard(title: store.language == .traditionalChinese ? "語音與剪貼簿" : "Speech & Clipboard") {
+                VStack(spacing: 12) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(store.language == .traditionalChinese ? "發音口音偏好" : "Pronunciation Accent")
+                                .font(.system(size: 13, weight: .semibold))
+                            Text(store.language == .traditionalChinese ? "選擇單字發音時的英文口音 (美音 / 英音 / 澳音)。" : "Choose the voice accent for word pronunciation.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(LexiLensTheme.muted)
+                        }
+                        Spacer()
+                        Picker("", selection: $store.speechAccent) {
+                            ForEach(SpeechAccent.allCases) { accent in
+                                Text(accent.displayName).tag(accent)
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(width: 180)
+                    }
+
+                    Divider()
+
+                    ToggleRow(
+                        title: store.language == .traditionalChinese ? "複製單字自動查詞 (Clipboard Auto-Lookup)" : "Clipboard Auto-Lookup",
+                        subtitle: store.language == .traditionalChinese ? "在任何 App 中按 ⌘C 複製英文單字時，自動載入並在背景查詢。" : "Automatically lookup words copied to clipboard across apps.",
+                        isOn: $store.clipboardAutoLookup
+                    )
+                }
+            }
+
+            DefinitionCard(title: store.language == .traditionalChinese ? "字典查詢優先順序" : "Dictionary Priority Order") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(store.language == .traditionalChinese ? "查詢時會依此順序逐一檢索字典資料來源：" : "Lookups will query dictionary sources in this order:")
+                        .font(.system(size: 11))
+                        .foregroundStyle(LexiLensTheme.muted)
+
+                    ForEach(Array(store.dictionaryOrder.enumerated()), id: \.element) { index, kind in
+                        HStack(spacing: 10) {
+                            Text("\(index + 1).")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(LexiLensTheme.teal)
+                                .frame(width: 18, alignment: .leading)
+
+                            Text(kind.displayName)
+                                .font(.system(size: 13, weight: .semibold))
+
+                            Spacer()
+
+                            Button {
+                                moveDictionaryOrder(from: index, delta: -1)
+                            } label: {
+                                Image(systemName: "arrow.up")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .frame(width: 24, height: 24)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(index == 0)
+
+                            Button {
+                                moveDictionaryOrder(from: index, delta: 1)
+                            } label: {
+                                Image(systemName: "arrow.down")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .frame(width: 24, height: 24)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(index == store.dictionaryOrder.count - 1)
+                        }
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .background(LexiLensTheme.panelSoft)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    }
                 }
             }
 
@@ -1041,6 +1237,15 @@ struct StaticSettingsPageView: View {
             }
             isTesting = false
         }
+    }
+
+    private func moveDictionaryOrder(from index: Int, delta: Int) {
+        let newIndex = index + delta
+        guard newIndex >= 0 && newIndex < store.dictionaryOrder.count else { return }
+        var list = store.dictionaryOrder
+        let item = list.remove(at: index)
+        list.insert(item, at: newIndex)
+        store.dictionaryOrder = list
     }
 
     private func openDictionaryImportPanel() {
@@ -1422,7 +1627,7 @@ private struct ChromeExtensionInstallBox: View {
                 .textSelection(.enabled)
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.white)
+                .background(LexiLensTheme.panel)
                 .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -1507,11 +1712,11 @@ private struct ShortcutPickerRow: View {
             .buttonStyle(.plain)
             .frame(width: 134)
             .frame(height: 32)
-            .background(isRecording ? LexiLensTheme.teal : Color.white)
+            .background(isRecording ? LexiLensTheme.teal : LexiLensTheme.panel)
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .stroke(isRecording ? LexiLensTheme.teal : Color(red: 0.72, green: 0.77, blue: 0.75), lineWidth: 1)
+                    .stroke(isRecording ? LexiLensTheme.teal : LexiLensTheme.line, lineWidth: 1)
             )
             .background(
                 ShortcutRecorderRepresentable(isRecording: $isRecording) { shortcut in
@@ -1745,6 +1950,40 @@ struct ToggleRow: View {
     }
 }
 
+struct ThemeSegmentedControl: View {
+    @Binding var themeMode: AppThemeMode
+    let language: AppLanguage
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(AppThemeMode.allCases) { option in
+                Button {
+                    themeMode = option
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: option.icon)
+                            .font(.system(size: 12))
+                        Text(option.title(for: language))
+                            .font(.system(size: 13, weight: themeMode == option ? .semibold : .regular))
+                    }
+                    .foregroundStyle(themeMode == option ? .white : LexiLensTheme.ink)
+                    .frame(width: 120, height: 32)
+                    .background(themeMode == option ? LexiLensTheme.teal : Color.clear)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(3)
+        .background(LexiLensTheme.panelSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .stroke(LexiLensTheme.line)
+        )
+    }
+}
+
 struct LanguageSegmentedControl: View {
     @Binding var language: AppLanguage
 
@@ -1765,7 +2004,7 @@ struct LanguageSegmentedControl: View {
             }
         }
         .padding(3)
-        .background(Color(red: 0.929, green: 0.941, blue: 0.933))
+        .background(LexiLensTheme.panelSoft)
         .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 9, style: .continuous)

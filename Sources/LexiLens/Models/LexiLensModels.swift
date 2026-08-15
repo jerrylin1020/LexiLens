@@ -5,6 +5,7 @@ enum NavigationItem: String, CaseIterable, Identifiable {
     case quickLookup = "Quick Lookup"
     case readingHistory = "Reading History"
     case savedWords = "Saved Words"
+    case learningStats = "Learning Stats"
     case sources = "Sources"
     case settings = "Settings"
 
@@ -15,9 +16,56 @@ enum NavigationItem: String, CaseIterable, Identifiable {
         case .quickLookup: "magnifyingglass"
         case .readingHistory: "clock.arrow.circlepath"
         case .savedWords: "star"
+        case .learningStats: "chart.bar.xaxis"
         case .sources: "rectangle.stack"
         case .settings: "gearshape"
         }
+    }
+}
+
+enum SpeechAccent: String, CaseIterable, Identifiable, Codable {
+    case us = "en-US"
+    case uk = "en-GB"
+    case au = "en-AU"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .us: "美式英語 (US)"
+        case .uk: "英式英語 (UK)"
+        case .au: "澳洲英語 (AU)"
+        }
+    }
+}
+
+enum DictionarySourceKind: String, CaseIterable, Identifiable, Codable {
+    case system = "system"
+    case ecdict = "ecdict"
+    case imported = "imported"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .system: "macOS 系統內建字典 (譯典通 / 牛津)"
+        case .ecdict: "ECDICT 本機離線詞庫"
+        case .imported: "使用者匯入字典"
+        }
+    }
+}
+
+struct DailyLearningRecord: Codable, Equatable, Identifiable {
+    var id: String { dateString }
+    var dateString: String // YYYY-MM-DD
+    var lookupCount: Int
+    var wordsSaved: Int
+    var reviewsCompleted: Int
+
+    static func todayKey() -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
     }
 }
 
@@ -142,6 +190,7 @@ enum L10n {
             case .quickLookup: "快速查詢"
             case .readingHistory: "閱讀紀錄"
             case .savedWords: "已存單字"
+            case .learningStats: "學習統計"
             case .sources: "來源"
             case .settings: "設定"
             }

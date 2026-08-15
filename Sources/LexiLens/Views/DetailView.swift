@@ -24,12 +24,15 @@ struct DetailView: View {
                         subtitle: L10n.text(.savedWordsSubtitle, store.language),
                         store: store
                     )
+                case .learningStats:
+                    LearningStatsView(store: store)
                 case .sources:
                     SourcesPageView(store: store)
                 case .settings:
                     StaticSettingsPageView(store: store)
                 }
             }
+            .textSelection(.enabled)
             .padding(.horizontal, 24)
             .padding(.vertical, 22)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -143,13 +146,19 @@ struct QuickLookupView: View {
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(LexiLensTheme.ink)
 
-                    StructuredDefinitionView(definition: entry.definition, query: entry.query)
+                    StructuredDefinitionView(
+                        definition: entry.definition,
+                        query: entry.query,
+                        onLookupWord: { word in
+                            store.performLookup(word)
+                        }
+                    )
 
                     FlowLayout(spacing: 8) {
                         ForEach(entry.sourceBadges) { badge in
                             Text(badge.title)
                                 .font(.system(size: 12))
-                                .foregroundStyle(Color(red: 0.278, green: 0.318, blue: 0.302))
+                                .foregroundStyle(LexiLensTheme.muted)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(LexiLensTheme.panelSoft)
@@ -165,7 +174,7 @@ struct QuickLookupView: View {
                 Text(entry.contextMeaning)
                     .font(.system(size: 15))
                     .lineSpacing(5)
-                    .foregroundStyle(Color(red: 0.169, green: 0.208, blue: 0.196))
+                    .foregroundStyle(LexiLensTheme.ink)
             }
 
             DefinitionCard(title: L10n.text(.examples, store.language)) {
@@ -174,6 +183,7 @@ struct QuickLookupView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(example.english)
                                 .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(LexiLensTheme.ink)
                             Text(example.chinese)
                                 .font(.system(size: 13))
                                 .foregroundStyle(LexiLensTheme.muted)
@@ -187,6 +197,7 @@ struct QuickLookupView: View {
                 }
             }
         }
+        .textSelection(.enabled)
     }
 
     private var matchNotice: String {
@@ -228,6 +239,7 @@ struct LookupStatusView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(title)
                                 .font(.system(size: 22, weight: .bold))
+                                .foregroundStyle(LexiLensTheme.ink)
                             Text(subtitle)
                                 .font(.system(size: 14))
                                 .foregroundStyle(LexiLensTheme.muted)
@@ -260,7 +272,7 @@ struct DefinitionCard<Content: View>: View {
             Text(title)
                 .font(.system(size: 13, weight: .bold))
                 .textCase(.uppercase)
-                .foregroundStyle(Color(red: 0.325, green: 0.38, blue: 0.361))
+                .foregroundStyle(accent == .context ? LexiLensTheme.amber : LexiLensTheme.muted)
             content
         }
         .padding(18)

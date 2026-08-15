@@ -65,7 +65,7 @@ struct SidebarRow: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .foregroundStyle(isSelected ? LexiLensTheme.teal : Color(red: 0.247, green: 0.29, blue: 0.275))
+        .foregroundStyle(isSelected ? LexiLensTheme.teal : LexiLensTheme.ink)
         .frame(height: 34)
         .padding(.horizontal, 10)
         .background(isSelected ? LexiLensTheme.tealSoft : Color.clear)

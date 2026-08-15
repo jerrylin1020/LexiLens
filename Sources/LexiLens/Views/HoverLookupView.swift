@@ -21,18 +21,20 @@ struct HoverLookupView: View {
 
             shortcutsHintRow
         }
+        .textSelection(.enabled)
         .padding(12)
         .frame(width: 340)
         .foregroundStyle(LexiLensTheme.ink)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color(red: 0.973, green: 0.976, blue: 0.973))
+                .fill(LexiLensTheme.window)
                 .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(LexiLensTheme.line, lineWidth: 1)
         )
+        .preferredColorScheme(store.themeMode.colorScheme)
         .onReceive(NotificationCenter.default.publisher(for: .lexiLensTriggerContextExplanation)) { _ in
             if case .result(let match) = store.lookupPhase, store.selectedCLIProvider != nil, explanationText == nil && !isExplaining {
                 triggerExplanation(word: match.entry.query)

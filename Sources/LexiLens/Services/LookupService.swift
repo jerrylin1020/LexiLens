@@ -53,10 +53,16 @@ struct MockLookupService: LookupService {
 struct IndexedLookupService: LookupService {
     private let index: DictionaryIndex
     private let delay: Duration
+    var sourceOrder: [DictionarySourceKind]
 
-    init(index: DictionaryIndex = Self.defaultIndex(), delay: Duration = .milliseconds(180)) {
+    init(
+        index: DictionaryIndex = Self.defaultIndex(),
+        delay: Duration = .milliseconds(180),
+        sourceOrder: [DictionarySourceKind] = [.system, .ecdict, .imported]
+    ) {
         self.index = index
         self.delay = delay
+        self.sourceOrder = sourceOrder
     }
 
     func lookup(_ query: String) async -> LookupResult {
@@ -65,16 +71,17 @@ struct IndexedLookupService: LookupService {
             return .notFound(query)
         }
 
-        // 1. Primary: macOS System Built-in Dictionary (譯典通, New Oxford, etc.)
-        if let systemEntry = SystemDictionaryService.shared.lookup(normalized) {
-            return .found(LookupMatch(requestedQuery: query, entry: systemEntry, matchType: .exact))
-        }
-
-        try? await Task.sleep(for: delay)
-
-        // 2. Fallback: SQLite local index (ECDICT, CC-CEDICT, custom JSON)
-        if let match = index.match(matching: normalized) {
-            return .found(match)
+        for source in sourceOrder {
+            switch source {
+            case .system:
+                if let systemEntry = SystemDictionaryService.shared.lookup(normalized) {
+                    return .found(LookupMatch(requestedQuery: query, entry: systemEntry, matchType: .exact))
+                }
+            case .ecdict, .imported:
+                if let match = index.match(matching: normalized) {
+                    return .found(match)
+                }
+            }
         }
 
         return .notFound(query)

@@ -7,8 +7,44 @@ struct TitleBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Spacer()
-                .frame(width: 86)
+            HStack(spacing: 4) {
+                Button {
+                    store.goBack()
+                } label: {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(store.canGoBack ? LexiLensTheme.panelSoft : Color.clear)
+                        Image(systemName: "chevron.backward")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(store.canGoBack ? LexiLensTheme.ink : LexiLensTheme.muted.opacity(0.35))
+                    }
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!store.canGoBack)
+                .help(store.language == .traditionalChinese ? "返回上一個單字 (⌘[)" : "Back to previous word (⌘[)")
+                .keyboardShortcut("[", modifiers: .command)
+
+                Button {
+                    store.goForward()
+                } label: {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(store.canGoForward ? LexiLensTheme.panelSoft : Color.clear)
+                        Image(systemName: "chevron.forward")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(store.canGoForward ? LexiLensTheme.ink : LexiLensTheme.muted.opacity(0.35))
+                    }
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!store.canGoForward)
+                .help(store.language == .traditionalChinese ? "前進下一個單字 (⌘])" : "Forward to next word (⌘])")
+                .keyboardShortcut("]", modifiers: .command)
+            }
+            .frame(width: 86, alignment: .leading)
 
             VStack(spacing: 0) {
                 HStack(spacing: 9) {
@@ -39,6 +75,11 @@ struct TitleBarView: View {
                         .onChange(of: store.selectedLookupID) { _, _ in
                             searchText = store.selectedLookup.query
                         }
+                        .onChange(of: store.submittedQuery) { _, newValue in
+                            if !newValue.isEmpty {
+                                searchText = newValue
+                            }
+                        }
                     Button {
                         submitLookup()
                     } label: {
@@ -52,7 +93,7 @@ struct TitleBarView: View {
                 .foregroundStyle(LexiLensTheme.muted)
                 .frame(width: 420, height: 32)
                 .padding(.horizontal, 12)
-                .background(Color.white)
+                .background(LexiLensTheme.panel)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -63,13 +104,38 @@ struct TitleBarView: View {
             .frame(maxWidth: .infinity)
 
             HStack(spacing: 8) {
+                Menu {
+                    ForEach(AppThemeMode.allCases) { mode in
+                        Button {
+                            store.themeMode = mode
+                        } label: {
+                            HStack {
+                                Label(mode.title(for: store.language), systemImage: mode.icon)
+                                if store.themeMode == mode {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    Image(systemName: store.themeMode.icon)
+                        .font(.system(size: 13, weight: .medium))
+                        .frame(width: 28, height: 28)
+                        .foregroundStyle(LexiLensTheme.ink)
+                        .background(LexiLensTheme.panelSoft)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+                .menuStyle(.borderlessButton)
+                .frame(width: 28, height: 28)
+                .help(store.language == .traditionalChinese ? "切換深淺色外觀" : "Change appearance (Light / Dark / System)")
+
                 ToolbarIconButton(systemImage: "square.and.arrow.up", accessibilityLabel: L10n.text(.share, store.language))
             }
         }
         .padding(.horizontal, 16)
         .frame(height: 48)
         .zIndex(20)
-        .background(Color(red: 0.973, green: 0.976, blue: 0.973).opacity(0.9))
+        .background(LexiLensTheme.window)
         .overlay(alignment: .bottom) {
             Rectangle()
                 .fill(LexiLensTheme.line)
@@ -101,7 +167,7 @@ private struct TitleBarSearchField: NSViewRepresentable {
         field.isEditable = true
         field.isSelectable = true
         field.font = .systemFont(ofSize: 13)
-        field.textColor = NSColor(red: 0.067, green: 0.09, blue: 0.083, alpha: 1)
+        field.textColor = .labelColor
         field.placeholderString = placeholder
         return field
     }
@@ -175,11 +241,11 @@ private struct TitleBarSearchField: NSViewRepresentable {
         }
 
         func applySelectionStyle(to editor: NSTextView) {
-            editor.textColor = NSColor(red: 0.067, green: 0.09, blue: 0.083, alpha: 1)
-            editor.insertionPointColor = NSColor(red: 0.0, green: 0.49, blue: 0.47, alpha: 1)
+            editor.textColor = .labelColor
+            editor.insertionPointColor = .systemTeal
             editor.selectedTextAttributes = [
-                .backgroundColor: NSColor(red: 0.75, green: 0.91, blue: 0.88, alpha: 1),
-                .foregroundColor: NSColor(red: 0.067, green: 0.09, blue: 0.083, alpha: 1)
+                .backgroundColor: NSColor.selectedTextBackgroundColor,
+                .foregroundColor: NSColor.selectedTextColor
             ]
         }
     }
@@ -227,7 +293,7 @@ struct LookupSuggestionsPanel: View {
                 }
             }
         }
-        .background(Color.white)
+        .background(LexiLensTheme.panel)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
