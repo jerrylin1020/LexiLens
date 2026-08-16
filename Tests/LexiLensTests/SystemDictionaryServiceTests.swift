@@ -118,4 +118,13 @@ final class SystemDictionaryServiceTests: XCTestCase {
         let betterCandidates = EnglishLemmaCandidates.candidates(for: "better")
         XCTAssertTrue(betterCandidates.contains("good") || betterCandidates.contains("well"))
     }
+
+    func testPhraseAndIdiomLookup() {
+        let service = SystemDictionaryService.shared
+        // Test real phrase lookup in Oxford dictionary
+        if let match = service.lookup("look forward to") {
+            XCTAssertEqual(match.query.lowercased(), "look forward to")
+            XCTAssertFalse(match.translation.isEmpty)
+        }
+    }
 }

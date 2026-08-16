@@ -315,3 +315,13 @@
   background: #e2f2ef;
   color: #087f79;
 }
+
+#lexilens-web-lookup-bubble .lexilens-ai-polish-btn {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+}
+
+#lexilens-web-lookup-bubble .lexilens-ai-polish-btn:hover:not(:disabled) {
+  background: #fef3c7;
+}

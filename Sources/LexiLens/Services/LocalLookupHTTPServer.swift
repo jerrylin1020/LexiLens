@@ -72,10 +72,12 @@ final class LocalLookupHTTPServer {
             let hotkey = ContextExplanationHotkey.normalize(
                 UserDefaults.standard.string(forKey: LexiLensPreferences.contextExplanationHotkeyKey)
             )
+            let autoPronounce = UserDefaults.standard.bool(forKey: LexiLensPreferences.autoPronounceOnLookupKey)
             return httpResponse(status: "200 OK", body: ConfigResponse(
                 webSelectionTriggerMode: mode.rawValue,
                 contextExplanationEnabled: explanationEnabled,
-                contextExplanationHotkey: hotkey
+                contextExplanationHotkey: hotkey,
+                autoPronounceOnLookup: autoPronounce
             ))
         }
 
@@ -514,6 +516,7 @@ private struct ConfigResponse: Encodable {
     let webSelectionTriggerMode: String
     let contextExplanationEnabled: Bool
     let contextExplanationHotkey: String
+    let autoPronounceOnLookup: Bool
 }
 
 private struct ExtensionPingResponse: Encodable {

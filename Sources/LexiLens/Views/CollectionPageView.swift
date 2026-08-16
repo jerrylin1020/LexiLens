@@ -853,7 +853,7 @@ struct EmptyCollectionState: View {
 struct StaticSettingsPageView: View {
     @ObservedObject var store: LexiLensStore
     private let localLookupURL = "http://127.0.0.1:17625"
-    private let chromeExtensionVersion = "0.1.17"
+    private let chromeExtensionVersion = "0.1.19"
     private let chromeExtensionPath = "/Users/jerrylin/Documents/GitHub/LexiLens/browser-extension/chrome"
 
     @State private var availableKinds: [CLIProviderKind] = []
@@ -1058,6 +1058,15 @@ struct StaticSettingsPageView: View {
                             .font(.system(size: 12, weight: .heavy))
                             .foregroundStyle(LexiLensTheme.ink.opacity(0.78))
                         WebSelectionTriggerControl(mode: $store.webSelectionTriggerMode, language: store.language)
+                        
+                        Toggle(
+                            store.language == .traditionalChinese ? "查詞時自動朗讀發音 (Auto-Pronounce)" : "Auto-pronounce on word lookup",
+                            isOn: $store.autoPronounceOnLookup
+                        )
+                        .toggleStyle(.checkbox)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(LexiLensTheme.ink)
+                        .padding(.top, 4)
                     }
                     .padding(.top, 4)
                 }

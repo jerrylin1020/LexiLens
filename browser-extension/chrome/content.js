@@ -1,9 +1,10 @@
 (() => {
   const bubbleId = "lexilens-web-lookup-bubble";
-  const lexilensExtensionVersion = "0.1.17";
+  const lexilensExtensionVersion = "0.1.19";
   let cachedTriggerMode = "automatic";
   let cachedContextExplanationEnabled = true;
   let cachedHotkey = "e";
+  let cachedAutoPronounceOnLookup = false;
   let lastConfigReadAt = 0;
   let pendingSelection = null;
 
@@ -93,11 +94,13 @@
       cachedHotkey = (typeof config.contextExplanationHotkey === "string" && config.contextExplanationHotkey.trim())
         ? config.contextExplanationHotkey.trim().toLowerCase()
         : "e";
+      cachedAutoPronounceOnLookup = Boolean(config.autoPronounceOnLookup);
       lastConfigReadAt = now;
     } catch {
       cachedTriggerMode = "automatic";
       cachedContextExplanationEnabled = true;
       cachedHotkey = "e";
+      cachedAutoPronounceOnLookup = false;
       lastConfigReadAt = now;
     }
 
@@ -331,6 +334,83 @@
       const result = await response.json();
 
       if (!response.ok || !result.found) {
+        const words = text.trim().split(/\s+/);
+        if (words.length >= 2) {
+          bubble.classList.add("is-passage");
+          bubble.innerHTML = `
+            <div class="lexilens-bubble-title">LexiLens</div>
+            <div class="lexilens-bubble-body">
+              <div class="lexilens-loading">翻譯中...</div>
+            </div>
+            <div class="lexilens-bubble-actions">
+              <button type="button" class="lexilens-ai-polish-btn">✨ AI 精修</button>
+              <button type="button" class="lexilens-copy-btn">複製譯文</button>
+              <button type="button" class="lexilens-speak" aria-label="播放發音" title="播放發音">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"></path>
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+                  <path d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+                </svg>
+              </button>
+              <button type="button" class="lexilens-secondary">關閉</button>
+            </div>
+            <div class="lexilens-action-status" aria-live="polite"></div>
+          `;
+          bubble.dataset.query = text;
+          const copyBtn = bubble.querySelector(".lexilens-copy-btn");
+          copyBtn.addEventListener("pointerdown", async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const translation = bubble.dataset.translation || "";
+            if (translation) {
+              await navigator.clipboard.writeText(translation);
+              copyBtn.textContent = "已複製！";
+              setTimeout(() => { copyBtn.textContent = "複製譯文"; }, 1500);
+            }
+          });
+          const polishBtn = bubble.querySelector(".lexilens-ai-polish-btn");
+          polishBtn.addEventListener("pointerdown", async (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (polishBtn.disabled) return;
+            polishBtn.disabled = true;
+            polishBtn.textContent = "✨ 精修中...";
+            try {
+              const response = await fetch(`http://127.0.0.1:17625/translate?text=${encodeURIComponent(text)}`, {
+                method: "GET",
+                cache: "no-store"
+              });
+              const result = await response.json();
+              if (response.ok && result.status === "translated" && result.translation) {
+                const badge = bubble.querySelector(".lexilens-passage-badge");
+                if (badge) badge.textContent = `✨ AI 精修 (${result.provider || "本機 AI"})`;
+                const transEl = bubble.querySelector(".lexilens-passage-translation");
+                if (transEl) transEl.textContent = result.translation;
+                bubble.dataset.translation = result.translation;
+                polishBtn.textContent = "✅ 已精修";
+              } else {
+                polishBtn.textContent = "精修失敗";
+                setTimeout(() => { polishBtn.textContent = "✨ AI 精修"; polishBtn.disabled = false; }, 2000);
+              }
+            } catch {
+              polishBtn.textContent = "連線失敗";
+              setTimeout(() => { polishBtn.textContent = "✨ AI 精修"; polishBtn.disabled = false; }, 2000);
+            }
+          });
+          bubble.querySelector(".lexilens-secondary").addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            removeBubble();
+          });
+          bubble.querySelector(".lexilens-speak").addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            speakInLexiLens(bubble);
+          });
+          translateInline(text, bubble);
+          return;
+        }
+
         body.innerHTML = `
           <div class="lexilens-empty">找不到本機字典結果</div>
           <div class="lexilens-muted">可點候選字重新查詢，或開啟 LexiLens 查看詳細資訊。</div>
@@ -366,6 +446,10 @@
       bubble.querySelector(".lexilens-source").textContent = result.sourceLabel || "LexiLens";
       updateBubbleSavedState(bubble, result.saved);
       detailButton.disabled = false;
+
+      if (cachedAutoPronounceOnLookup) {
+        speakInLexiLens(bubble);
+      }
 
       if (!cachedContextExplanationEnabled) {
         return;
@@ -444,46 +528,28 @@
   function isPassageSelection(text) {
     const trimmed = text.trim();
     const words = trimmed.split(/\s+/);
-    if (words.length >= 3) return true;
     if (/[.!?。！？\n\r]/.test(trimmed) && trimmed.length > 12) return true;
-    if (trimmed.length > 35) return true;
+    if (words.length > 5) return true;
+    if (trimmed.length > 45) return true;
     return false;
   }
 
   async function translateInline(text, bubble) {
     const body = bubble.querySelector(".lexilens-bubble-body");
     const copyButton = bubble.querySelector(".lexilens-copy-btn");
+    const polishButton = bubble.querySelector(".lexilens-ai-polish-btn");
     const sourceSnippet = text.slice(0, 300) + (text.length > 300 ? "…" : "");
 
     body.innerHTML = `
-      <div class="lexilens-passage-badge">✨ 即時翻譯中...</div>
+      <div class="lexilens-passage-badge">⚡ 即時快譯</div>
       <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
       <div class="lexilens-loading">正在為您翻譯...</div>
     `;
     if (copyButton) copyButton.disabled = true;
+    if (polishButton) polishButton.disabled = true;
 
-    let hasInstant = false;
-
-    // Layer 1: Sub-100ms Instant Translation
-    fetch(`http://127.0.0.1:17625/translate-fast?text=${encodeURIComponent(text)}`, { cache: "no-store" })
-      .then((res) => res.json())
-      .then((result) => {
-        if (result.status === "translated" && result.translation) {
-          hasInstant = true;
-          body.innerHTML = `
-            <div class="lexilens-passage-badge">⚡ 即時快譯 <span style="font-weight:normal;opacity:0.75;font-size:11px;">(AI 精修中...)</span></div>
-            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
-            <div class="lexilens-passage-translation">${escapeHtml(result.translation)}</div>
-          `;
-          bubble.dataset.translation = result.translation;
-          if (copyButton) copyButton.disabled = false;
-        }
-      })
-      .catch(() => {});
-
-    // Layer 2: High Quality AI Polish in background
     try {
-      const response = await fetch(`http://127.0.0.1:17625/translate?text=${encodeURIComponent(text)}`, {
+      const response = await fetch(`http://127.0.0.1:17625/translate-fast?text=${encodeURIComponent(text)}`, {
         method: "GET",
         cache: "no-store"
       });
@@ -491,40 +557,26 @@
 
       if (response.ok && result.status === "translated" && result.translation) {
         body.innerHTML = `
-          <div class="lexilens-passage-badge">✨ AI 精修 (${result.provider || "本機 AI"})</div>
+          <div class="lexilens-passage-badge">⚡ 即時快譯</div>
           <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
           <div class="lexilens-passage-translation">${escapeHtml(result.translation)}</div>
         `;
         bubble.dataset.translation = result.translation;
         if (copyButton) copyButton.disabled = false;
-      } else if (!hasInstant) {
-        if (result.status === "unavailable") {
-          body.innerHTML = `
-            <div class="lexilens-passage-badge">✨ AI 翻譯</div>
-            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
-            <div class="lexilens-muted">尚未設定 AI CLI 工具。請在 LexiLens「設定」中選擇 Antigravity、Claude Code 或 Codex。</div>
-          `;
-        } else if (result.status === "timedOut") {
-          body.innerHTML = `
-            <div class="lexilens-passage-badge">✨ AI 翻譯</div>
-            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
-            <div class="lexilens-muted">AI 翻譯請求逾時，請稍後再試。</div>
-          `;
-        } else {
-          body.innerHTML = `
-            <div class="lexilens-passage-badge">✨ AI 翻譯</div>
-            <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
-            <div class="lexilens-muted">AI 翻譯失敗。</div>
-          `;
-        }
+        if (polishButton) polishButton.disabled = false;
+      } else {
+        body.innerHTML = `
+          <div class="lexilens-passage-badge">⚡ 即時快譯</div>
+          <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
+          <div class="lexilens-muted">無法取得即時翻譯，可點擊下方「AI 精修」重試。</div>
+        `;
+        if (polishButton) polishButton.disabled = false;
       }
     } catch {
-      if (!hasInstant) {
-        body.innerHTML = `
-          <div class="lexilens-empty">LexiLens App 尚未連線</div>
-          <div class="lexilens-muted">請先開啟 LexiLens 應用程式，即可進行 AI 即時翻譯。</div>
-        `;
-      }
+      body.innerHTML = `
+        <div class="lexilens-empty">LexiLens App 尚未連線</div>
+        <div class="lexilens-muted">請先開啟 LexiLens 應用程式，即可進行即時與 AI 翻譯。</div>
+      `;
     }
   }
 
@@ -550,9 +602,10 @@
       bubble.innerHTML = `
         <div class="lexilens-bubble-title">LexiLens</div>
         <div class="lexilens-bubble-body">
-          <div class="lexilens-loading">AI 翻譯中...</div>
+          <div class="lexilens-loading">翻譯中...</div>
         </div>
         <div class="lexilens-bubble-actions">
+          <button type="button" class="lexilens-ai-polish-btn">✨ AI 精修</button>
           <button type="button" class="lexilens-copy-btn">複製譯文</button>
           <button type="button" class="lexilens-speak" aria-label="播放發音" title="播放發音">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -577,6 +630,35 @@
             copyBtn.textContent = "已複製！";
             window.setTimeout(() => { copyBtn.textContent = "複製譯文"; }, 1500);
           } catch {}
+        }
+      });
+      const polishBtn = bubble.querySelector(".lexilens-ai-polish-btn");
+      polishBtn.addEventListener("pointerdown", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (polishBtn.disabled) return;
+        polishBtn.disabled = true;
+        polishBtn.textContent = "✨ 精修中...";
+        try {
+          const response = await fetch(`http://127.0.0.1:17625/translate?text=${encodeURIComponent(query)}`, {
+            method: "GET",
+            cache: "no-store"
+          });
+          const result = await response.json();
+          if (response.ok && result.status === "translated" && result.translation) {
+            const badge = bubble.querySelector(".lexilens-passage-badge");
+            if (badge) badge.textContent = `✨ AI 精修 (${result.provider || "本機 AI"})`;
+            const transEl = bubble.querySelector(".lexilens-passage-translation");
+            if (transEl) transEl.textContent = result.translation;
+            bubble.dataset.translation = result.translation;
+            polishBtn.textContent = "✅ 已精修";
+          } else {
+            polishBtn.textContent = "精修失敗";
+            window.setTimeout(() => { polishBtn.textContent = "✨ AI 精修"; polishBtn.disabled = false; }, 2000);
+          }
+        } catch {
+          polishBtn.textContent = "連線失敗";
+          window.setTimeout(() => { polishBtn.textContent = "✨ AI 精修"; polishBtn.disabled = false; }, 2000);
         }
       });
       bubble.querySelector(".lexilens-speak").addEventListener("pointerdown", (event) => {

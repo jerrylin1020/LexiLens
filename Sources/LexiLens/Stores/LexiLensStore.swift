@@ -173,6 +173,7 @@ enum LexiLensPreferences {
     static let contextExplanationEnabledKey = "LexiLensContextExplanationEnabled"
     static let selectedCLIProviderKey = "LexiLensSelectedCLIProvider"
     static let contextExplanationHotkeyKey = "LexiLensContextExplanationHotkey"
+    static let autoPronounceOnLookupKey = "LexiLensAutoPronounceOnLookup"
 }
 
 @MainActor
@@ -263,6 +264,13 @@ final class LexiLensStore: ObservableObject {
 
     @Published var speechAccent: SpeechAccent {
         didSet { persist() }
+    }
+
+    @Published var autoPronounceOnLookup: Bool {
+        didSet {
+            persist()
+            defaults.set(autoPronounceOnLookup, forKey: LexiLensPreferences.autoPronounceOnLookupKey)
+        }
     }
 
     @Published var clipboardAutoLookup: Bool {
@@ -359,6 +367,7 @@ final class LexiLensStore: ObservableObject {
             contextExplanationHotkey = snapshot.contextExplanationHotkey
             importedDictionaries = snapshot.importedDictionaries
             speechAccent = snapshot.speechAccent ?? .us
+            autoPronounceOnLookup = snapshot.autoPronounceOnLookup ?? defaults.bool(forKey: LexiLensPreferences.autoPronounceOnLookupKey)
             clipboardAutoLookup = snapshot.clipboardAutoLookup ?? false
             dictionaryOrder = snapshot.dictionaryOrder ?? [.system, .ecdict, .imported]
             dailyStats = snapshot.dailyStats ?? [:]
@@ -392,6 +401,7 @@ final class LexiLensStore: ObservableObject {
             contextExplanationHotkey = ContextExplanationHotkey.normalize(defaults.string(forKey: LexiLensPreferences.contextExplanationHotkeyKey))
             importedDictionaries = []
             speechAccent = .us
+            autoPronounceOnLookup = defaults.bool(forKey: LexiLensPreferences.autoPronounceOnLookupKey)
             clipboardAutoLookup = false
             dictionaryOrder = [.system, .ecdict, .imported]
             dailyStats = [:]
@@ -564,7 +574,14 @@ final class LexiLensStore: ObservableObject {
 
     func markChromeExtensionPing(version: String?) {
         lastChromeExtensionPingAt = Date()
-        lastChromeExtensionVersion = version
+        guard let version = version?.trimmingCharacters(in: .whitespacesAndNewlines), !version.isEmpty else { return }
+        if let current = lastChromeExtensionVersion {
+            if version.compare(current, options: .numeric) != .orderedAscending {
+                lastChromeExtensionVersion = version
+            }
+        } else {
+            lastChromeExtensionVersion = version
+        }
     }
 
     func saveLookupText(_ text: String) async -> Bool {
@@ -966,6 +983,7 @@ final class LexiLensStore: ObservableObject {
             contextExplanationHotkey: contextExplanationHotkey,
             importedDictionaries: importedDictionaries,
             speechAccent: speechAccent,
+            autoPronounceOnLookup: autoPronounceOnLookup,
             clipboardAutoLookup: clipboardAutoLookup,
             dictionaryOrder: dictionaryOrder,
             dailyStats: dailyStats,
@@ -1057,6 +1075,7 @@ private struct Snapshot: Codable {
     let contextExplanationHotkey: String
     let importedDictionaries: [ImportedDictionary]
     let speechAccent: SpeechAccent?
+    let autoPronounceOnLookup: Bool?
     let clipboardAutoLookup: Bool?
     let dictionaryOrder: [DictionarySourceKind]?
     let dailyStats: [String: DailyLearningRecord]?
@@ -1083,6 +1102,7 @@ private struct Snapshot: Codable {
         case contextExplanationHotkey
         case importedDictionaries
         case speechAccent
+        case autoPronounceOnLookup
         case clipboardAutoLookup
         case dictionaryOrder
         case dailyStats
@@ -1110,6 +1130,7 @@ private struct Snapshot: Codable {
         contextExplanationHotkey: String,
         importedDictionaries: [ImportedDictionary],
         speechAccent: SpeechAccent,
+        autoPronounceOnLookup: Bool,
         clipboardAutoLookup: Bool,
         dictionaryOrder: [DictionarySourceKind],
         dailyStats: [String: DailyLearningRecord],
@@ -1135,6 +1156,7 @@ private struct Snapshot: Codable {
         self.contextExplanationHotkey = contextExplanationHotkey
         self.importedDictionaries = importedDictionaries
         self.speechAccent = speechAccent
+        self.autoPronounceOnLookup = autoPronounceOnLookup
         self.clipboardAutoLookup = clipboardAutoLookup
         self.dictionaryOrder = dictionaryOrder
         self.dailyStats = dailyStats
@@ -1163,6 +1185,7 @@ private struct Snapshot: Codable {
         contextExplanationHotkey = try container.decodeIfPresent(String.self, forKey: .contextExplanationHotkey) ?? ContextExplanationHotkey.default
         importedDictionaries = try container.decodeIfPresent([ImportedDictionary].self, forKey: .importedDictionaries) ?? []
         speechAccent = try container.decodeIfPresent(SpeechAccent.self, forKey: .speechAccent)
+        autoPronounceOnLookup = try container.decodeIfPresent(Bool.self, forKey: .autoPronounceOnLookup)
         clipboardAutoLookup = try container.decodeIfPresent(Bool.self, forKey: .clipboardAutoLookup)
         dictionaryOrder = try container.decodeIfPresent([DictionarySourceKind].self, forKey: .dictionaryOrder)
         dailyStats = try container.decodeIfPresent([String: DailyLearningRecord].self, forKey: .dailyStats)
