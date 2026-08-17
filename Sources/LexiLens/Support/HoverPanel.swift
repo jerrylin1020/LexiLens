@@ -74,7 +74,22 @@ final class HoverPanelController: NSObject {
         store.menuBarQuery = word
         store.performLookup(word)
         
-        let panelSize = NSSize(width: 340, height: 210)
+        let isPassage: Bool = {
+            let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
+            let words = trimmed.split(whereSeparator: { $0.isWhitespace })
+            if trimmed.rangeOfCharacter(from: CharacterSet(charactersIn: ".!?。！？\n\r")) != nil && trimmed.count > 15 {
+                return true
+            }
+            if words.count > 6 { return true }
+            return words.count >= 3
+        }()
+
+        let width: CGFloat = isPassage ? 420 : 340
+        let estimatedLines = max(2, word.count / 38)
+        let passageHeight: CGFloat = min(480, max(260, CGFloat(170 + estimatedLines * 24)))
+        let height: CGFloat = isPassage ? passageHeight : 210
+        let panelSize = NSSize(width: width, height: height)
+        
         let screen = NSScreen.screens.first(where: { NSMouseInRect(mouseLocation, $0.frame, false) }) ?? NSScreen.main ?? NSScreen.screens[0]
         let frame = HoverPanelPositioner.calculateFrame(
             mouseLocation: mouseLocation,

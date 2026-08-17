@@ -51,7 +51,7 @@ struct HoverLookupView: View {
         }
         .textSelection(.enabled)
         .padding(12)
-        .frame(width: isPassage ? 380 : 340)
+        .frame(width: isPassage ? 420 : 340)
         .foregroundStyle(LexiLensTheme.ink)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -170,7 +170,7 @@ struct HoverLookupView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxHeight: 160)
+        .frame(maxHeight: 380)
     }
     
     private var passageActionRow: some View {
