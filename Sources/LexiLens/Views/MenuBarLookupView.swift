@@ -248,6 +248,10 @@ struct MenuBarLookupView: View {
     }
 
     private func openMainWindow() {
+        let trimmed = store.menuBarQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty && trimmed != store.submittedQuery {
+            store.performLookup(trimmed)
+        }
         openMainWindowAction()
     }
 

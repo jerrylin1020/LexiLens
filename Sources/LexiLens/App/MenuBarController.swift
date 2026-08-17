@@ -582,17 +582,35 @@ final class MenuBarController: NSObject, ObservableObject, NSPopoverDelegate {
     }
 
     private static func focusMainWindow() {
+        NotificationCenter.default.post(name: .lexiLensShouldCloseMenuBarPopover, object: nil)
         NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
-        if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
-            window.makeKeyAndOrderFront(nil)
+        
+        let mainWindow = NSApp.windows.first { window in
+            guard !(window is NSPanel) else { return false }
+            return window.title == "LexiLens" || String(describing: type(of: window)).contains("AppKitWindow") || String(describing: type(of: window)).contains("SwiftUI")
+        } ?? NSApp.windows.first(where: { !($0 is NSPanel) })
+        
+        if let mainWindow {
+            mainWindow.setIsVisible(true)
+            mainWindow.makeKeyAndOrderFront(nil)
+            mainWindow.orderFrontRegardless()
         }
         NSApp.activate(ignoringOtherApps: true)
     }
 
     private static func focusSettings() {
+        NotificationCenter.default.post(name: .lexiLensShouldCloseMenuBarPopover, object: nil)
         NotificationCenter.default.post(name: .lexiLensShouldShowSettings, object: nil)
-        if let window = NSApp.windows.first(where: { $0.title == "LexiLens" }) {
-            window.makeKeyAndOrderFront(nil)
+        
+        let mainWindow = NSApp.windows.first { window in
+            guard !(window is NSPanel) else { return false }
+            return window.title == "LexiLens" || String(describing: type(of: window)).contains("AppKitWindow") || String(describing: type(of: window)).contains("SwiftUI")
+        } ?? NSApp.windows.first(where: { !($0 is NSPanel) })
+        
+        if let mainWindow {
+            mainWindow.setIsVisible(true)
+            mainWindow.makeKeyAndOrderFront(nil)
+            mainWindow.orderFrontRegardless()
         }
         NSApp.activate(ignoringOtherApps: true)
     }
