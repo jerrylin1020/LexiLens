@@ -5,6 +5,7 @@ struct MenuBarLookupView: View {
     @ObservedObject var store: LexiLensStore
     let focusRequestID: Int
     let openMainWindowAction: () -> Void
+    @State private var keyMonitor: Any?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -141,6 +142,23 @@ struct MenuBarLookupView: View {
         )
         .preferredColorScheme(store.themeMode.colorScheme)
         .textSelection(.enabled)
+        .onAppear {
+            if keyMonitor == nil {
+                keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                    if event.keyCode == 53 { // Escape
+                        closePopover()
+                        return nil
+                    }
+                    return event
+                }
+            }
+        }
+        .onDisappear {
+            if let keyMonitor {
+                NSEvent.removeMonitor(keyMonitor)
+                self.keyMonitor = nil
+            }
+        }
     }
 
     @ViewBuilder

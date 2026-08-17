@@ -166,7 +166,7 @@ final class MenuBarController: NSObject, ObservableObject, NSPopoverDelegate {
 
     @objc private func closePopoverFromNotification() {
         lastPopoverCloseTime = Date()
-        popover?.performClose(nil)
+        popover?.close()
     }
 
     func togglePopover() {
