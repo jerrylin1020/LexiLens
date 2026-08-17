@@ -2,17 +2,58 @@ import SwiftUI
 
 struct LearningStatsView: View {
     @ObservedObject var store: LexiLensStore
+    @State private var isFlashcardModalPresented = false
+
+    private var reviewEntries: [LookupEntry] {
+        let due = store.savedEntries.filter { store.isDueForReview(for: $0.id) }
+        if !due.isEmpty {
+            return due.sorted {
+                let meta0 = store.savedMetadata(for: $0.id)
+                let meta1 = store.savedMetadata(for: $1.id)
+                if meta0.nextReviewDate == meta1.nextReviewDate {
+                    return meta0.savedAt < meta1.savedAt
+                }
+                return meta0.nextReviewDate < meta1.nextReviewDate
+            }
+        } else {
+            return store.savedEntries
+        }
+    }
+
+    private var reviewButtonTitle: String {
+        if dueCount > 0 {
+            return store.language == .traditionalChinese ? "🗂️ 翻卡複習 (\(dueCount))" : "🗂️ Review Due (\(dueCount))"
+        } else {
+            return store.language == .traditionalChinese ? "🗂️ 翻卡複習" : "🗂️ Flashcard Review"
+        }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 // Header
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(store.language == .traditionalChinese ? "學習統計與進度" : "Learning Stats & Progress")
-                        .font(.system(size: 22, weight: .bold))
-                    Text(store.language == .traditionalChinese ? "追蹤每日查詞、單字掌握度與記憶曲線。" : "Track your daily lookups, vocabulary mastery, and memory curve.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(LexiLensTheme.muted)
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(store.language == .traditionalChinese ? "學習統計與進度" : "Learning Stats & Progress")
+                            .font(.system(size: 22, weight: .bold))
+                        Text(store.language == .traditionalChinese ? "追蹤每日查詞、單字掌握度與記憶曲線。" : "Track your daily lookups, vocabulary mastery, and memory curve.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(LexiLensTheme.muted)
+                    }
+                    Spacer()
+                    Button {
+                        isFlashcardModalPresented = true
+                    } label: {
+                        Label(
+                            reviewButtonTitle,
+                            systemImage: "rectangle.stack.badge.play.fill"
+                        )
+                        .font(.system(size: 13, weight: .semibold))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(LexiLensTheme.teal)
+                    .disabled(store.savedEntries.isEmpty)
+                    .help(store.savedEntries.isEmpty ? (store.language == .traditionalChinese ? "尚無收藏單字，請先於查詢中加入生字庫" : "No saved words in deck yet") : "")
                 }
 
                 // 4 Summary Metrics
@@ -22,7 +63,8 @@ struct LearningStatsView: View {
                         value: "\(store.savedEntries.count)",
                         subtitle: store.language == .traditionalChinese ? "目前字卡庫" : "Total in deck",
                         icon: "star.fill",
-                        color: LexiLensTheme.teal
+                        color: LexiLensTheme.teal,
+                        action: store.savedEntries.isEmpty ? nil : { isFlashcardModalPresented = true }
                     )
                     StatCard(
                         title: store.language == .traditionalChinese ? "已熟悉詞彙" : "Mastered",
@@ -36,7 +78,8 @@ struct LearningStatsView: View {
                         value: "\(dueCount)",
                         subtitle: store.language == .traditionalChinese ? "SM-2 週期到期" : "SM-2 interval due",
                         icon: "clock.badge.exclamationmark",
-                        color: dueCount > 0 ? LexiLensTheme.amber : LexiLensTheme.muted
+                        color: dueCount > 0 ? LexiLensTheme.amber : LexiLensTheme.muted,
+                        action: store.savedEntries.isEmpty ? nil : { isFlashcardModalPresented = true }
                     )
                     StatCard(
                         title: store.language == .traditionalChinese ? "今日查詞量" : "Today's Lookups",
@@ -107,6 +150,15 @@ struct LearningStatsView: View {
             .padding(24)
         }
         .background(LexiLensTheme.window)
+        .sheet(isPresented: $isFlashcardModalPresented) {
+            FlashcardReviewModalView(
+                entries: reviewEntries,
+                store: store,
+                onClose: {
+                    isFlashcardModalPresented = false
+                }
+            )
+        }
     }
 
     private var familiarCount: Int {
@@ -141,8 +193,22 @@ private struct StatCard: View {
     let subtitle: String
     let icon: String
     let color: Color
+    var action: (() -> Void)? = nil
 
     var body: some View {
+        Group {
+            if let action {
+                Button(action: action) {
+                    cardContent
+                }
+                .buttonStyle(.plain)
+            } else {
+                cardContent
+            }
+        }
+    }
+
+    private var cardContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(title)

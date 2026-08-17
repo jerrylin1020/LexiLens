@@ -174,6 +174,8 @@ enum LexiLensPreferences {
     static let selectedCLIProviderKey = "LexiLensSelectedCLIProvider"
     static let contextExplanationHotkeyKey = "LexiLensContextExplanationHotkey"
     static let autoPronounceOnLookupKey = "LexiLensAutoPronounceOnLookup"
+    static let flashcardClozeModeKey = "LexiLensFlashcardClozeMode"
+    static let flashcardAutoPronounceKey = "LexiLensFlashcardAutoPronounce"
 }
 
 @MainActor

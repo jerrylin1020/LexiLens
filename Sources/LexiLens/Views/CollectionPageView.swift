@@ -75,7 +75,7 @@ struct LookupCollectionPageView: View {
                         )
                         .contentShape(Rectangle())
                         .onTapGesture(count: 2) {
-                            store.selectLookup(entry.id, recordHistory: true)
+                            store.selectLookup(entry.id, recordHistory: false)
                             NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
                         }
                         .onTapGesture(count: 1) {
@@ -97,7 +97,8 @@ struct SavedWordsPageView: View {
     @State private var searchText = ""
     @State private var selectedTag = ""
     @State private var exportMessage: String?
-    @State private var isReviewing = false
+    @State private var isFlashcardModalPresented = false
+    @State private var isInlineReviewing = false
     @State private var reviewIndex = 0
     @State private var isAnswerVisible = false
     @State private var reviewModeOnlyDue = true
@@ -148,12 +149,13 @@ struct SavedWordsPageView: View {
                 .disabled(store.savedEntries.isEmpty)
 
                 Button {
-                    startReview()
+                    isFlashcardModalPresented = true
                 } label: {
-                    Label(store.language == .traditionalChinese ? "開始複習" : "Review", systemImage: "rectangle.stack")
+                    Label(store.language == .traditionalChinese ? "🗂️ 翻卡複習" : "🗂️ Flashcard", systemImage: "rectangle.stack.badge.play.fill")
                         .font(.system(size: 13, weight: .semibold))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
+                .tint(LexiLensTheme.teal)
                 .disabled(reviewEntries.isEmpty)
 
                 Menu {
@@ -223,7 +225,7 @@ struct SavedWordsPageView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             }
 
-            if isReviewing, !reviewEntries.isEmpty {
+            if isInlineReviewing, !reviewEntries.isEmpty {
                 SavedWordsReviewPanel(
                     entry: reviewEntries[min(reviewIndex, reviewEntries.count - 1)],
                     index: min(reviewIndex, reviewEntries.count - 1),
@@ -233,7 +235,7 @@ struct SavedWordsPageView: View {
                     onPrevious: previousReviewCard,
                     onNext: nextReviewCard,
                     onClose: {
-                        isReviewing = false
+                        isInlineReviewing = false
                         isAnswerVisible = false
                     }
                 )
@@ -253,6 +255,15 @@ struct SavedWordsPageView: View {
                     }
                 }
             }
+        }
+        .sheet(isPresented: $isFlashcardModalPresented) {
+            FlashcardReviewModalView(
+                entries: reviewEntries,
+                store: store,
+                onClose: {
+                    isFlashcardModalPresented = false
+                }
+            )
         }
     }
 
@@ -306,7 +317,7 @@ struct SavedWordsPageView: View {
     private func startReview() {
         reviewIndex = 0
         isAnswerVisible = false
-        isReviewing = true
+        isInlineReviewing = true
     }
 
     private func previousReviewCard() {
@@ -316,7 +327,7 @@ struct SavedWordsPageView: View {
 
     private func nextReviewCard() {
         if reviewIndex >= reviewEntries.count - 1 {
-            isReviewing = false
+            isInlineReviewing = false
             isAnswerVisible = false
             exportMessage = store.language == .traditionalChinese ? "🎉 恭喜！您已完成今日的單字複習！" : "🎉 Congratulations! You have completed today's review!"
             DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
@@ -341,7 +352,7 @@ struct SavedWordsReviewPanel: View {
     let onNext: () -> Void
     let onClose: () -> Void
 
-    @State private var isClozeMode = false
+    @AppStorage(LexiLensPreferences.flashcardClozeModeKey) private var isClozeMode = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -557,18 +568,29 @@ struct SavedWordCard: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(LexiLensTheme.ink)
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                Text(entry.contextMeaning)
-                    .font(.system(size: 12))
-                    .lineSpacing(3)
-                    .foregroundStyle(LexiLensTheme.muted)
-                    .lineLimit(2)
+                if !entry.contextMeaning.isEmpty && !entry.contextMeaning.hasPrefix("在當前文章中作為") {
+                    Text(entry.contextMeaning)
+                        .font(.system(size: 12))
+                        .lineSpacing(2)
+                        .foregroundStyle(LexiLensTheme.muted)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if !entry.definition.isEmpty && entry.definition != entry.translation {
+                    Text(entry.definition)
+                        .font(.system(size: 12))
+                        .lineSpacing(2)
+                        .foregroundStyle(LexiLensTheme.muted)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
             .padding(14)
             .contentShape(Rectangle())
             .onTapGesture(count: 2) {
-                store.selectLookup(entry.id, recordHistory: true)
+                store.selectLookup(entry.id, recordHistory: false)
                 NotificationCenter.default.post(name: .lexiLensShouldShowQuickLookup, object: nil)
             }
             .onTapGesture(count: 1) {
@@ -804,12 +826,23 @@ struct LookupSummaryCard: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(LexiLensTheme.ink)
                 .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
-            Text(entry.contextMeaning)
-                .font(.system(size: 12))
-                .lineSpacing(3)
-                .foregroundStyle(LexiLensTheme.muted)
-                .lineLimit(3)
+            if !entry.contextMeaning.isEmpty && !entry.contextMeaning.hasPrefix("在當前文章中作為") {
+                Text(entry.contextMeaning)
+                    .font(.system(size: 12))
+                    .lineSpacing(2)
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if !entry.definition.isEmpty && entry.definition != entry.translation {
+                Text(entry.definition)
+                    .font(.system(size: 12))
+                    .lineSpacing(2)
+                    .foregroundStyle(LexiLensTheme.muted)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
         .padding(14)
@@ -853,7 +886,7 @@ struct EmptyCollectionState: View {
 struct StaticSettingsPageView: View {
     @ObservedObject var store: LexiLensStore
     private let localLookupURL = "http://127.0.0.1:17625"
-    private let chromeExtensionVersion = "0.1.20"
+    private let chromeExtensionVersion = "0.1.21"
     private let chromeExtensionPath = "/Users/jerrylin/Documents/GitHub/LexiLens/browser-extension/chrome"
 
     @State private var availableKinds: [CLIProviderKind] = []

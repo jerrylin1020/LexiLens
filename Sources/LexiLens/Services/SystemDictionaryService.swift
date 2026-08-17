@@ -213,7 +213,7 @@ final class SystemDictionaryService: @unchecked Sendable {
             partOfSpeech: partOfSpeech,
             translation: tradTranslation,
             definition: tradDefinition,
-            contextMeaning: "在當前文章中作為 \(partOfSpeech) 使用",
+            contextMeaning: "",
             examples: tradExamples,
             sourceBadges: [
                 SourceBadge(title: "macOS 系統字典"),

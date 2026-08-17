@@ -1,12 +1,15 @@
 (() => {
+  const hostId = "lexilens-extension-host";
   const bubbleId = "lexilens-web-lookup-bubble";
-  const lexilensExtensionVersion = "0.1.20";
+  const lexilensExtensionVersion = "0.1.21";
   let cachedTriggerMode = "automatic";
   let cachedContextExplanationEnabled = true;
   let cachedHotkey = "e";
   let cachedAutoPronounceOnLookup = false;
   let lastConfigReadAt = 0;
   let pendingSelection = null;
+  let extensionHost = null;
+  let shadowRoot = null;
 
   function normalizeText(text) {
     return text.replace(/\s+/g, " ").trim();
@@ -83,8 +86,50 @@
     return rect;
   }
 
+  function ensureShadowRoot() {
+    extensionHost = document.getElementById(hostId);
+    if (!extensionHost) {
+      extensionHost = document.createElement("div");
+      extensionHost.id = hostId;
+      extensionHost.style.all = "initial";
+      extensionHost.style.position = "absolute";
+      extensionHost.style.top = "0";
+      extensionHost.style.left = "0";
+      extensionHost.style.zIndex = "2147483647";
+      (document.body || document.documentElement).appendChild(extensionHost);
+      shadowRoot = extensionHost.attachShadow({ mode: "open" });
+    } else {
+      shadowRoot = extensionHost.shadowRoot || extensionHost.attachShadow({ mode: "open" });
+    }
+
+    if (!shadowRoot.querySelector("link[data-lexilens-style]")) {
+      try {
+        if (typeof chrome !== "undefined" && chrome?.runtime && typeof chrome.runtime.getURL === "function") {
+          const link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.setAttribute("data-lexilens-style", "true");
+          link.href = chrome.runtime.getURL("content.css");
+          shadowRoot.appendChild(link);
+        }
+      } catch {}
+    }
+    return shadowRoot;
+  }
+
+  function getBubble() {
+    return shadowRoot ? shadowRoot.getElementById(bubbleId) : document.getElementById(bubbleId);
+  }
+
   function removeBubble() {
-    document.getElementById(bubbleId)?.remove();
+    const bubble = getBubble();
+    if (bubble) {
+      bubble.remove();
+    }
+    if (extensionHost) {
+      extensionHost.remove();
+      extensionHost = null;
+      shadowRoot = null;
+    }
   }
 
   async function webSelectionTriggerMode() {
@@ -718,7 +763,8 @@
       bubble.style.visibility = "hidden";
       bubble.style.top = "0px";
       bubble.style.left = "0px";
-      document.documentElement.appendChild(bubble);
+      const shadow = ensureShadowRoot();
+      shadow.appendChild(bubble);
       positionBubble(bubble, rect);
       bubble.style.visibility = "visible";
       translateInline(query, bubble);
@@ -772,7 +818,8 @@
       bubble.style.visibility = "hidden";
       bubble.style.top = "0px";
       bubble.style.left = "0px";
-      document.documentElement.appendChild(bubble);
+      const shadow = ensureShadowRoot();
+      shadow.appendChild(bubble);
       positionBubble(bubble, rect);
       bubble.style.visibility = "visible";
       lookupInline(query, bubble);
@@ -851,13 +898,15 @@
   }, true);
 
   document.addEventListener("mousedown", (event) => {
-    const bubble = document.getElementById(bubbleId);
-    if (bubble && !bubble.contains(event.target)) {
-      removeBubble();
+    const host = document.getElementById(hostId);
+    if (host) {
+      const path = event.composedPath ? event.composedPath() : [];
+      if (path.includes(host)) {
+        return;
+      }
     }
-    if (!bubble || !bubble.contains(event.target)) {
-      pendingSelection = null;
-    }
+    removeBubble();
+    pendingSelection = null;
   }, true);
 
   pingLexiLens();

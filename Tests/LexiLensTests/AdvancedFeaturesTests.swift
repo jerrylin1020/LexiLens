@@ -178,7 +178,10 @@ final class AdvancedFeaturesTests: XCTestCase {
 
         // Generating suggestions
         store.updateSuggestions(for: "study")
-        try? await Task.sleep(for: .milliseconds(200))
+        for _ in 0..<15 {
+            if !store.lookupSuggestions.isEmpty { break }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
 
         XCTAssertFalse(store.lookupSuggestions.isEmpty)
         // Default highlighted should be nil (not pre-selected)
