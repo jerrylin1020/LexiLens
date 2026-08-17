@@ -1,6 +1,6 @@
 (() => {
   const bubbleId = "lexilens-web-lookup-bubble";
-  const lexilensExtensionVersion = "0.1.19";
+  const lexilensExtensionVersion = "0.1.20";
   let cachedTriggerMode = "automatic";
   let cachedContextExplanationEnabled = true;
   let cachedHotkey = "e";
@@ -544,17 +544,49 @@
     return false;
   }
 
+  function renderPassage(body, { badge, source, translation, loading, error }) {
+    body.innerHTML = `
+      <div class="lexilens-passage-badge"></div>
+      <div class="lexilens-passage-source"></div>
+      <div class="lexilens-passage-translation" style="display:none"></div>
+      <div class="lexilens-loading" style="display:none"></div>
+      <div class="lexilens-muted" style="display:none"></div>
+    `;
+    const badgeEl = body.querySelector(".lexilens-passage-badge");
+    const sourceEl = body.querySelector(".lexilens-passage-source");
+    const transEl = body.querySelector(".lexilens-passage-translation");
+    const loadEl = body.querySelector(".lexilens-loading");
+    const muteEl = body.querySelector(".lexilens-muted");
+
+    badgeEl.textContent = badge || "⚡ 即時快譯";
+    sourceEl.textContent = source || "";
+
+    if (translation) {
+      transEl.textContent = translation;
+      transEl.style.display = "";
+    }
+    if (loading) {
+      loadEl.textContent = loading;
+      loadEl.style.display = "";
+    }
+    if (error) {
+      muteEl.textContent = error;
+      muteEl.style.display = "";
+    }
+  }
+
   async function translateInline(text, bubble) {
     const body = bubble.querySelector(".lexilens-bubble-body");
     const copyButton = bubble.querySelector(".lexilens-copy-btn");
     const polishButton = bubble.querySelector(".lexilens-ai-polish-btn");
     const sourceSnippet = text.slice(0, 300) + (text.length > 300 ? "…" : "");
 
-    body.innerHTML = `
-      <div class="lexilens-passage-badge">⚡ 即時快譯</div>
-      <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
-      <div class="lexilens-loading">正在為您翻譯...</div>
-    `;
+    renderPassage(body, {
+      badge: "⚡ 即時快譯",
+      source: sourceSnippet,
+      loading: "正在為您翻譯..."
+    });
+
     if (copyButton) copyButton.disabled = true;
     if (polishButton) polishButton.disabled = true;
 
@@ -566,20 +598,20 @@
       const result = await response.json();
 
       if (response.ok && result.status === "translated" && result.translation) {
-        body.innerHTML = `
-          <div class="lexilens-passage-badge">⚡ 即時快譯</div>
-          <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
-          <div class="lexilens-passage-translation">${escapeHtml(result.translation)}</div>
-        `;
+        renderPassage(body, {
+          badge: "⚡ 即時快譯",
+          source: sourceSnippet,
+          translation: result.translation
+        });
         bubble.dataset.translation = result.translation;
         if (copyButton) copyButton.disabled = false;
         if (polishButton) polishButton.disabled = false;
       } else {
-        body.innerHTML = `
-          <div class="lexilens-passage-badge">⚡ 即時快譯</div>
-          <div class="lexilens-passage-source">${escapeHtml(sourceSnippet)}</div>
-          <div class="lexilens-muted">無法取得即時翻譯，可點擊下方「AI 精修」重試。</div>
-        `;
+        renderPassage(body, {
+          badge: "⚡ 即時快譯",
+          source: sourceSnippet,
+          error: "無法取得即時翻譯，可點擊下方「AI 精修」重試。"
+        });
         if (polishButton) polishButton.disabled = false;
       }
     } catch {
